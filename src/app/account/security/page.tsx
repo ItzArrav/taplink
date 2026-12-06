@@ -1,0 +1,69 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { AppHeader } from "@/components/app-header";
+import { buttonClass } from "@/components/ui/styles";
+import {
+  getCurrentProfile,
+  getCurrentSessionToken,
+  listSessionsForUser,
+} from "@/lib/auth";
+import { prisma } from "@/lib/db";
+import { SessionList } from "./session-list";
+
+export const metadata: Metadata = {
+  title: "Session security | TapLink",
+  robots: { index: false, follow: false },
+};
+
+export const dynamic = "force-dynamic";
+
+export default async function AccountSecurityPage() {
+  const profile = await getCurrentProfile();
+  if (!profile) redirect("/login?next=/account/security");
+
+  const [sessions, token] = await Promise.all([
+    listSessionsForUser(profile.id),
+    getCurrentSessionToken(),
+  ]);
+  const current = token
+    ? await prisma.session.findUnique({
+        where: { token },
+        select: { id: true },
+      })
+    : null;
+
+  return (
+    <div className="min-h-screen bg-cream">
+      <AppHeader profile={profile} />
+      <main id="main" className="container-page py-7 sm:py-9">
+        <div className="mx-auto max-w-4xl">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <Link href="/venue" className={buttonClass("secondary", "sm")}>
+              ← Back
+            </Link>
+            <form action="/auth/signout?next=/" method="post">
+              <button
+                type="submit"
+                className="inline-flex min-h-10 items-center text-xs font-semibold text-ink/35 hover:text-ink"
+              >
+                Sign out of this device
+              </button>
+            </form>
+          </div>
+          <SessionList
+            sessions={sessions.map((session) => ({
+              id: session.id,
+              createdAt: session.createdAt.toISOString(),
+              lastSeenAt: session.lastSeenAt.toISOString(),
+              expiresAt: session.expiresAt.toISOString(),
+              ipAddress: session.ipAddress,
+              userAgent: session.userAgent,
+            }))}
+            currentSessionId={current?.id ?? null}
+          />
+        </div>
+      </main>
+    </div>
+  );
+}

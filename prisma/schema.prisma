@@ -1,0 +1,635 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  passwordHash String?
+  role         String   @default("owner")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  sessions      Session[]
+  cards         Card[]
+  venues        Venue[]
+  organizations Organization[]
+  workspaces    Workspace[]
+  staffProfile  VenueStaff?
+
+  @@map("users")
+}
+
+enum PlanTier {
+  starter
+  business
+
+  @@map("plan_tier")
+}
+
+enum BillingCycle {
+  monthly
+  annual
+
+  @@map("billing_cycle")
+}
+
+enum SubscriptionStatus {
+  trialing
+  active
+  past_due
+  paused
+
+  @@map("subscription_status")
+}
+
+model Workspace {
+  id        String   @id @default(uuid()) @db.Uuid
+  ownerId   String   @map("owner_id") @db.Uuid
+  name      String
+  slug      String   @unique
+  createdAt DateTime @default(now()) @map("created_at")
+
+  owner        User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  subscription Subscription?
+  links        Link[]
+
+  @@index([ownerId])
+  @@map("workspaces")
+}
+
+model Subscription {
+  id                     String             @id @default(uuid()) @db.Uuid
+  workspaceId            String             @unique @map("workspace_id") @db.Uuid
+  planTier               PlanTier           @default(starter) @map("plan_tier")
+  billingCycle           BillingCycle       @default(monthly) @map("billing_cycle")
+  razorpaySubscriptionId String?            @unique @map("razorpay_subscription_id")
+  razorpayCustomerId     String?            @map("razorpay_customer_id")
+  status                 SubscriptionStatus @default(trialing)
+  linkLimit              Int                @default(3) @map("link_limit")
+  currentPeriodEnd       DateTime?          @map("current_period_end")
+  prefillDemoConfig      Json?              @map("prefill_demo_config") @db.JsonB
+  provisionedAt          DateTime?          @map("provisioned_at")
+  createdAt              DateTime           @default(now()) @map("created_at")
+  updatedAt              DateTime           @default(now()) @updatedAt @map("updated_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+  @@map("subscriptions")
+}
+
+model Link {
+  id          String    @id @default(uuid()) @db.Uuid
+  workspaceId String    @map("workspace_id") @db.Uuid
+  slug        String    @unique
+  label       String?
+  defaultUrl  String    @map("default_url")
+  rules       Json?     @db.JsonB
+  isActive    Boolean   @default(true) @map("is_active")
+  tapCount    Int       @default(0) @map("tap_count")
+  lastTapAt   DateTime? @map("last_tap_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  workspace Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  tapEvents TapEvent[]
+
+  @@index([workspaceId, createdAt(sort: Desc)])
+  @@map("links")
+}
+
+model TapEvent {
+  id         BigInt   @id @default(autoincrement())
+  linkId     String   @map("link_id") @db.Uuid
+  tappedAt   DateTime @default(now()) @map("tapped_at")
+  userAgent  String?  @map("user_agent")
+  country    String?
+  deviceType String?  @map("device_type")
+
+  link Link @relation(fields: [linkId], references: [id], onDelete: Cascade)
+
+  @@index([linkId, tappedAt(sort: Desc)])
+  @@index([tappedAt(sort: Desc)])
+  @@map("tap_events")
+}
+
+model BillingEvent {
+  id          String   @id
+  provider    String   @default("razorpay")
+  eventType   String   @map("event_type")
+  payload     Json?    @db.JsonB
+  processedAt DateTime @default(now()) @map("processed_at")
+
+  @@index([processedAt(sort: Desc)])
+  @@map("billing_events")
+}
+
+model Organization {
+  id        String   @id @default(uuid()) @db.Uuid
+  ownerId   String   @map("owner_id") @db.Uuid
+  name      String
+  slug      String   @unique
+  createdAt DateTime @default(now()) @map("created_at")
+
+  owner    User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  branches Branch[]
+  venues   Venue[]
+
+  @@index([ownerId])
+  @@map("organizations")
+}
+
+model Branch {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  name           String
+  slug           String   @unique
+  address        String?
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization     Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  venues           Venue[]
+  orders           Order[]
+  shortLinks       ShortLink[]
+  aggregatorOrders AggregatorOrder[]
+
+  @@unique([organizationId, name])
+  @@index([organizationId])
+  @@map("branches")
+}
+
+model Session {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  token      String   @unique
+  expiresAt  DateTime @map("expires_at")
+  lastSeenAt DateTime @default(now()) @map("last_seen_at")
+  ipAddress  String?  @map("ip_address")
+  userAgent  String?  @map("user_agent")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([userId, lastSeenAt(sort: Desc)])
+  @@map("sessions")
+}
+
+model MagicLink {
+  id        String    @id @default(uuid()) @db.Uuid
+  email     String
+  token     String    @unique
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  @@index([email])
+  @@map("magic_links")
+}
+
+model Card {
+  id             String    @id @default(uuid()) @db.Uuid
+  code           String    @unique
+  cardNumber     Int?      @unique @map("card_number")
+  ownerId        String?   @map("owner_id") @db.Uuid
+  status         String    @default("unassigned")
+  linkType       String?   @map("link_type")
+  destinationUrl String?   @map("destination_url")
+  label          String?
+  expiresAt      DateTime? @map("expires_at")
+  planTier       String?   @map("plan_tier")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  owner User?  @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  scans Scan[]
+
+  @@index([ownerId])
+  @@index([status])
+  @@index([createdAt(sort: Desc)])
+  @@map("cards")
+}
+
+model RateLimitBucket {
+  key       String   @id
+  count     Int      @default(0)
+  resetAt   DateTime @map("reset_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([resetAt])
+  @@map("rate_limit_buckets")
+}
+
+model Scan {
+  id         BigInt   @id @default(autoincrement())
+  cardId     String   @map("card_id") @db.Uuid
+  scannedAt  DateTime @default(now()) @map("scanned_at")
+  userAgent  String?  @map("user_agent")
+  country    String?
+  deviceType String   @default("unknown") @map("device_type")
+
+  card Card @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  @@index([cardId, scannedAt(sort: Desc)])
+  @@index([scannedAt(sort: Desc)])
+  @@map("scans")
+}
+
+model Venue {
+  id              String   @id @default(uuid()) @db.Uuid
+  ownerId         String   @map("owner_id") @db.Uuid
+  organizationId  String?  @map("organization_id") @db.Uuid
+  branchId        String?  @map("branch_id") @db.Uuid
+  name            String
+  slug            String   @unique
+  tagline         String?
+  logoUrl         String?  @map("logo_url")
+  bannerUrl       String?  @map("banner_url")
+  currency        String   @default("INR")
+  upiVpa          String?  @map("upi_vpa")
+  googleReviewUrl String?  @map("google_review_url")
+  acceptingOrders Boolean  @default(true) @map("accepting_orders")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  owner            User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  organization     Organization?     @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  branch           Branch?           @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  tables           VenueTable[]
+  menuCategories   MenuCategory[]
+  menuItems        MenuItem[]
+  guestSessions    GuestSession[]
+  orders           Order[]
+  serviceRequests  ServiceRequest[]
+  guestMessages    GuestMessage[]
+  bills            Bill[]
+  staff            VenueStaff[]
+  shortLinks       ShortLink[]
+  aggregatorOrders AggregatorOrder[]
+
+  @@index([organizationId])
+  @@index([branchId])
+  @@map("venues")
+}
+
+model VenueStaff {
+  id          String   @id @default(uuid()) @db.Uuid
+  venueId     String   @map("venue_id") @db.Uuid
+  userId      String?  @unique @map("user_id") @db.Uuid
+  name        String
+  email       String?  @unique
+  phone       String?
+  role        String   @default("waiter")
+  permissions Json?
+  pinHash     String?  @map("pin_hash")
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")
+
+  venue Venue @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  user  User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([venueId])
+  @@index([phone])
+  @@map("venue_staff")
+}
+
+model VenueTable {
+  id        String   @id @default(uuid()) @db.Uuid
+  venueId   String   @map("venue_id") @db.Uuid
+  name      String
+  code      String   @unique
+  zone      String?
+  status    String   @default("free")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  venue           Venue            @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  guestSessions   GuestSession[]
+  orders          Order[]
+  serviceRequests ServiceRequest[]
+  guestMessages   GuestMessage[]
+  bills           Bill[]
+  shortLinks      ShortLink[]
+
+  @@index([venueId])
+  @@map("venue_tables")
+}
+
+model MenuCategory {
+  id        String   @id @default(uuid()) @db.Uuid
+  venueId   String   @map("venue_id") @db.Uuid
+  name      String
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  venue Venue      @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  items MenuItem[]
+
+  @@unique([venueId, name])
+  @@index([venueId, sortOrder])
+  @@map("menu_categories")
+}
+
+model MenuItem {
+  id          String   @id @default(uuid()) @db.Uuid
+  venueId     String   @map("venue_id") @db.Uuid
+  categoryId  String?  @map("category_id") @db.Uuid
+  name        String
+  description String?
+  price       Decimal  @db.Decimal(10, 2)
+  imageUrl    String?  @map("image_url")
+  available   Boolean  @default(true)
+  sortOrder   Int      @default(0) @map("sort_order")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  venue      Venue         @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  category   MenuCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  orderItems OrderItem[]
+
+  @@unique([venueId, name])
+  @@index([venueId, sortOrder])
+  @@index([venueId, available, sortOrder])
+  @@map("menu_items")
+}
+
+model GuestSession {
+  id       String    @id @default(uuid()) @db.Uuid
+  venueId  String    @map("venue_id") @db.Uuid
+  tableId  String    @map("table_id") @db.Uuid
+  token    String    @unique
+  name     String?
+  phone    String?
+  status   String    @default("open")
+  openedAt DateTime  @default(now()) @map("opened_at")
+  closedAt DateTime? @map("closed_at")
+
+  venue           Venue            @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  table           VenueTable       @relation(fields: [tableId], references: [id], onDelete: Cascade)
+  orders          Order[]
+  serviceRequests ServiceRequest[]
+  guestMessages   GuestMessage[]
+  bills           Bill[]
+
+  @@index([token])
+  @@index([tableId, openedAt(sort: Desc)])
+  @@map("guest_sessions")
+}
+
+enum OrderStatus {
+  received
+  preparing
+  ready
+  served
+  completed
+  cancelled
+
+  @@map("order_status")
+}
+
+enum PaymentStatus {
+  unpaid
+  pending_verification
+  paid
+  refunded
+
+  @@map("payment_status")
+}
+
+enum OrderSource {
+  dine_in
+  phone
+  swiggy
+  zomato
+  magicpin
+  ondc
+  website
+  other
+
+  @@map("order_source")
+}
+
+model Order {
+  id              String        @id @default(uuid()) @db.Uuid
+  orderNo         Int           @unique @default(autoincrement()) @map("order_no")
+  venueId         String        @map("venue_id") @db.Uuid
+  branchId        String?       @map("branch_id") @db.Uuid
+  tableId         String        @map("table_id") @db.Uuid
+  sessionId       String        @map("session_id") @db.Uuid
+  externalOrderId String?       @unique @map("external_order_id")
+  status          OrderStatus   @default(received)
+  source          OrderSource   @default(dine_in)
+  paymentStatus   PaymentStatus @default(unpaid) @map("payment_status")
+  paymentMethod   String?       @map("payment_method")
+  upiUtr          String?       @map("upi_utr")
+  customerName    String?       @map("customer_name")
+  customerPhone   String?       @map("customer_phone")
+  notes           String?
+  subtotal        Decimal       @default(0) @db.Decimal(10, 2)
+  tax             Decimal       @default(0) @db.Decimal(10, 2)
+  packingAmount   Decimal       @default(0) @map("packing_amount") @db.Decimal(10, 2)
+  discountAmount  Decimal       @default(0) @map("discount_amount") @db.Decimal(10, 2)
+  total           Decimal       @default(0) @db.Decimal(10, 2)
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @default(now()) @updatedAt @map("updated_at")
+
+  venue           Venue            @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  branch          Branch?          @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  table           VenueTable       @relation(fields: [tableId], references: [id], onDelete: Cascade)
+  session         GuestSession     @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  items           OrderItem[]
+  aggregatorOrder AggregatorOrder?
+
+  @@index([venueId, createdAt(sort: Desc)])
+  @@index([venueId, status, createdAt(sort: Desc)])
+  @@index([tableId, createdAt(sort: Desc)])
+  @@index([branchId, createdAt(sort: Desc)])
+  @@map("orders")
+}
+
+model OrderItem {
+  id         String   @id @default(uuid()) @db.Uuid
+  orderId    String   @map("order_id") @db.Uuid
+  menuItemId String?  @map("menu_item_id") @db.Uuid
+  name       String
+  price      Decimal  @db.Decimal(10, 2)
+  quantity   Int
+  notes      String?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  order    Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItem MenuItem? @relation(fields: [menuItemId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@map("order_items")
+}
+
+enum ServiceRequestType {
+  water
+  bill
+  waiter
+  clean_table
+  other
+
+  @@map("service_request_type")
+}
+
+enum ServiceRequestStatus {
+  pending
+  acknowledged
+  completed
+
+  @@map("service_request_status")
+}
+
+model ServiceRequest {
+  id             String               @id @default(uuid()) @db.Uuid
+  venueId        String               @map("venue_id") @db.Uuid
+  tableId        String               @map("table_id") @db.Uuid
+  sessionId      String               @map("session_id") @db.Uuid
+  type           ServiceRequestType
+  status         ServiceRequestStatus @default(pending)
+  createdAt      DateTime             @default(now()) @map("created_at")
+  acknowledgedAt DateTime?            @map("acknowledged_at")
+  completedAt    DateTime?            @map("completed_at")
+
+  venue   Venue        @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  table   VenueTable   @relation(fields: [tableId], references: [id], onDelete: Cascade)
+  session GuestSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([venueId, status, createdAt(sort: Desc)])
+  @@map("service_requests")
+}
+
+model GuestMessage {
+  id          String   @id @default(uuid()) @db.Uuid
+  venueId     String   @map("venue_id") @db.Uuid
+  tableId     String   @map("table_id") @db.Uuid
+  sessionId   String   @map("session_id") @db.Uuid
+  sender      String
+  senderName  String?  @map("sender_name")
+  body        String
+  readByStaff Boolean  @default(false) @map("read_by_staff")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  venue   Venue        @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  table   VenueTable   @relation(fields: [tableId], references: [id], onDelete: Cascade)
+  session GuestSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId, createdAt])
+  @@index([venueId, createdAt(sort: Desc)])
+  @@map("guest_messages")
+}
+
+model Bill {
+  id                   String    @id @default(uuid()) @db.Uuid
+  billNumber           Int       @unique @default(autoincrement()) @map("bill_number")
+  publicToken          String    @unique @map("public_token")
+  publicTokenRevokedAt DateTime? @map("public_token_revoked_at")
+  venueId              String    @map("venue_id") @db.Uuid
+  tableId              String    @map("table_id") @db.Uuid
+  sessionId            String    @map("session_id") @db.Uuid
+  subtotal             Decimal   @default(0) @db.Decimal(10, 2)
+  taxAmount            Decimal   @default(0) @map("tax_amount") @db.Decimal(10, 2)
+  discountAmount       Decimal   @default(0) @map("discount_amount") @db.Decimal(10, 2)
+  grandTotal           Decimal   @default(0) @map("grand_total") @db.Decimal(10, 2)
+  paymentMethod        String    @map("payment_method")
+  itemsSnapshot        Json      @map("items_snapshot")
+  settledAt            DateTime  @default(now()) @map("settled_at")
+  createdAt            DateTime  @default(now()) @map("created_at")
+
+  venue   Venue        @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  table   VenueTable   @relation(fields: [tableId], references: [id], onDelete: Cascade)
+  session GuestSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId])
+  @@index([venueId, settledAt(sort: Desc)])
+  @@map("bills")
+}
+
+model ShortLink {
+  id        String   @id @default(uuid()) @db.Uuid
+  slug      String   @unique
+  targetUrl String?  @map("target_url")
+  venueId   String?  @map("venue_id") @db.Uuid
+  tableId   String?  @map("table_id") @db.Uuid
+  branchId  String?  @map("branch_id") @db.Uuid
+  label     String?
+  active    Boolean  @default(true)
+  tapCount  Int      @default(0) @map("tap_count")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  venue  Venue?      @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  table  VenueTable? @relation(fields: [tableId], references: [id], onDelete: SetNull)
+  branch Branch?     @relation(fields: [branchId], references: [id], onDelete: SetNull)
+
+  @@index([venueId])
+  @@index([branchId])
+  @@index([createdAt(sort: Desc)])
+  @@map("short_links")
+}
+
+model AggregatorOrder {
+  id              String    @id @default(uuid()) @db.Uuid
+  provider        String
+  externalOrderId String    @map("external_order_id")
+  venueId         String    @map("venue_id") @db.Uuid
+  branchId        String?   @map("branch_id") @db.Uuid
+  orderId         String?   @unique @map("order_id") @db.Uuid
+  status          String    @default("received")
+  payload         Json
+  lastCallbackAt  DateTime? @map("last_callback_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  venue  Venue   @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  branch Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  order  Order?  @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@unique([provider, externalOrderId])
+  @@index([venueId, createdAt(sort: Desc)])
+  @@index([branchId])
+  @@map("aggregator_orders")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorId    String?  @map("actor_id") @db.Uuid
+  actorEmail String?  @map("actor_email")
+  actorRole  String?  @map("actor_role")
+  venueId    String?  @map("venue_id") @db.Uuid
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String?  @map("entity_id")
+  metadata   Json?
+  ipAddress  String?  @map("ip_address")
+  userAgent  String?  @map("user_agent")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([venueId, createdAt(sort: Desc)])
+  @@index([actorId, createdAt(sort: Desc)])
+  @@index([action, createdAt(sort: Desc)])
+  @@map("audit_logs")
+}
+
+model NotificationLog {
+  id                String   @id @default(uuid()) @db.Uuid
+  channel           String
+  recipient         String
+  template          String
+  status            String
+  provider          String?
+  providerMessageId String?  @map("provider_message_id")
+  error             String?
+  venueId           String?  @map("venue_id") @db.Uuid
+  metadata          Json?
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  @@index([channel, createdAt(sort: Desc)])
+  @@index([venueId])
+  @@map("notification_logs")
+}

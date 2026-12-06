@@ -1,0 +1,156 @@
+"use server";
+
+import { z } from "zod";
+import { redirect } from "next/navigation";
+import { prisma } from "@/lib/db";
+import {
+  createMagicLink,
+  createSession,
+  verifyPassword,
+} from "@/lib/auth";
+import { sendMagicLinkEmail } from "@/lib/email";
+import { getBaseUrl } from "@/lib/app-url";
+import { sanitizeNextPath } from "@/lib/safe-next";
+import {
+  firstZodError,
+  loginSchema,
+  passwordLoginSchema,
+} from "@/lib/validation";
+
+export type LoginState =
+  | { status: "idle" }
+  | { status: "sent"; email: string }
+  | { status: "error"; message: string };
+
+export async function sendMagicLink(
+  _previous: LoginState,
+  formData: FormData,
+): Promise<LoginState> {
+  const parsed = loginSchema.safeParse({
+    email: formData.get("email"),
+    next: formData.get("next") ?? "/dashboard",
+  });
+
+  if (!parsed.success) {
+    return { status: "error", message: firstZodError(parsed.error) };
+  }
+
+  const next = sanitizeNextPath(parsed.data.next, "/dashboard");
+  const baseUrl = await getBaseUrl();
+  const email = parsed.data.email.trim().toLowerCase();
+
+  try {
+    const magicLink = await createMagicLink(email);
+    const callbackPath = new URL(magicLink.url, baseUrl);
+    callbackPath.searchParams.set("next", next);
+
+    const result = await sendMagicLinkEmail({
+      to: email,
+      url: callbackPath.toString(),
+      baseUrl,
+    });
+
+    if (!result.delivered) {
+      console.error("Magic link email could not be delivered", {
+        to: email,
+        provider: result.provider,
+        reason: result.reason,
+        error: result.error,
+      });
+
+      const showDebugLink =
+        process.env.MAGIC_LINK_DEBUG === "true" ||
+        process.env.NODE_ENV !== "production";
+
+      if (result.reason === "not_configured") {
+        return {
+          status: "error",
+          message: showDebugLink
+            ? `Email delivery is not configured. Development sign-in link: ${result.link}`
+            : "Email delivery is not configured. Ask the administrator to set SMTP or RESEND_API_KEY.",
+        };
+      }
+
+      return {
+        status: "error",
+        message: showDebugLink
+          ? `We couldn't send the sign-in email. Development sign-in link: ${result.link}`
+          : "We couldn't send the sign-in email. Please try again in a moment.",
+      };
+    }
+
+    return { status: "sent", email: parsed.data.email };
+  } catch (error) {
+    console.error("Magic link exception", error);
+    if (error instanceof z.ZodError) {
+      return { status: "error", message: firstZodError(error) };
+    }
+    return {
+      status: "error",
+      message:
+        error instanceof Error
+          ? error.message
+          : "Something went wrong. Please try again.",
+    };
+  }
+}
+
+/**
+ * Optional password sign-in for local testing. It is disabled unless
+ * NEXT_PUBLIC_ENABLE_PASSWORD_LOGIN=true, so production stays magic-link-first.
+ */
+export async function signInWithPassword(
+  _previous: LoginState,
+  formData: FormData,
+): Promise<LoginState> {
+  if (process.env.NEXT_PUBLIC_ENABLE_PASSWORD_LOGIN !== "true") {
+    return {
+      status: "error",
+      message: "Password sign-in is not enabled for this environment.",
+    };
+  }
+
+  const parsed = passwordLoginSchema.safeParse({
+    email: formData.get("email"),
+    password: formData.get("password"),
+    next: formData.get("next") ?? "/dashboard",
+  });
+
+  if (!parsed.success) {
+    return { status: "error", message: firstZodError(parsed.error) };
+  }
+
+  const next = sanitizeNextPath(parsed.data.next, "/dashboard");
+  const email = parsed.data.email.trim().toLowerCase();
+
+  try {
+    const user = await prisma.user.findUnique({
+      where: { email },
+    });
+
+    if (!user || !user.passwordHash) {
+      return {
+        status: "error",
+        message: "Email or password is incorrect.",
+      };
+    }
+
+    const valid = await verifyPassword(parsed.data.password, user.passwordHash);
+    if (!valid) {
+      return {
+        status: "error",
+        message: "Email or password is incorrect.",
+      };
+    }
+
+    await createSession(user.id);
+  } catch (error) {
+    console.error("Password sign-in exception", error);
+    return {
+      status: "error",
+      message: "Something went wrong. Please try again.",
+    };
+  }
+
+  redirect(next);
+}

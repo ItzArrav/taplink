@@ -1,0 +1,57 @@
+{
+  "name": "taplink",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3001",
+    "build": "next build",
+    "start": "next start -p 3001",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:deploy": "prisma migrate deploy",
+    "db:seed": "tsx prisma/seed.ts",
+    "test:security": "tsx --test scripts/security.test.ts",
+    "security:audit": "npm audit --omit=dev --audit-level=high",
+    "db:status": "prisma migrate status",
+    "security:check": "npm run typecheck && npm run lint && npm run test:security && npm run test:billing && npm run security:audit && npm run db:status",
+    "db:backup": "bash scripts/backup-db.sh",
+    "test:billing": "tsx --test scripts/billing-demo.test.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/fraunces": "^5.3.0",
+    "@fontsource-variable/manrope": "^5.3.0",
+    "@prisma/client": "^6.12.0",
+    "@upstash/ratelimit": "^2.2.4",
+    "@upstash/redis": "^1.41.1",
+    "bcryptjs": "^3.0.3",
+    "next": "15.5.29",
+    "nodemailer": "^10.6.3",
+    "prisma": "^6.12.0",
+    "qrcode": "^1.5.4",
+    "razorpay": "^2.9.8",
+    "react": "19.1.10",
+    "react-dom": "19.1.10",
+    "sharp": "^0.35.6",
+    "zod": "^4.6.7"
+  },
+  "overrides": {
+    "postcss": "^8.5.34"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.3.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^24.10.0",
+    "@types/nodemailer": "^8.0.2",
+    "@types/qrcode": "^1.5.5",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "eslint": "^9.39.0",
+    "eslint-config-next": "15.5.29",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}

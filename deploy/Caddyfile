@@ -1,0 +1,6 @@
+# /etc/caddy/Caddyfile
+# Caddy obtains and renews TLS automatically for the DuckDNS hostname.
+taplink-demo.duckdns.org {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:3001
+}

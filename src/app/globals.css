@@ -1,0 +1,477 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+  --font-display: "Fraunces Variable", Georgia, "Times New Roman", serif;
+
+  --color-cream: #f6f0e4;
+  --color-paper: #fffaf2;
+  --color-ink: #18241c;
+  --color-forest: #1f5d43;
+  --color-forest-deep: #123b2b;
+  --color-moss: #7a9a76;
+  --color-coral: #f05832;
+  --color-coral-deep: #d64722;
+  --color-lime: #dfef88;
+  --color-sand: #e8decc;
+  --color-mist: #eef1e9;
+
+  --shadow-soft: 0 20px 60px -24px rgb(24 36 28 / 0.25);
+  --shadow-lift: 0 30px 80px -30px rgb(18 59 43 / 0.4);
+  --radius-4xl: 2rem;
+}
+
+@layer base {
+  * {
+    border-color: color-mix(in srgb, var(--color-ink) 12%, transparent);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  img,
+  video,
+  canvas,
+  svg {
+    max-width: 100%;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 550;
+    letter-spacing: -0.025em;
+  }
+
+  ::selection {
+    background: var(--color-coral);
+    color: white;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-coral);
+    outline-offset: 3px;
+  }
+
+  button,
+  a,
+  [role="button"] {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+}
+
+@layer utilities {
+  .container-page {
+    width: 100%;
+    max-width: 78rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  .safe-bottom-3 {
+    bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .safe-bottom-5 {
+    bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .pb-safe-sheet {
+    padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .pb-safe-chat {
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  @media (min-width: 640px) {
+    .container-page {
+      padding-inline: 2rem;
+    }
+  }
+
+  @media (max-width: 400px) {
+    .container-page {
+      padding-inline: 1rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .container-page {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .bg-dot-grid {
+    background-image: radial-gradient(
+      circle at 1px 1px,
+      rgb(24 36 28 / 0.14) 1px,
+      transparent 0
+    );
+    background-size: 22px 22px;
+  }
+
+  .bg-dot-grid-light {
+    background-image: radial-gradient(
+      circle at 1px 1px,
+      rgb(246 240 228 / 0.16) 1px,
+      transparent 0
+    );
+    background-size: 22px 22px;
+  }
+
+  .ring-noise {
+    background-image:
+      radial-gradient(
+        ellipse at 20% 0%,
+        rgb(223 239 136 / 0.22),
+        transparent 55%
+      ),
+      radial-gradient(
+        ellipse at 90% 10%,
+        rgb(240 88 50 / 0.12),
+        transparent 45%
+      );
+  }
+
+  .animate-rise {
+    animation: rise 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .animate-rise-delayed {
+    animation: rise 800ms 120ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .animate-shimmer {
+    background-image: linear-gradient(
+      100deg,
+      rgb(24 36 28 / 0.05) 20%,
+      rgb(24 36 28 / 0.10) 40%,
+      rgb(24 36 28 / 0.05) 60%
+    );
+    background-size: 220% 100%;
+    animation: shimmer 1.35s ease-in-out infinite;
+  }
+
+  .animate-float {
+    animation: float 7s ease-in-out infinite;
+  }
+
+  .animate-drift-slow {
+    animation: drift 16s ease-in-out infinite;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 120% 0;
+  }
+
+  100% {
+    background-position: -120% 0;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  50% {
+    transform: translate3d(0, -18px, 0) scale(1.03);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-rise,
+  .animate-rise-delayed,
+  .animate-shimmer,
+  .animate-float,
+  .animate-drift-slow {
+    animation: none;
+  }
+}
+
+/* 80mm thermal KOT print layout */
+@media screen {
+  .print-root {
+    display: none;
+  }
+}
+
+@media print {
+  @page {
+    size: 80mm auto;
+    margin: 0;
+  }
+
+  html,
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  .print-root,
+  .print-root * {
+    visibility: visible;
+  }
+
+  .print-root {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 80mm;
+    background: #fff;
+    color: #000;
+  }
+
+  .kot-ticket {
+    box-sizing: border-box;
+    width: 80mm;
+    padding: 3mm;
+    background: #fff;
+    color: #000;
+    font-family: "Courier New", ui-monospace, monospace;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .kot-head {
+    text-align: center;
+    border-bottom: 1px dashed #000;
+    padding-bottom: 2mm;
+  }
+
+  .kot-brand {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .kot-title {
+    margin-top: 1mm;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .kot-meta {
+    margin-top: 1mm;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .kot-divider {
+    border-top: 1px dashed #000;
+    margin: 2mm 0;
+  }
+
+  .kot-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 2mm;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .kot-items {
+    display: grid;
+    gap: 1.5mm;
+  }
+
+  .kot-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 2mm;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .kot-qty {
+    min-width: 6mm;
+  }
+
+  .kot-name {
+    flex: 1;
+  }
+
+  .kot-notes,
+  .kot-order-note {
+    margin-top: 1.5mm;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .kot-footer {
+    margin-top: 2mm;
+    border-top: 1px dashed #000;
+    padding-top: 1mm;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .receipt-ticket {
+    box-sizing: border-box;
+    width: 80mm;
+    padding: 4mm;
+    background: #fff;
+    color: #000;
+    font-family: "Courier New", ui-monospace, monospace;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .receipt-head {
+    text-align: center;
+    border-bottom: 1px dashed #000;
+    padding-bottom: 2mm;
+  }
+
+  .receipt-brand {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .receipt-title {
+    margin-top: 1mm;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .receipt-meta {
+    margin-top: 1mm;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .receipt-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 2mm;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .receipt-divider {
+    border-top: 1px dashed #000;
+    margin: 2mm 0;
+  }
+
+  .receipt-items {
+    display: grid;
+    gap: 1.5mm;
+  }
+
+  .receipt-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 2mm;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .receipt-qty {
+    min-width: 6mm;
+  }
+
+  .receipt-name {
+    flex: 1;
+  }
+
+  .receipt-price {
+    text-align: right;
+  }
+
+  .receipt-total-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 2mm;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .receipt-grand {
+    display: flex;
+    justify-content: space-between;
+    gap: 2mm;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .receipt-footer {
+    margin-top: 2mm;
+    border-top: 1px dashed #000;
+    padding-top: 1mm;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+}
+
+@supports (min-height: 100dvh) {
+  .min-h-screen {
+    min-height: 100dvh;
+  }
+}

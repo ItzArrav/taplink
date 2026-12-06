@@ -1,0 +1,104 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { getAuthUser } from "@/lib/auth";
+import { setMyCard, type SetCardResult } from "@/lib/card-service";
+import {
+  buildCardDestination,
+  LinkInputError,
+  type CardLinkInput,
+} from "@/lib/links";
+import { cardIdSchema, cardLinkFormSchema, firstZodError } from "@/lib/validation";
+
+export type SaveLinkState =
+  | { status: "idle" }
+  | {
+      status: "success";
+      message: string;
+      destinationUrl: string;
+    }
+  | { status: "error"; message: string };
+
+export async function updateCardLink(
+  _previous: SaveLinkState,
+  formData: FormData,
+): Promise<SaveLinkState> {
+  const cardId = cardIdSchema.safeParse(formData.get("cardId"));
+  if (!cardId.success) {
+    return { status: "error", message: "That card link is invalid." };
+  }
+
+  const user = await getAuthUser();
+  if (!user) {
+    redirect(`/login?next=${encodeURIComponent(`/dashboard/cards/${cardId.data}`)}`);
+  }
+
+  const raw = {
+    linkType: formData.get("linkType") ?? "",
+    label: formData.get("label") ?? "",
+    placeIdOrUrl: formData.get("placeIdOrUrl") ?? "",
+    phone: formData.get("phone") ?? "",
+    message: formData.get("message") ?? "",
+    username: formData.get("username") ?? "",
+    url: formData.get("url") ?? "",
+  };
+
+  const parsed = cardLinkFormSchema.safeParse(raw);
+  if (!parsed.success) {
+    return { status: "error", message: firstZodError(parsed.error) };
+  }
+
+  let built: { linkType: string; destinationUrl: string };
+  try {
+    built = buildCardDestination(parsed.data as CardLinkInput);
+  } catch (error) {
+    if (error instanceof LinkInputError) {
+      return { status: "error", message: error.message };
+    }
+    console.error("Could not build card destination", error);
+    return {
+      status: "error",
+      message: "That destination doesn't look right. Check it and try again.",
+    };
+  }
+
+  let result: SetCardResult;
+  try {
+    result = await setMyCard({
+      userId: user.id,
+      cardId: cardId.data,
+      linkType: built.linkType as CardLinkInput["linkType"],
+      destinationUrl: built.destinationUrl,
+      label: parsed.data.label || null,
+    });
+  } catch (error) {
+    console.error("Saving card destination failed", error);
+    return {
+      status: "error",
+      message: "We couldn't save that destination. Please try again.",
+    };
+  }
+
+  if (!result.ok) {
+    return {
+      status: "error",
+      message: result.error.includes("disabled")
+        ? "This card is disabled. Ask a superadmin to re-enable it before changing the destination."
+        : result.error.includes("belong")
+          ? "This card doesn't belong to your account."
+          : "We couldn't save that destination. Please try again.",
+    };
+  }
+
+  revalidatePath("/dashboard");
+  revalidatePath(`/dashboard/cards/${cardId.data}`);
+  revalidatePath("/admin/cards");
+  revalidatePath(`/admin/cards/${cardId.data}`);
+
+  return {
+    status: "success",
+    message: "Saved. The next tap will follow this destination.",
+    destinationUrl: built.destinationUrl,
+  };
+}

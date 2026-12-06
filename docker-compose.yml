@@ -1,0 +1,74 @@
+# Canonical self-hosted stack: app + PostgreSQL 18.
+# Deploy scripts keep using docker-compose.ec2.yml; this file is for `docker compose up -d`.
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: taplink
+      POSTGRES_PASSWORD: taplink
+      POSTGRES_DB: taplink
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U taplink -d taplink"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  app:
+    image: arrav/taplink:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://taplink:taplink@postgres:5432/taplink?schema=public
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-https://taplink-demo.duckdns.org}
+      NEXT_PUBLIC_ENABLE_PASSWORD_LOGIN: ${NEXT_PUBLIC_ENABLE_PASSWORD_LOGIN:-true}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_FROM: ${SMTP_FROM:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      MAGIC_LINK_DEBUG: ${MAGIC_LINK_DEBUG:-false}
+      ERROR_WEBHOOK_URL: ${ERROR_WEBHOOK_URL:-}
+      UPSTASH_REDIS_REST_URL: ${UPSTASH_REDIS_REST_URL:-}
+      UPSTASH_REDIS_REST_TOKEN: ${UPSTASH_REDIS_REST_TOKEN:-}
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+      RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
+      RAZORPAY_PLAN_STARTER_MONTHLY: ${RAZORPAY_PLAN_STARTER_MONTHLY:-}
+      RAZORPAY_PLAN_STARTER_ANNUAL: ${RAZORPAY_PLAN_STARTER_ANNUAL:-}
+      RAZORPAY_PLAN_BUSINESS_MONTHLY: ${RAZORPAY_PLAN_BUSINESS_MONTHLY:-}
+      RAZORPAY_PLAN_BUSINESS_ANNUAL: ${RAZORPAY_PLAN_BUSINESS_ANNUAL:-}
+      BUSINESS_TIMEZONE: ${BUSINESS_TIMEZONE:-Asia/Kolkata}
+    ports:
+      - "0.0.0.0:3001:3001"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "wget -qO- http://127.0.0.1:3001/ >/dev/null || exit 1"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    command:
+      - sh
+      - -c
+      - "npx prisma migrate deploy && npm run db:seed && npm run start"
+
+volumes:
+  postgres-data:

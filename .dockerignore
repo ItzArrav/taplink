@@ -1,0 +1,11 @@
+node_modules
+.next
+.git
+.cache
+.env
+.env.*
+supabase
+npm-debug.log*
+yarn-error.log*
+.DS_Store
+Thumbs.db
