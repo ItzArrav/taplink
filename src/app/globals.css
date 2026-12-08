@@ -225,6 +225,19 @@
   }
 }
 
+/* Gentle travelling wave that keeps the analytics bars alive after they
+   finish growing in. Applied inline so the stagger can follow bar index. */
+@keyframes bar-flow {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  50% {
+    transform: scaleY(0.94);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

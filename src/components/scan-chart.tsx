@@ -146,6 +146,12 @@ export function ScanChart({
                           : `transform 720ms cubic-bezier(0.22, 1, 0.36, 1) ${
                               index * 14
                             }ms`,
+                        animation:
+                          grown && !reducedMotion
+                            ? `bar-flow 3.6s ease-in-out ${
+                                900 + index * 45
+                              }ms infinite`
+                            : undefined,
                       }
                     : undefined
                 }
