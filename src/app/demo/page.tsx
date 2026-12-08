@@ -3,14 +3,12 @@ import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { DemoPlayground } from "@/components/demo/demo-playground";
-import { Reveal } from "@/components/ui/reveal";
 import { buttonClass } from "@/components/ui/styles";
 import {
   ArrowRightIcon,
   CheckIcon,
   SparkleIcon,
 } from "@/components/icons";
-import { getAuthUser } from "@/lib/auth";
 
 export const metadata: Metadata = {
   title: "Interactive demo — build a tap that follows the business",
@@ -18,9 +16,7 @@ export const metadata: Metadata = {
     "Try TapLink without signing up. Switch between café, clinic and retail presets, change redirect rules, and simulate an NFC/QR tap live.",
 };
 
-export default async function DemoPage() {
-  const user = await getAuthUser();
-
+export default function DemoPage() {
   return (
     <div className="overflow-x-clip">
       <SiteHeader />
@@ -31,7 +27,7 @@ export default async function DemoPage() {
           <div className="pointer-events-none absolute right-0 top-16 -z-10 h-72 w-72 bg-dot-grid opacity-60 [mask-image:radial-gradient(circle_at_center,black,transparent_70%)]" />
 
           <div className="container-page pb-8 pt-10 sm:pt-14">
-            <Reveal>
+            <div>
               <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
                 <div className="max-w-2xl">
                   <p className="text-[0.68rem] font-bold uppercase tracking-[0.18em] text-coral">
@@ -63,13 +59,13 @@ export default async function DemoPage() {
                   </span>
                 </div>
               </div>
-            </Reveal>
+            </div>
 
-            <Reveal className="mt-8" delay={100}>
-              <DemoPlayground isAuthenticated={Boolean(user)} />
-            </Reveal>
+            <div className="mt-8">
+              <DemoPlayground />
+            </div>
 
-            <Reveal className="mt-12" delay={140}>
+            <div className="mt-12">
               <div className="relative overflow-hidden rounded-[2rem] bg-forest-deep px-5 py-7 text-cream sm:px-8">
                 <div className="pointer-events-none absolute inset-0 bg-dot-grid-light opacity-25" />
                 <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-lime/10 blur-3xl" />
@@ -109,7 +105,7 @@ export default async function DemoPage() {
                   </div>
                 </div>
               </div>
-            </Reveal>
+            </div>
           </div>
         </section>
       </main>

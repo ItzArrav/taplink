@@ -162,12 +162,9 @@ function DestinationIcon({ url, className }: { url: string; className?: string }
   return <LinkIcon className={className} />;
 }
 
-export function DemoPlayground({
-  isAuthenticated,
-}: {
-  isAuthenticated: boolean;
-}) {
+export function DemoPlayground() {
   const router = useRouter();
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [presetId, setPresetId] = useState<DemoPresetId>("cafe");
   const [config, setConfig] = useState<DemoConfig>(() =>
     createDemoConfig("cafe"),
@@ -181,6 +178,17 @@ export function DemoPlayground({
   useEffect(() => {
     const interval = window.setInterval(() => setNow(Date.now()), 15_000);
     return () => window.clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/auth/me", { cache: "no-store", signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { authenticated?: boolean } | null) => {
+        setIsAuthenticated(Boolean(data?.authenticated));
+      })
+      .catch(() => {});
+    return () => controller.abort();
   }, []);
 
   const preset = useMemo(

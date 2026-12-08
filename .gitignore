@@ -41,6 +41,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local agent skills (installed with `npx skills add`)
+.agents/
+skills-lock.json
 .neon
 
 # Local Netlify folder

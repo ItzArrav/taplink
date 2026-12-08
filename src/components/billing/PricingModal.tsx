@@ -243,7 +243,7 @@ export function PricingModal({
             role="dialog"
             aria-modal="true"
             aria-labelledby="pricing-title"
-            className="max-h-[92dvh] w-full max-w-3xl overflow-y-auto rounded-t-[2rem] border border-ink/10 bg-paper p-5 shadow-lift sm:rounded-[2rem] sm:p-7"
+            className="max-h-[92dvh] w-full max-w-3xl overflow-y-auto overscroll-contain rounded-t-[2rem] border border-ink/10 bg-paper p-5 shadow-lift sm:rounded-[2rem] sm:p-7"
           >
             <div className="flex items-start justify-between gap-4">
               <div>

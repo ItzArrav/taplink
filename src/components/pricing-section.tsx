@@ -31,7 +31,7 @@ export function PricingSection() {
               <h2 className="mt-3 max-w-xl text-balance text-4xl leading-[1.02] text-ink">
                 One small price for every tap.
               </h2>
-              <p className="mt-4 max-w-md text-sm leading-relaxed text-ink/50">
+              <p className="mt-4 max-w-md text-pretty text-sm leading-relaxed text-ink/60">
                 Start with the card you already have. Upgrade when the queue
                 grows. Cancel anytime — your links are never deleted.
               </p>
@@ -53,7 +53,7 @@ export function PricingSection() {
                       "rounded-full px-4 py-1.5 text-xs font-bold capitalize transition",
                       cycle === option
                         ? "bg-ink text-cream shadow-sm"
-                        : "text-ink/45 hover:text-ink",
+                        : "text-ink/60 hover:text-ink",
                     )}
                   >
                     {option}
@@ -101,8 +101,8 @@ export function PricingSection() {
                       </p>
                       <p
                         className={cn(
-                          "mt-2 max-w-xs text-sm leading-relaxed",
-                          plan.highlight ? "text-cream/55" : "text-ink/50",
+                          "mt-2 max-w-xs text-pretty text-sm leading-relaxed",
+                          plan.highlight ? "text-cream/70" : "text-ink/60",
                         )}
                       >
                         {plan.tagline}
@@ -122,7 +122,7 @@ export function PricingSection() {
                     <span
                       className={cn(
                         "pb-1 text-xs font-semibold",
-                        plan.highlight ? "text-cream/45" : "text-ink/35",
+                        plan.highlight ? "text-cream/60" : "text-ink/50",
                       )}
                     >
                       /{cycle === "annual" ? "year" : "month"}
@@ -131,7 +131,7 @@ export function PricingSection() {
                   <p
                     className={cn(
                       "relative mt-1.5 text-[0.7rem]",
-                      plan.highlight ? "text-cream/45" : "text-ink/35",
+                      plan.highlight ? "text-cream/60" : "text-ink/50",
                     )}
                   >
                     {cycle === "annual"
@@ -178,10 +178,10 @@ export function PricingSection() {
                     <Link
                       href="/demo"
                       className={cn(
-                        "text-center text-xs font-semibold underline-offset-4 transition hover:underline sm:text-left",
+                        "inline-flex items-center justify-center py-2 text-center text-xs font-semibold underline-offset-4 transition hover:underline sm:text-left",
                         plan.highlight
-                          ? "text-cream/50 hover:text-cream"
-                          : "text-ink/45 hover:text-ink",
+                          ? "text-cream/65 hover:text-cream"
+                          : "text-ink/60 hover:text-ink",
                       )}
                     >
                       Try the live demo
@@ -194,7 +194,7 @@ export function PricingSection() {
         </div>
 
         <Reveal delay={120}>
-          <div className="mt-5 flex flex-col gap-2 rounded-2xl border border-ink/10 bg-white/45 px-4 py-3 text-[0.68rem] text-ink/45 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-5 flex flex-col gap-2 rounded-2xl border border-ink/10 bg-white/45 px-4 py-3 text-[0.68rem] text-ink/60 sm:flex-row sm:items-center sm:justify-between">
             <span className="inline-flex items-center gap-1.5">
               <LockIcon className="h-3.5 w-3.5" />
               Secured by Razorpay · UPI AutoPay, cards &amp; netbanking

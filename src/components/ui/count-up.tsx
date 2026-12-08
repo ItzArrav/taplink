@@ -39,34 +39,44 @@ export function CountUp({
     }
 
     let raf = 0;
-    let cancelled = false;
-    let started = false;
+    let running = false;
 
     setDisplay(0);
 
+    const run = () => {
+      running = true;
+      setDisplay(0);
+      const start = performance.now();
+      const tick = (now: number) => {
+        if (!running) return;
+        const progress = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        setDisplay(value * eased);
+        if (progress < 1) raf = requestAnimationFrame(tick);
+        else running = false;
+      };
+      raf = requestAnimationFrame(tick);
+    };
+
     const observer = new IntersectionObserver(
       (entries) => {
-        if (started || !entries.some((entry) => entry.isIntersecting)) return;
-        started = true;
-        observer.disconnect();
-
-        const start = performance.now();
-        const tick = (now: number) => {
-          if (cancelled) return;
-          const progress = Math.min(1, (now - start) / duration);
-          const eased = 1 - Math.pow(1 - progress, 3);
-          setDisplay(value * eased);
-          if (progress < 1) raf = requestAnimationFrame(tick);
-        };
-        raf = requestAnimationFrame(tick);
+        const entry = entries[entries.length - 1];
+        if (!entry) return;
+        if (entry.intersectionRatio >= 0.35) {
+          if (!running) run();
+        } else if (entry.intersectionRatio === 0) {
+          running = false;
+          cancelAnimationFrame(raf);
+          setDisplay(0);
+        }
       },
-      { threshold: 0.35 },
+      { threshold: [0, 0.35] },
     );
 
     observer.observe(node);
 
     return () => {
-      cancelled = true;
+      running = false;
       cancelAnimationFrame(raf);
       observer.disconnect();
     };
