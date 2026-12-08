@@ -1,17 +1,63 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import { formatShortDay } from "@/lib/format";
 
 export type ChartPoint = { day: string; count: number };
 
+function prefersReducedMotion() {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
 export function ScanChart({
   data,
   tone = "light",
   className,
+  animate = false,
 }: {
   data: ChartPoint[];
   tone?: "light" | "dark";
   className?: string;
+  animate?: boolean;
 }) {
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const [grown, setGrown] = useState(true);
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    if (!animate) {
+      setGrown(true);
+      return;
+    }
+    const node = svgRef.current;
+    if (!node) return;
+
+    if (prefersReducedMotion() || typeof IntersectionObserver === "undefined") {
+      setReducedMotion(true);
+      setGrown(true);
+      return;
+    }
+
+    setGrown(false);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setGrown(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.3 },
+    );
+    observer.observe(node);
+
+    return () => observer.disconnect();
+  }, [animate]);
+
   const points = data.length > 0 ? data : [{ day: "", count: 0 }];
   const max = Math.max(...points.map((point) => point.count), 1);
   const total = points.reduce((sum, point) => sum + point.count, 0);
@@ -54,6 +100,7 @@ export function ScanChart({
         </span>
       </div>
       <svg
+        ref={svgRef}
         viewBox={`0 0 ${width} ${height}`}
         className="h-36 w-full overflow-visible sm:h-44"
         role="img"
@@ -88,6 +135,20 @@ export function ScanChart({
                 height={barHeight}
                 rx={Math.min(5, barWidth / 2)}
                 fill={point.count === 0 ? zeroColor : barColor}
+                style={
+                  animate
+                    ? {
+                        transformBox: "fill-box",
+                        transformOrigin: "50% 100%",
+                        transform: grown ? "scaleY(1)" : "scaleY(0)",
+                        transition: reducedMotion
+                          ? undefined
+                          : `transform 720ms cubic-bezier(0.22, 1, 0.36, 1) ${
+                              index * 14
+                            }ms`,
+                      }
+                    : undefined
+                }
               >
                 <title>
                   {point.day

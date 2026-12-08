@@ -3,6 +3,8 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { TapCardVisual } from "@/components/tap-card";
 import { ScanChart, type ChartPoint } from "@/components/scan-chart";
+import { PricingSection } from "@/components/pricing-section";
+import { CountUp } from "@/components/ui/count-up";
 import { buildShortUrl, getConfiguredBaseUrl } from "@/lib/app-url";
 import {
   ArrowRightIcon,
@@ -577,9 +579,9 @@ export default function LandingPage() {
 
                   <div className="mt-5 grid grid-cols-3 gap-2.5">
                     {[
-                      { label: "Scans", value: "1,284", icon: <ChartIcon className="h-4 w-4" /> },
-                      { label: "Mobile", value: "82%", icon: <SmartphoneIcon className="h-4 w-4" /> },
-                      { label: "Reviews", value: "196", icon: <StarIcon className="h-4 w-4" /> },
+                      { label: "Scans", value: 1284, suffix: "", icon: <ChartIcon className="h-4 w-4" /> },
+                      { label: "Mobile", value: 82, suffix: "%", icon: <SmartphoneIcon className="h-4 w-4" /> },
+                      { label: "Reviews", value: 196, suffix: "", icon: <StarIcon className="h-4 w-4" /> },
                     ].map((stat) => (
                       <div
                         key={stat.label}
@@ -587,7 +589,7 @@ export default function LandingPage() {
                       >
                         <span className="text-cream/35">{stat.icon}</span>
                         <p className="mt-3 font-display text-xl text-cream">
-                          {stat.value}
+                          <CountUp value={stat.value} suffix={stat.suffix} />
                         </p>
                         <p className="mt-0.5 text-[0.58rem] font-bold uppercase tracking-[0.12em] text-cream/35">
                           {stat.label}
@@ -597,18 +599,18 @@ export default function LandingPage() {
                   </div>
 
                   <div className="mt-5 rounded-2xl bg-forest-deep/55 p-4">
-                    <ScanChart data={demoSeries} tone="dark" />
+                    <ScanChart data={demoSeries} tone="dark" animate />
                   </div>
 
                   <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.65rem] text-cream/35">
                     <span className="inline-flex items-center gap-1.5">
-                      <SmartphoneIcon className="h-3.5 w-3.5" /> 1,052 mobile
+                      <SmartphoneIcon className="h-3.5 w-3.5" /> <CountUp value={1052} /> mobile
                     </span>
                     <span className="inline-flex items-center gap-1.5">
-                      <MonitorIcon className="h-3.5 w-3.5" /> 168 desktop
+                      <MonitorIcon className="h-3.5 w-3.5" /> <CountUp value={168} /> desktop
                     </span>
                     <span className="inline-flex items-center gap-1.5">
-                      <BotIcon className="h-3.5 w-3.5" /> 64 preview
+                      <BotIcon className="h-3.5 w-3.5" /> <CountUp value={64} /> preview
                     </span>
                   </div>
                 </Reveal>
@@ -616,6 +618,11 @@ export default function LandingPage() {
             </div>
           </div>
         </section>
+
+        {/* ---------------------------------------------------------------- */}
+        {/* Pricing                                                          */}
+        {/* ---------------------------------------------------------------- */}
+        <PricingSection />
 
         {/* ---------------------------------------------------------------- */}
         {/* FAQ                                                              */}

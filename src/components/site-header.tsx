@@ -23,6 +23,9 @@ export function SiteHeader() {
           <Link className="transition hover:text-ink" href="/#analytics">
             Analytics
           </Link>
+          <Link className="transition hover:text-ink" href="/#pricing">
+            Pricing
+          </Link>
         </nav>
         <div className="flex items-center gap-2">
           <Link
