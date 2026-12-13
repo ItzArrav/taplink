@@ -206,6 +206,9 @@ model Card {
   label          String?
   vcardData      Json?     @map("vcard_data")
   hubData        Json?     @map("hub_data")
+  licenseStatus  String    @default("free") @map("license_status")
+  freeUntil      DateTime? @map("free_until")
+  renewsAt       DateTime? @map("renews_at")
   expiresAt      DateTime? @map("expires_at")
   planTier       String?   @map("plan_tier")
   createdAt      DateTime  @default(now()) @map("created_at")

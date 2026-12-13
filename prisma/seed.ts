@@ -101,6 +101,34 @@ async function main() {
     },
   });
 
+  // The restaurant module is a separate plan. Keep the seeded demo usable by
+  // giving the demo owner an active Restaurant workspace.
+  const demoWorkspace = await prisma.workspace.upsert({
+    where: { slug: "grand-hotel-workspace" },
+    create: {
+      ownerId: owner.id,
+      name: "The Grand Hotel",
+      slug: "grand-hotel-workspace",
+    },
+    update: { ownerId: owner.id, name: "The Grand Hotel" },
+  });
+  await prisma.subscription.upsert({
+    where: { workspaceId: demoWorkspace.id },
+    create: {
+      workspaceId: demoWorkspace.id,
+      planTier: "restaurant",
+      billingCycle: "monthly",
+      status: "active",
+      linkLimit: 3,
+      currentPeriodEnd: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
+    },
+    update: {
+      planTier: "restaurant",
+      status: "active",
+      linkLimit: 3,
+    },
+  });
+
   // A second branch keeps the branch switcher useful in local demos without
   // changing the primary venue that all existing flows depend on.
   const terraceVenue = await prisma.venue.upsert({

@@ -8,6 +8,7 @@ import {
 import { isSafeHttpUrl, normalizeHttpUrl } from "@/lib/urls";
 import { resolveGoogleReviewDestination } from "@/lib/links";
 import { checkRedirectRateLimit } from "@/lib/rate-limit";
+import { cardLicenseState } from "@/lib/billing/card-license";
 import { getRequestBaseUrl } from "@/lib/app-url";
 
 // Prisma needs a real Node process; it cannot boot inside the Edge runtime.
@@ -162,6 +163,17 @@ export async function GET(
     );
     response.cookies.set(cookieName, "", { path: "/", maxAge: 0 });
     return response;
+  }
+
+  // Expired card licenses fall through to a renewal page after the grace
+  // period. The owner can still triple-tap into the editor above.
+  if (card.ownerId && cardLicenseState(card.renewsAt) === "expired") {
+    return redirectWithTap(
+      new URL(`/renew/${code}`, baseUrl(request)),
+      cookieName,
+      tapCount,
+      { "X-Robots-Tag": "noindex, nofollow" },
+    );
   }
 
   // vCard and social-hub cards are rendered by TapLink itself.

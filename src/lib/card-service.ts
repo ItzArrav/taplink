@@ -2,6 +2,7 @@ import "server-only";
 
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
+import { initialCardLicense } from "@/lib/billing/card-license";
 import type { LinkType, MyCardRow, ScanSeriesPoint } from "@/types/database";
 
 export async function resolveCard(code: string) {
@@ -13,6 +14,7 @@ export async function resolveCard(code: string) {
       ownerId: true,
       linkType: true,
       destinationUrl: true,
+      renewsAt: true,
     },
   });
 }
@@ -175,6 +177,7 @@ export async function claimCard(
       linkType: null,
       destinationUrl: null,
       label: null,
+      ...initialCardLicense(),
     },
     select: { id: true },
   });

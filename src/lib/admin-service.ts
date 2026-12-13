@@ -3,6 +3,7 @@ import "server-only";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { formatCardNumber } from "@/lib/card-number";
+import { initialCardLicense } from "@/lib/billing/card-license";
 import type {
   AdminCardDetailRow,
   AdminCardRow,
@@ -342,6 +343,7 @@ export async function adminGenerateCards(input: {
           data: {
             code,
             cardNumber: nextNumber,
+            ...initialCardLicense(),
           },
         });
 

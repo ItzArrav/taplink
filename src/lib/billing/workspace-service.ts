@@ -225,11 +225,23 @@ export async function getWorkspaceBilling(
 }
 
 export async function getWorkspaceForUser(userId: string) {
-  return prisma.workspace.findFirst({
+  const workspaces = await prisma.workspace.findMany({
     where: { ownerId: userId },
     orderBy: { createdAt: "asc" },
     include: { subscription: true },
   });
+
+  // Prefer a workspace that is actually subscribed; otherwise fall back to the
+  // oldest workspace (the original behaviour).
+  return (
+    workspaces.find(
+      (workspace) =>
+        workspace.subscription?.status === "active" ||
+        workspace.subscription?.status === "trialing",
+    ) ??
+    workspaces[0] ??
+    null
+  );
 }
 
 export function isSubscriptionServiceable(

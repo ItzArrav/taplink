@@ -75,6 +75,11 @@ export function planLinkLimit(tier: PlanTier): number {
   return PLAN_LINK_LIMITS[tier];
 }
 
+/** Restaurant/table-menu features are included on Restaurant and Business. */
+export function planIncludesVenue(tier: PlanTier | null | undefined): boolean {
+  return tier === "restaurant" || tier === "business";
+}
+
 export function planPrice(tier: PlanTier, cycle: BillingCycle): number {
   return cycle === "annual"
     ? PLAN_DEFINITIONS[tier].annualPrice
