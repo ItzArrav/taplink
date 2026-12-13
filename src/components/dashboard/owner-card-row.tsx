@@ -19,6 +19,8 @@ export function OwnerCardRow({ card }: { card: MyCardRow }) {
   const linkLabel = card.link_type
     ? LINK_TYPE_META[card.link_type].label
     : "Not configured";
+  const isProfile =
+    card.link_type === "vcard" || card.link_type === "hub";
 
   return (
     <Link
@@ -31,7 +33,7 @@ export function OwnerCardRow({ card }: { card: MyCardRow }) {
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="truncate text-[0.95rem] font-bold text-ink">{label}</h3>
           <StatusBadge status={card.status} />
-          {card.status === "active" && !card.destination_url && (
+          {card.status === "active" && !isProfile && !card.destination_url && (
             <span className="rounded-full bg-coral/10 px-2 py-0.5 text-[0.6rem] font-bold uppercase tracking-[0.08em] text-coral-deep">
               Needs destination
             </span>
@@ -42,7 +44,13 @@ export function OwnerCardRow({ card }: { card: MyCardRow }) {
           <span className="text-ink/20">·</span>
           <span>{linkLabel}</span>
           <span className="text-ink/20">·</span>
-          <span className="truncate">{destinationHost(card.destination_url)}</span>
+          <span className="truncate">
+            {isProfile
+              ? card.link_type === "vcard"
+                ? "Contact card page"
+                : "Social hub page"
+              : destinationHost(card.destination_url)}
+          </span>
         </p>
         <p className="mt-0.5 text-[0.65rem] text-ink/25">
           {getDestinationPreview(card.link_type, card.destination_url) === null

@@ -1,5 +1,5 @@
-import { z } from "zod";
-import { LINK_TYPES } from "@/lib/links";
+﻿import { z } from "zod";
+import { REDIRECT_LINK_TYPES } from "@/lib/links";
 import { isSafeHttpUrl } from "@/lib/urls";
 
 export const emailSchema = z
@@ -90,6 +90,23 @@ export const cardLinkFormSchema = z.discriminatedUnion("linkType", [
     url: z.string().trim().min(1, "Enter a menu URL."),
   }),
   z.object({
+    linkType: z.literal("vcard"),
+    label: labelSchema,
+    vcardName: z.string().trim().min(1, "Add a contact name.").max(80),
+    vcardTitle: z.string().trim().max(120).optional().default(""),
+    vcardCompany: z.string().trim().max(120).optional().default(""),
+    vcardPhone: z.string().trim().max(40).optional().default(""),
+    vcardEmail: z.string().trim().max(254).optional().default(""),
+    vcardWebsite: z.string().trim().max(2048).optional().default(""),
+    vcardAddress: z.string().trim().max(300).optional().default(""),
+  }),
+  z.object({
+    linkType: z.literal("hub"),
+    label: labelSchema,
+    hubTitle: z.string().trim().min(1, "Add a hub title.").max(80),
+    hubLinks: z.string().max(8000).optional().default("[]"),
+  }),
+  z.object({
     linkType: z.literal("custom"),
     label: labelSchema,
     url: z.string().trim().min(1, "Enter a destination URL."),
@@ -109,7 +126,7 @@ export const adminCardFormSchema = z.object({
     .default(""),
   status: z.enum(["unassigned", "active", "disabled"]),
   linkType: z
-    .union([z.enum(LINK_TYPES), z.literal("")])
+    .union([z.enum(REDIRECT_LINK_TYPES), z.literal("")])
     .transform((value) => (value === "" ? null : value)),
   destinationUrl: z
     .string()

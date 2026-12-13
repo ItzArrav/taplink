@@ -7,7 +7,14 @@ export type StaffPermission =
   | "menu"
   | "team";
 export type CardStatus = "unassigned" | "active" | "disabled";
-export type LinkType = "google_review" | "whatsapp" | "instagram" | "menu" | "custom";
+export type LinkType =
+  | "google_review"
+  | "whatsapp"
+  | "instagram"
+  | "menu"
+  | "vcard"
+  | "hub"
+  | "custom";
 export type DeviceType = "mobile" | "tablet" | "desktop" | "bot" | "unknown";
 
 export type OrderStatus =
@@ -312,6 +319,8 @@ export type MyCardRow = {
   link_type: LinkType | null;
   destination_url: string | null;
   label: string | null;
+  vcard_data: unknown | null;
+  hub_data: unknown | null;
   created_at: string;
   scan_total: number;
   scan_last_30_days: number;

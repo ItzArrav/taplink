@@ -5,6 +5,17 @@ export const LINK_TYPES = [
   "whatsapp",
   "instagram",
   "menu",
+  "vcard",
+  "hub",
+  "custom",
+] as const;
+
+/** Types that redirect to an external URL; used by admin tooling. */
+export const REDIRECT_LINK_TYPES = [
+  "google_review",
+  "whatsapp",
+  "instagram",
+  "menu",
   "custom",
 ] as const;
 
@@ -47,6 +58,20 @@ export const LINK_TYPE_META: Record<
     description: "Link to a menu page, PDF, or ordering site.",
     hint: "Use a full http(s) link to the menu or PDF.",
     placeholder: "https://cafelumen.com/menu.pdf",
+  },
+  vcard: {
+    label: "Contact card",
+    shortLabel: "vCard",
+    description: "A tap-to-save contact card with call and email buttons.",
+    hint: "Add a name and at least one way to reach you.",
+    placeholder: "Aarav Sharma",
+  },
+  hub: {
+    label: "Social hub",
+    shortLabel: "Hub",
+    description: "One page for every social profile and link.",
+    hint: "Add up to 12 links. Each opens in a new tab.",
+    placeholder: "https://instagram.com/cafelumen",
   },
   custom: {
     label: "Custom URL",
@@ -227,6 +252,21 @@ export type CardLinkInput =
   | { linkType: "whatsapp"; phone: string; message?: string }
   | { linkType: "instagram"; username: string }
   | { linkType: "menu"; url: string }
+  | {
+      linkType: "vcard";
+      name: string;
+      title?: string;
+      company?: string;
+      phone?: string;
+      email?: string;
+      website?: string;
+      address?: string;
+    }
+  | {
+      linkType: "hub";
+      title: string;
+      links: Array<{ label: string; url: string }>;
+    }
   | { linkType: "custom"; url: string };
 
 export function buildCardDestination(input: CardLinkInput): {
@@ -262,6 +302,21 @@ export function buildCardDestination(input: CardLinkInput): {
         destinationUrl: normalized,
       };
     }
+    case "vcard": {
+      if (!input.name.trim()) {
+        throw new LinkInputError("Add the name that should appear on the card.");
+      }
+      return { linkType: "vcard", destinationUrl: "" };
+    }
+    case "hub": {
+      if (!input.title.trim()) {
+        throw new LinkInputError("Add a title for the social hub page.");
+      }
+      if (input.links.length === 0) {
+        throw new LinkInputError("Add at least one link to the hub.");
+      }
+      return { linkType: "hub", destinationUrl: "" };
+    }
   }
 }
 
@@ -294,6 +349,8 @@ export function getDestinationPreview(
   linkType: LinkType | null,
   destinationUrl: string | null,
 ): string | null {
+  if (linkType === "vcard") return "TapLink contact card";
+  if (linkType === "hub") return "TapLink social hub";
   if (!destinationUrl) return null;
   if (linkType === "google_review") {
     const placeId = extractGooglePlaceId(destinationUrl);

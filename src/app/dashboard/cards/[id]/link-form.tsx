@@ -13,6 +13,9 @@ import {
   InstagramIcon,
   LinkIcon,
   MenuIcon,
+  NfcIcon,
+  PlusIcon,
+  TrashIcon,
   WhatsAppIcon,
 } from "@/components/icons";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -34,6 +37,7 @@ import {
   type CardLinkInput,
   type LinkType,
 } from "@/lib/links";
+import { parseHubData, parseVcardData } from "@/lib/profiles";
 import { cn } from "@/lib/cn";
 import type { MyCardRow } from "@/types/database";
 
@@ -45,11 +49,23 @@ type Fields = {
   message: string;
   username: string;
   url: string;
+  vcardName: string;
+  vcardTitle: string;
+  vcardCompany: string;
+  vcardPhone: string;
+  vcardEmail: string;
+  vcardWebsite: string;
+  vcardAddress: string;
+  hubTitle: string;
 };
+
+type HubLinkField = { label: string; url: string };
 
 function initialFields(card: MyCardRow): Fields {
   const destination = card.destination_url ?? "";
   const whatsapp = parseWhatsAppDestination(destination);
+  const vcard = parseVcardData(card.vcard_data);
+  const hub = parseHubData(card.hub_data);
   return {
     placeIdOrUrl:
       card.link_type === "google_review"
@@ -65,7 +81,20 @@ function initialFields(card: MyCardRow): Fields {
       card.link_type === "menu" || card.link_type === "custom"
         ? destination
         : "",
+    vcardName: vcard?.name ?? "",
+    vcardTitle: vcard?.title ?? "",
+    vcardCompany: vcard?.company ?? "",
+    vcardPhone: vcard?.phone ?? "",
+    vcardEmail: vcard?.email ?? "",
+    vcardWebsite: vcard?.website ?? "",
+    vcardAddress: vcard?.address ?? "",
+    hubTitle: hub?.title ?? "",
   };
+}
+
+function initialHubLinks(card: MyCardRow): HubLinkField[] {
+  const hub = parseHubData(card.hub_data);
+  return hub?.links.length ? hub.links : [{ label: "", url: "" }];
 }
 
 function LinkTypeOption({
@@ -86,6 +115,8 @@ function LinkTypeOption({
       <InstagramIcon className="h-4.5 w-4.5" />
     ) : type === "menu" ? (
       <MenuIcon className="h-4.5 w-4.5" />
+    ) : type === "vcard" ? (
+      <NfcIcon className="h-4.5 w-4.5" />
     ) : (
       <LinkIcon className="h-4.5 w-4.5" />
     );
@@ -117,9 +148,32 @@ export function LinkForm({ card }: { card: MyCardRow }) {
   );
   const [label, setLabel] = useState(card.label ?? "");
   const [fields, setFields] = useState<Fields>(() => initialFields(card));
+  const [hubLinks, setHubLinks] = useState<HubLinkField[]>(() =>
+    initialHubLinks(card),
+  );
 
   function updateField<K extends keyof Fields>(key: K, value: Fields[K]) {
     setFields((current) => ({ ...current, [key]: value }));
+  }
+
+  function updateHubLink(
+    index: number,
+    key: keyof HubLinkField,
+    value: string,
+  ) {
+    setHubLinks((current) =>
+      current.map((link, linkIndex) =>
+        linkIndex === index ? { ...link, [key]: value } : link,
+      ),
+    );
+  }
+
+  function removeHubLink(index: number) {
+    setHubLinks((current) =>
+      current.length === 1
+        ? [{ label: "", url: "" }]
+        : current.filter((_, linkIndex) => linkIndex !== index),
+    );
   }
 
   const input = useMemo<CardLinkInput | null>(() => {
@@ -138,12 +192,39 @@ export function LinkForm({ card }: { card: MyCardRow }) {
           : null;
       case "menu":
         return fields.url.trim() ? { linkType, url: fields.url } : null;
+      case "vcard":
+        return fields.vcardName.trim()
+          ? {
+              linkType,
+              name: fields.vcardName,
+              title: fields.vcardTitle,
+              company: fields.vcardCompany,
+              phone: fields.vcardPhone,
+              email: fields.vcardEmail,
+              website: fields.vcardWebsite,
+              address: fields.vcardAddress,
+            }
+          : null;
+      case "hub":
+        return fields.hubTitle.trim() &&
+          hubLinks.some((link) => link.label.trim() && link.url.trim())
+          ? { linkType, title: fields.hubTitle, links: hubLinks }
+          : null;
       case "custom":
         return fields.url.trim() ? { linkType, url: fields.url } : null;
     }
-  }, [linkType, fields]);
+  }, [linkType, fields, hubLinks]);
 
   const preview = useMemo(() => {
+    if (linkType === "vcard" || linkType === "hub") {
+      if (!input) {
+        return { url: null as string | null, error: null as string | null };
+      }
+      return {
+        url: `/${linkType === "vcard" ? "v" : "h"}/${card.code}`,
+        error: null as string | null,
+      };
+    }
     if (!input) return { url: null as string | null, error: null as string | null };
     try {
       return {
@@ -159,7 +240,7 @@ export function LinkForm({ card }: { card: MyCardRow }) {
             : "This destination isn't valid yet.",
       };
     }
-  }, [input]);
+  }, [input, linkType, card.code]);
 
   const destinationLabel = LINK_TYPE_META[linkType].label;
 
@@ -183,7 +264,7 @@ export function LinkForm({ card }: { card: MyCardRow }) {
 
       <div>
         <p className={labelClass}>Destination type</p>
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-7">
           {LINK_TYPES.map((type) => (
             <LinkTypeOption
               key={type}
@@ -333,6 +414,253 @@ export function LinkForm({ card }: { card: MyCardRow }) {
               </p>
             </div>
           )}
+
+          {linkType === "vcard" && (
+            <>
+              <div>
+                <label htmlFor="vcardName" className={labelClass}>
+                  Name
+                </label>
+                <input
+                  id="vcardName"
+                  name="vcardName"
+                  value={fields.vcardName}
+                  onChange={(event) =>
+                    updateField("vcardName", event.target.value)
+                  }
+                  placeholder="Aarav Sharma"
+                  className={inputClass}
+                  maxLength={80}
+                  autoComplete="name"
+                />
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="vcardTitle" className={labelClass}>
+                    Job title{" "}
+                    <span className="normal-case tracking-normal text-ink/30">
+                      (optional)
+                    </span>
+                  </label>
+                  <input
+                    id="vcardTitle"
+                    name="vcardTitle"
+                    value={fields.vcardTitle}
+                    onChange={(event) =>
+                      updateField("vcardTitle", event.target.value)
+                    }
+                    placeholder="Founder"
+                    className={inputClass}
+                    maxLength={120}
+                    autoComplete="organization-title"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="vcardCompany" className={labelClass}>
+                    Company{" "}
+                    <span className="normal-case tracking-normal text-ink/30">
+                      (optional)
+                    </span>
+                  </label>
+                  <input
+                    id="vcardCompany"
+                    name="vcardCompany"
+                    value={fields.vcardCompany}
+                    onChange={(event) =>
+                      updateField("vcardCompany", event.target.value)
+                    }
+                    placeholder="Café Lumen"
+                    className={inputClass}
+                    maxLength={120}
+                    autoComplete="organization"
+                  />
+                </div>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="vcardPhone" className={labelClass}>
+                    Phone{" "}
+                    <span className="normal-case tracking-normal text-ink/30">
+                      (optional)
+                    </span>
+                  </label>
+                  <input
+                    id="vcardPhone"
+                    name="vcardPhone"
+                    value={fields.vcardPhone}
+                    onChange={(event) =>
+                      updateField("vcardPhone", event.target.value)
+                    }
+                    placeholder="+91 98765 43210"
+                    className={inputClass}
+                    inputMode="tel"
+                    autoComplete="tel"
+                    maxLength={40}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="vcardEmail" className={labelClass}>
+                    Email{" "}
+                    <span className="normal-case tracking-normal text-ink/30">
+                      (optional)
+                    </span>
+                  </label>
+                  <input
+                    id="vcardEmail"
+                    name="vcardEmail"
+                    type="email"
+                    value={fields.vcardEmail}
+                    onChange={(event) =>
+                      updateField("vcardEmail", event.target.value)
+                    }
+                    placeholder="hello@cafelumen.com"
+                    className={inputClass}
+                    inputMode="email"
+                    autoComplete="email"
+                    maxLength={254}
+                  />
+                </div>
+              </div>
+              <div>
+                <label htmlFor="vcardWebsite" className={labelClass}>
+                  Website{" "}
+                  <span className="normal-case tracking-normal text-ink/30">
+                    (optional)
+                  </span>
+                </label>
+                <input
+                  id="vcardWebsite"
+                  name="vcardWebsite"
+                  type="url"
+                  value={fields.vcardWebsite}
+                  onChange={(event) =>
+                    updateField("vcardWebsite", event.target.value)
+                  }
+                  placeholder="https://cafelumen.com"
+                  className={inputClass}
+                  inputMode="url"
+                  autoComplete="url"
+                  maxLength={2048}
+                />
+              </div>
+              <div>
+                <label htmlFor="vcardAddress" className={labelClass}>
+                  Address{" "}
+                  <span className="normal-case tracking-normal text-ink/30">
+                    (optional)
+                  </span>
+                </label>
+                <input
+                  id="vcardAddress"
+                  name="vcardAddress"
+                  value={fields.vcardAddress}
+                  onChange={(event) =>
+                    updateField("vcardAddress", event.target.value)
+                  }
+                  placeholder="12 Marine Drive, Mumbai"
+                  className={inputClass}
+                  autoComplete="street-address"
+                  maxLength={300}
+                />
+              </div>
+              <p className={hintClass}>
+                Add at least one of phone, email, or website. The tap opens a
+                contact page with call, email and save-contact buttons.
+              </p>
+            </>
+          )}
+
+          {linkType === "hub" && (
+            <>
+              <div>
+                <label htmlFor="hubTitle" className={labelClass}>
+                  Hub title
+                </label>
+                <input
+                  id="hubTitle"
+                  name="hubTitle"
+                  value={fields.hubTitle}
+                  onChange={(event) =>
+                    updateField("hubTitle", event.target.value)
+                  }
+                  placeholder="Café Lumen"
+                  className={inputClass}
+                  maxLength={80}
+                />
+                <p className={hintClass}>
+                  Shown at the top of the public links page.
+                </p>
+              </div>
+              <div>
+                <p className={labelClass}>Links</p>
+                <div className="space-y-2.5">
+                  {hubLinks.map((link, index) => (
+                    <div
+                      key={index}
+                      className="grid gap-2 rounded-2xl border border-ink/10 bg-white/50 p-3 sm:grid-cols-[1fr_1.4fr_auto] sm:items-center"
+                    >
+                      <input
+                        aria-label={`Link ${index + 1} label`}
+                        value={link.label}
+                        onChange={(event) =>
+                          updateHubLink(index, "label", event.target.value)
+                        }
+                        placeholder="Instagram"
+                        className={inputClass}
+                        maxLength={60}
+                      />
+                      <input
+                        aria-label={`Link ${index + 1} URL`}
+                        type="url"
+                        value={link.url}
+                        onChange={(event) =>
+                          updateHubLink(index, "url", event.target.value)
+                        }
+                        placeholder="https://instagram.com/cafelumen"
+                        className={inputClass}
+                        maxLength={2048}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeHubLink(index)}
+                        aria-label={`Remove link ${index + 1}`}
+                        className="grid h-10 w-10 place-items-center rounded-full border border-ink/10 text-ink/40 transition hover:border-coral/30 hover:text-coral"
+                      >
+                        <TrashIcon className="h-4 w-4" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-3 flex items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    disabled={hubLinks.length >= 12}
+                    onClick={() =>
+                      setHubLinks((current) => [
+                        ...current,
+                        { label: "", url: "" },
+                      ])
+                    }
+                    className={buttonClass("secondary", "sm")}
+                  >
+                    <PlusIcon className="h-4 w-4" />
+                    Add link
+                  </button>
+                  <span className="text-[0.68rem] text-ink/35">
+                    {hubLinks.length}/12 links
+                  </span>
+                </div>
+                <input
+                  type="hidden"
+                  name="hubLinks"
+                  value={JSON.stringify(hubLinks)}
+                />
+                <p className={hintClass}>
+                  Only http(s) links are accepted. Each opens in a new tab.
+                </p>
+              </div>
+            </>
+          )}
         </div>
       </div>
 
@@ -360,7 +688,9 @@ export function LinkForm({ card }: { card: MyCardRow }) {
       <div className="rounded-2xl bg-forest-deep p-4 text-cream sm:p-5">
         <div className="flex items-center justify-between gap-3">
           <p className="text-[0.62rem] font-bold uppercase tracking-[0.14em] text-cream/40">
-            Destination preview
+            {linkType === "vcard" || linkType === "hub"
+              ? "Public page preview"
+              : "Destination preview"}
           </p>
           {preview.url && (
             <a

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useActionState, useEffect, useState } from "react";
 import {
@@ -17,7 +17,7 @@ import {
   labelClass,
   selectClass,
 } from "@/components/ui/styles";
-import { LINK_TYPES, LINK_TYPE_META } from "@/lib/links";
+import { REDIRECT_LINK_TYPES, LINK_TYPE_META } from "@/lib/links";
 import type { AdminCardDetailRow } from "@/types/database";
 
 const initialState: AdminCardState = { status: "idle" };
@@ -81,7 +81,7 @@ export function AdminCardForm({ card }: { card: AdminCardDetailRow }) {
             value={fields.label}
             onChange={(event) => update("label", event.target.value)}
             maxLength={80}
-            placeholder="Google review — Café Lumen"
+            placeholder="Google review â€” CafÃ© Lumen"
             className={inputClass}
           />
         </div>
@@ -136,7 +136,7 @@ export function AdminCardForm({ card }: { card: AdminCardDetailRow }) {
             className={selectClass}
           >
             <option value="">No type / raw URL</option>
-            {LINK_TYPES.map((type) => (
+            {REDIRECT_LINK_TYPES.map((type) => (
               <option key={type} value={type}>
                 {LINK_TYPE_META[type].label}
               </option>
@@ -187,7 +187,7 @@ export function AdminCardForm({ card }: { card: AdminCardDetailRow }) {
           Setting status to Disabled stops the redirect immediately and shows a
           friendly page to visitors.
         </p>
-        <SubmitButton variant="primary" size="md" pendingLabel="Saving…">
+        <SubmitButton variant="primary" size="md" pendingLabel="Savingâ€¦">
           Save card
         </SubmitButton>
       </div>

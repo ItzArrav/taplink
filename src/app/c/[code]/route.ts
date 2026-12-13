@@ -17,8 +17,17 @@ export const dynamic = "force-dynamic";
 // Legacy alphanumeric codes stay supported alongside sequential numeric cards.
 const CODE_RE = /^(?:\d{1,12}|[a-z0-9]{6,8})$/;
 
+// Three taps of the same physical card within this window open the protected
+// card editor instead of following the destination.
+const TAP_COOKIE_MAX_AGE = 20;
+const EDITOR_TAP_COUNT = 3;
+
 function baseUrl(request: NextRequest): string {
   return getRequestBaseUrl(request);
+}
+
+function tapCookieName(code: string): string {
+  return `tl_tap_${code}`;
 }
 
 /**
@@ -44,6 +53,55 @@ function unavailable(
       ...headers,
     },
   });
+}
+
+function scheduleScan(request: NextRequest, code: string) {
+  const userAgent = request.headers.get("user-agent") ?? "";
+  const country = countryFromHeaders(request.headers);
+  const device = classifyDevice(userAgent);
+
+  // Logging happens after the response. It never delays the 302, and any
+  // logging failure is swallowed so a scan always completes.
+  try {
+    after(async () => {
+      try {
+        await recordScan({
+          code,
+          userAgent: userAgent.slice(0, 512) || null,
+          country,
+          deviceType: device,
+        });
+      } catch (logError) {
+        console.error("Scan logging exception", logError);
+      }
+    });
+  } catch (afterError) {
+    console.error("Could not schedule scan logging", afterError);
+  }
+}
+
+function redirectWithTap(
+  destination: URL,
+  cookieName: string,
+  tapCount: number,
+  extraHeaders?: Record<string, string>,
+) {
+  const response = NextResponse.redirect(destination, {
+    status: 302,
+    headers: {
+      "Cache-Control": "no-store",
+      ...extraHeaders,
+    },
+  });
+
+  response.cookies.set(cookieName, String(tapCount), {
+    httpOnly: true,
+    sameSite: "lax",
+    maxAge: TAP_COOKIE_MAX_AGE,
+    path: "/",
+  });
+
+  return response;
 }
 
 export async function GET(
@@ -88,6 +146,31 @@ export async function GET(
     return unavailable(request, "disabled", code);
   }
 
+  const cookieName = tapCookieName(code);
+  const tapCount = Number(request.cookies.get(cookieName)?.value ?? 0) + 1;
+
+  if (tapCount >= EDITOR_TAP_COUNT && card.ownerId) {
+    const response = NextResponse.redirect(
+      new URL(`/c/${code}/edit`, baseUrl(request)),
+      {
+        status: 302,
+        headers: {
+          "Cache-Control": "no-store",
+          "X-Robots-Tag": "noindex, nofollow",
+        },
+      },
+    );
+    response.cookies.set(cookieName, "", { path: "/", maxAge: 0 });
+    return response;
+  }
+
+  // vCard and social-hub cards are rendered by TapLink itself.
+  if (card.linkType === "vcard" || card.linkType === "hub") {
+    scheduleScan(request, code);
+    const path = card.linkType === "vcard" ? `/v/${code}` : `/h/${code}`;
+    return redirectWithTap(new URL(path, baseUrl(request)), cookieName, tapCount);
+  }
+
   let destinationValue = card.destinationUrl;
   if (card.linkType === "google_review" && destinationValue) {
     // Backward compatibility for cards saved before direct URLs were allowed
@@ -112,34 +195,9 @@ export async function GET(
     return unavailable(request, "error", code);
   }
 
-  const userAgent = request.headers.get("user-agent") ?? "";
-  const country = countryFromHeaders(request.headers);
-  const device = classifyDevice(userAgent);
+  scheduleScan(request, code);
 
-  // Logging happens after the response. It never delays the 302, and any
-  // logging failure is swallowed so a scan always completes.
-  try {
-    after(async () => {
-      try {
-        await recordScan({
-          code,
-          userAgent: userAgent.slice(0, 512) || null,
-          country,
-          deviceType: device,
-        });
-      } catch (logError) {
-        console.error("Scan logging exception", logError);
-      }
-    });
-  } catch (afterError) {
-    console.error("Could not schedule scan logging", afterError);
-  }
-
-  return NextResponse.redirect(destination, {
-    status: 302,
-    headers: {
-      "Cache-Control": "no-store",
-      "Referrer-Policy": "no-referrer",
-    },
+  return redirectWithTap(new URL(destination), cookieName, tapCount, {
+    "Referrer-Policy": "no-referrer",
   });
 }

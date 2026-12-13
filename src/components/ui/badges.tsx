@@ -5,6 +5,7 @@ import {
   InstagramIcon,
   LinkIcon,
   MenuIcon,
+  NfcIcon,
   WhatsAppIcon,
 } from "@/components/icons";
 import { cn } from "@/lib/cn";
@@ -101,6 +102,13 @@ export function LinkTypeMark({
     return (
       <span className={cn(styles, "text-forest", className)}>
         <LinkIcon className="h-5 w-5" />
+      </span>
+    );
+  }
+  if (linkType === "vcard") {
+    return (
+      <span className={cn(styles, "text-forest", className)}>
+        <NfcIcon className="h-5 w-5" />
       </span>
     );
   }

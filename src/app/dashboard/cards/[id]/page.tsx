@@ -72,6 +72,8 @@ export default async function CardDetailPage({
     link_type: record.linkType as MyCardRow["link_type"],
     destination_url: record.destinationUrl,
     label: record.label,
+    vcard_data: record.vcardData ?? null,
+    hub_data: record.hubData ?? null,
     created_at: record.createdAt.toISOString(),
     scan_total: scans.length,
     scan_last_30_days: scans.filter(
@@ -94,7 +96,10 @@ export default async function CardDetailPage({
     unknown: card.unknown_scans,
   };
   const justClaimed = query.claimed === "1";
-  const needsDestination = card.status === "active" && !card.destination_url;
+  const isProfile =
+    card.link_type === "vcard" || card.link_type === "hub";
+  const needsDestination =
+    card.status === "active" && !isProfile && !card.destination_url;
   const linkLabel = card.link_type
     ? LINK_TYPE_META[card.link_type].label
     : "Destination";

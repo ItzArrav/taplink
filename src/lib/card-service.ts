@@ -10,6 +10,7 @@ export async function resolveCard(code: string) {
     select: {
       code: true,
       status: true,
+      ownerId: true,
       linkType: true,
       destinationUrl: true,
     },
@@ -84,6 +85,8 @@ export async function getMyCards(userId: string): Promise<MyCardRow[]> {
       link_type: (card.linkType ?? null) as LinkType | null,
       destination_url: card.destinationUrl,
       label: card.label,
+      vcard_data: card.vcardData ?? null,
+      hub_data: card.hubData ?? null,
       created_at: card.createdAt.toISOString(),
       scan_total: scanTotal,
       scan_last_30_days: scanLast30Days,
@@ -189,6 +192,8 @@ export async function setMyCard(input: {
   linkType: LinkType;
   destinationUrl: string;
   label?: string | null;
+  vcardData?: unknown | null;
+  hubData?: unknown | null;
 }): Promise<SetCardResult> {
   const card = await prisma.card.findUnique({
     where: { id: input.cardId },
@@ -206,8 +211,16 @@ export async function setMyCard(input: {
     where: { id: input.cardId },
     data: {
       linkType: input.linkType,
-      destinationUrl: input.destinationUrl,
+      destinationUrl: input.destinationUrl || null,
       label: input.label ?? null,
+      vcardData:
+        input.linkType === "vcard" && input.vcardData
+          ? (input.vcardData as Prisma.InputJsonValue)
+          : Prisma.DbNull,
+      hubData:
+        input.linkType === "hub" && input.hubData
+          ? (input.hubData as Prisma.InputJsonValue)
+          : Prisma.DbNull,
       status: "active",
     },
   });

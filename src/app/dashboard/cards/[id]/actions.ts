@@ -9,6 +9,7 @@ import {
   LinkInputError,
   type CardLinkInput,
 } from "@/lib/links";
+import { buildHubProfile, buildVcardProfile } from "@/lib/profiles";
 import { cardIdSchema, cardLinkFormSchema, firstZodError } from "@/lib/validation";
 
 export type SaveLinkState =
@@ -42,6 +43,15 @@ export async function updateCardLink(
     message: formData.get("message") ?? "",
     username: formData.get("username") ?? "",
     url: formData.get("url") ?? "",
+    vcardName: formData.get("vcardName") ?? "",
+    vcardTitle: formData.get("vcardTitle") ?? "",
+    vcardCompany: formData.get("vcardCompany") ?? "",
+    vcardPhone: formData.get("vcardPhone") ?? "",
+    vcardEmail: formData.get("vcardEmail") ?? "",
+    vcardWebsite: formData.get("vcardWebsite") ?? "",
+    vcardAddress: formData.get("vcardAddress") ?? "",
+    hubTitle: formData.get("hubTitle") ?? "",
+    hubLinks: formData.get("hubLinks") ?? "[]",
   };
 
   const parsed = cardLinkFormSchema.safeParse(raw);
@@ -49,9 +59,58 @@ export async function updateCardLink(
     return { status: "error", message: firstZodError(parsed.error) };
   }
 
+  let linkInput: CardLinkInput;
+  let vcardData = null;
+  let hubData = null;
+
+  if (parsed.data.linkType === "vcard") {
+    try {
+      vcardData = buildVcardProfile({
+        name: parsed.data.vcardName,
+        title: parsed.data.vcardTitle,
+        company: parsed.data.vcardCompany,
+        phone: parsed.data.vcardPhone,
+        email: parsed.data.vcardEmail,
+        website: parsed.data.vcardWebsite,
+        address: parsed.data.vcardAddress,
+      });
+    } catch (error) {
+      if (error instanceof LinkInputError) {
+        return { status: "error", message: error.message };
+      }
+      throw error;
+    }
+    linkInput = { linkType: "vcard", name: vcardData.name };
+  } else if (parsed.data.linkType === "hub") {
+    let rows: unknown;
+    try {
+      rows = JSON.parse(parsed.data.hubLinks || "[]");
+    } catch {
+      return { status: "error", message: "The hub links are not valid." };
+    }
+    try {
+      hubData = buildHubProfile({
+        title: parsed.data.hubTitle,
+        links: Array.isArray(rows) ? rows : [],
+      });
+    } catch (error) {
+      if (error instanceof LinkInputError) {
+        return { status: "error", message: error.message };
+      }
+      throw error;
+    }
+    linkInput = {
+      linkType: "hub",
+      title: hubData.title,
+      links: hubData.links,
+    };
+  } else {
+    linkInput = parsed.data as CardLinkInput;
+  }
+
   let built: { linkType: string; destinationUrl: string };
   try {
-    built = buildCardDestination(parsed.data as CardLinkInput);
+    built = buildCardDestination(linkInput);
   } catch (error) {
     if (error instanceof LinkInputError) {
       return { status: "error", message: error.message };
@@ -71,6 +130,8 @@ export async function updateCardLink(
       linkType: built.linkType as CardLinkInput["linkType"],
       destinationUrl: built.destinationUrl,
       label: parsed.data.label || null,
+      vcardData,
+      hubData,
     });
   } catch (error) {
     console.error("Saving card destination failed", error);
@@ -98,7 +159,10 @@ export async function updateCardLink(
 
   return {
     status: "success",
-    message: "Saved. The next tap will follow this destination.",
+    message:
+      parsed.data.linkType === "vcard" || parsed.data.linkType === "hub"
+        ? "Saved. Your public page is live."
+        : "Saved. The next tap will follow this destination.",
     destinationUrl: built.destinationUrl,
   };
 }

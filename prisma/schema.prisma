@@ -203,6 +203,8 @@ model Card {
   linkType       String?   @map("link_type")
   destinationUrl String?   @map("destination_url")
   label          String?
+  vcardData      Json?     @map("vcard_data")
+  hubData        Json?     @map("hub_data")
   expiresAt      DateTime? @map("expires_at")
   planTier       String?   @map("plan_tier")
   createdAt      DateTime  @default(now()) @map("created_at")
