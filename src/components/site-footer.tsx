@@ -23,6 +23,9 @@ export function SiteFooter() {
             <Link className="transition hover:text-ink" href="/#how-it-works">
               How it works
             </Link>
+            <Link className="transition hover:text-ink" href="/shop">
+              Hardware
+            </Link>
             <Link className="transition hover:text-ink" href="/#pricing">
               Pricing
             </Link>

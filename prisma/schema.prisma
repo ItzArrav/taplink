@@ -209,6 +209,7 @@ model Card {
   licenseStatus  String    @default("free") @map("license_status")
   freeUntil      DateTime? @map("free_until")
   renewsAt       DateTime? @map("renews_at")
+  resellerId     String?   @map("reseller_id") @db.Uuid
   expiresAt      DateTime? @map("expires_at")
   planTier       String?   @map("plan_tier")
   createdAt      DateTime  @default(now()) @map("created_at")
@@ -219,6 +220,7 @@ model Card {
 
   @@index([ownerId])
   @@index([status])
+  @@index([resellerId])
   @@index([createdAt(sort: Desc)])
   @@map("cards")
 }
@@ -640,4 +642,40 @@ model NotificationLog {
   @@index([channel, createdAt(sort: Desc)])
   @@index([venueId])
   @@map("notification_logs")
+}
+
+model HardwareProduct {
+  id             String   @id @default(uuid()) @db.Uuid
+  slug           String   @unique
+  name           String
+  description    String?
+  price          Decimal  @db.Decimal(10, 2)
+  wholesalePrice Decimal? @map("wholesale_price") @db.Decimal(10, 2)
+  unit           String   @default("piece")
+  imageUrl       String?  @map("image_url")
+  active         Boolean  @default(true)
+  sortOrder      Int      @default(0) @map("sort_order")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@map("hardware_products")
+}
+
+model HardwareOrder {
+  id           String   @id @default(uuid()) @db.Uuid
+  orderNo      Int      @default(autoincrement()) @unique @map("order_no")
+  customerName String   @map("customer_name")
+  email        String
+  phone        String
+  company      String?
+  address      String
+  notes        String?
+  status       String   @default("new")
+  total        Decimal  @db.Decimal(10, 2)
+  items        Json
+  resellerId   String?  @map("reseller_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([status, createdAt(sort: Desc)])
+  @@index([resellerId])
+  @@map("hardware_orders")
 }

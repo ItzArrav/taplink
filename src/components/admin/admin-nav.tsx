@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChartIcon, PlusIcon, QrCodeIcon } from "@/components/icons";
+import { ChartIcon, PlusIcon, QrCodeIcon, SparkleIcon } from "@/components/icons";
 import { cn } from "@/lib/cn";
 
 const LINKS = [
@@ -12,6 +12,12 @@ const LINKS = [
     href: "/admin/cards/generate",
     label: "Generate",
     icon: PlusIcon,
+    exact: false,
+  },
+  {
+    href: "/admin/hardware",
+    label: "Hardware",
+    icon: SparkleIcon,
     exact: false,
   },
 ];

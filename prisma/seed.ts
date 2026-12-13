@@ -129,6 +129,55 @@ async function main() {
     },
   });
 
+  // Hardware catalogue. Prices are indicative and editable from the database
+  // until the client finalises hardware pricing.
+  const hardwareProducts = [
+    {
+      slug: "nfc-card",
+      name: "NFC Tap Card",
+      description: "PVC card with a permanent TapLink code.",
+      price: 149,
+      wholesalePrice: 89,
+      unit: "card",
+      sortOrder: 1,
+    },
+    {
+      slug: "table-standee",
+      name: "Table Standee",
+      description: "Acrylic standee for tables and counters.",
+      price: 249,
+      wholesalePrice: 159,
+      unit: "standee",
+      sortOrder: 2,
+    },
+    {
+      slug: "keychain-tag",
+      name: "Keychain Tap Tag",
+      description: "Pocket-sized NFC tag for keys and bags.",
+      price: 99,
+      wholesalePrice: 59,
+      unit: "tag",
+      sortOrder: 3,
+    },
+    {
+      slug: "bulk-pack-25",
+      name: "Bulk pack · 25 cards",
+      description: "25 NFC cards for teams, print shops and resellers.",
+      price: 2999,
+      wholesalePrice: 1999,
+      unit: "pack",
+      sortOrder: 4,
+    },
+  ];
+
+  for (const product of hardwareProducts) {
+    await prisma.hardwareProduct.upsert({
+      where: { slug: product.slug },
+      create: product,
+      update: product,
+    });
+  }
+
   // A second branch keeps the branch switcher useful in local demos without
   // changing the primary venue that all existing flows depend on.
   const terraceVenue = await prisma.venue.upsert({

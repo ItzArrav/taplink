@@ -20,6 +20,9 @@ export function SiteHeader() {
           <Link className="transition hover:text-ink" href="/#links">
             Link types
           </Link>
+          <Link className="transition hover:text-ink" href="/shop">
+            Hardware
+          </Link>
           <Link className="transition hover:text-ink" href="/#analytics">
             Analytics
           </Link>
