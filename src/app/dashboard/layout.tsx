@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { AppHeader } from "@/components/app-header";
 import { requireProfile } from "@/lib/auth";
 
@@ -13,6 +14,10 @@ export default async function DashboardLayout({
   children: React.ReactNode;
 }) {
   const { profile } = await requireProfile();
+
+  if (profile.role === "reseller") {
+    redirect("/reseller");
+  }
 
   return (
     <div className="min-h-screen bg-cream">

@@ -28,11 +28,17 @@ export async function GET(
     code: string;
     cardNumber: number | null;
     ownerId: string | null;
+    resellerId: string | null;
   } | null;
   try {
     card = await prisma.card.findUnique({
       where: { id: parsedId.data },
-      select: { code: true, cardNumber: true, ownerId: true },
+      select: {
+        code: true,
+        cardNumber: true,
+        ownerId: true,
+        resellerId: true,
+      },
     });
   } catch (error) {
     console.error("QR route card lookup failed", error);
@@ -43,8 +49,13 @@ export async function GET(
     return new NextResponse("Card not found", { status: 404 });
   }
 
-  // Only the card's owner or a superadmin may fetch its QR asset.
-  if (card.ownerId !== profile.id && profile.role !== "superadmin") {
+  // Only the card's owner, its assigned reseller or a superadmin may fetch
+  // its QR asset.
+  if (
+    card.ownerId !== profile.id &&
+    card.resellerId !== profile.id &&
+    profile.role !== "superadmin"
+  ) {
     return new NextResponse("You don't have access to this card", {
       status: 403,
     });

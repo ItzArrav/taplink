@@ -146,7 +146,12 @@ export const getCurrentProfile = cache(
 
     return {
       id: profile.id,
-      role: profile.role === "superadmin" ? "superadmin" : "owner",
+      role:
+        profile.role === "superadmin"
+          ? "superadmin"
+          : profile.role === "reseller"
+            ? "reseller"
+            : "owner",
       email: profile.email,
       name: null,
       staff_id: null,

@@ -35,6 +35,18 @@ async function main() {
       },
     }));
 
+  await prisma.user.findUnique({ where: { email: "reseller@taplink.test" } }).then(
+    (existing) =>
+      existing ??
+      prisma.user.create({
+        data: {
+          email: "reseller@taplink.test",
+          passwordHash,
+          role: "reseller",
+        },
+      }),
+  );
+
   // --- Organization & branches --------------------------------------------
   const organization = await prisma.organization.upsert({
     where: { slug: "grand-hospitality" },
@@ -503,6 +515,7 @@ async function main() {
   console.log("Staff: chef@cafelumen.test PIN 5732");
   console.log("Staff: cashier@cafelumen.test PIN 6943");
   console.log("Staff: manager@cafelumen.test PIN 7185");
+  console.log("Reseller: reseller@taplink.test");
 }
 
 main()

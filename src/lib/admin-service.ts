@@ -275,6 +275,7 @@ export async function adminUpdateCard(input: {
 export async function adminGenerateCards(input: {
   quantity: number;
   startNumber?: number;
+  resellerId?: string | null;
 }): Promise<CardRow[]> {
   const quantity = Math.min(Math.max(input.quantity, 1), 100);
 
@@ -343,6 +344,7 @@ export async function adminGenerateCards(input: {
           data: {
             code,
             cardNumber: nextNumber,
+            resellerId: input.resellerId ?? null,
             ...initialCardLicense(),
           },
         });

@@ -1,4 +1,4 @@
-export type UserRole = "owner" | "superadmin" | "staff";
+export type UserRole = "owner" | "superadmin" | "staff" | "reseller";
 export type StaffRole = "manager" | "waiter" | "chef" | "cashier";
 export type StaffPermission =
   | "orders"
