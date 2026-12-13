@@ -29,6 +29,18 @@ export function SiteFooter() {
             <Link className="transition hover:text-ink" href="/#pricing">
               Pricing
             </Link>
+            <Link className="transition hover:text-ink" href="/privacy">
+              Privacy
+            </Link>
+            <Link className="transition hover:text-ink" href="/terms">
+              Terms
+            </Link>
+            <Link className="transition hover:text-ink" href="/refunds">
+              Refunds
+            </Link>
+            <Link className="transition hover:text-ink" href="/abuse">
+              Report abuse
+            </Link>
           </div>
         </div>
         <div className="mt-10 flex flex-col gap-2 border-t border-ink/10 pt-6 text-xs text-ink/40 sm:flex-row sm:items-center sm:justify-between">

@@ -1,8 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { z } from "zod";
 import { createHardwareOrder } from "@/lib/hardware";
+import { clientIpFromHeaders } from "@/lib/device";
+import { checkPublicWriteLimit } from "@/lib/rate-limit";
 import { firstZodError } from "@/lib/validation";
 
 export type ShopState =
@@ -48,6 +51,15 @@ export async function placeHardwareOrder(
   _previous: ShopState,
   formData: FormData,
 ): Promise<ShopState> {
+  const ip = clientIpFromHeaders(await headers());
+  const limit = await checkPublicWriteLimit("shop", ip, 5, 600);
+  if (!limit.success) {
+    return {
+      status: "error",
+      message: "Too many orders from this connection. Please try again later.",
+    };
+  }
+
   const parsed = orderSchema.safeParse({
     customerName: formData.get("customerName") ?? "",
     email: formData.get("email") ?? "",

@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://user:password@127.0.0.1:5432/taplink?schema=public
+      DATABASE_URL_UNPOOLED: postgresql://user:password@127.0.0.1:5432/taplink?schema=public
+      NEXT_PUBLIC_APP_URL: https://example.com
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test:security
+      - run: npm run test:authz
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm run build

@@ -50,6 +50,12 @@ export default async function AccountSecurityPage() {
                 Sign out of this device
               </button>
             </form>
+            <Link
+              href="/api/account/export"
+              className="inline-flex min-h-10 items-center text-xs font-semibold text-forest hover:underline"
+            >
+              Download my data
+            </Link>
           </div>
           <SessionList
             sessions={sessions.map((session) => ({

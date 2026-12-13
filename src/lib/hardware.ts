@@ -117,6 +117,7 @@ export type HardwareOrderRow = {
   address: string;
   notes: string | null;
   status: string;
+  paymentStatus: string;
   total: number;
   items: Array<{
     name: string;
@@ -143,6 +144,7 @@ export async function listHardwareOrders(): Promise<HardwareOrderRow[]> {
     address: row.address,
     notes: row.notes,
     status: row.status,
+    paymentStatus: row.paymentStatus,
     total: Number(row.total),
     items: Array.isArray(row.items)
       ? (row.items as HardwareOrderRow["items"])

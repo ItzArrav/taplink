@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { isRazorpayConfigured } from "@/lib/billing/razorpay";
 import { listHardwareProducts } from "@/lib/hardware";
 import { ShopForm } from "./shop-form";
 
@@ -39,7 +40,10 @@ export default async function ShopPage() {
 
             <div className="mt-9">
               {products.length > 0 ? (
-                <ShopForm products={products} />
+                <ShopForm
+                  products={products}
+                  paymentConfigured={isRazorpayConfigured()}
+                />
               ) : (
                 <div className="rounded-[2rem] border border-ink/10 bg-paper p-8 text-center shadow-soft">
                   <p className="text-sm text-ink/55">

@@ -2,12 +2,19 @@
 
 import { z } from "zod";
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { prisma } from "@/lib/db";
 import {
   createMagicLink,
   createSession,
   verifyPassword,
 } from "@/lib/auth";
+import { clientIpFromHeaders } from "@/lib/device";
+import { notifyOps } from "@/lib/ops-alerts";
+import {
+  checkAuthRateLimit,
+  checkMagicLinkCooldown,
+} from "@/lib/rate-limit";
 import { sendMagicLinkEmail } from "@/lib/email";
 import { getBaseUrl } from "@/lib/app-url";
 import { sanitizeNextPath } from "@/lib/safe-next";
@@ -38,6 +45,23 @@ export async function sendMagicLink(
   const next = sanitizeNextPath(parsed.data.next, "/dashboard");
   const baseUrl = await getBaseUrl();
   const email = parsed.data.email.trim().toLowerCase();
+
+  const ip = clientIpFromHeaders(await headers());
+  const authLimit = await checkAuthRateLimit(ip, email);
+  if (!authLimit.success) {
+    return {
+      status: "error",
+      message: "Too many requests. Please try again in a few minutes.",
+    };
+  }
+
+  const cooldown = await checkMagicLinkCooldown(email);
+  if (!cooldown.success) {
+    return {
+      status: "error",
+      message: "Please wait a minute before requesting another link.",
+    };
+  }
 
   try {
     const magicLink = await createMagicLink(email);
@@ -123,6 +147,15 @@ export async function signInWithPassword(
   const next = sanitizeNextPath(parsed.data.next, "/dashboard");
   const email = parsed.data.email.trim().toLowerCase();
 
+  const ip = clientIpFromHeaders(await headers());
+  const authLimit = await checkAuthRateLimit(ip, email);
+  if (!authLimit.success) {
+    return {
+      status: "error",
+      message: "Too many sign-in attempts. Please try again in a few minutes.",
+    };
+  }
+
   try {
     const user = await prisma.user.findUnique({
       where: { email },
@@ -144,6 +177,12 @@ export async function signInWithPassword(
     }
 
     await createSession(user.id);
+    if (user.role === "superadmin") {
+      await notifyOps("admin_login", {
+        email: user.email,
+        method: "password",
+      });
+    }
   } catch (error) {
     console.error("Password sign-in exception", error);
     return {

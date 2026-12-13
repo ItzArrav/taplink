@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getBaseUrl, buildShortUrl } from "@/lib/app-url";
 import { getCurrentProfile } from "@/lib/auth";
+import { notifyOps } from "@/lib/ops-alerts";
 import {
   adminGenerateCards,
   CardGenerationError,
@@ -64,6 +65,8 @@ export async function generateCards(
     code: card.code,
     shortUrl: buildShortUrl(baseUrl, card.code),
   }));
+
+  await notifyOps("admin_bulk_generate", { count: created.length });
 
   revalidatePath("/admin");
   revalidatePath("/admin/cards");

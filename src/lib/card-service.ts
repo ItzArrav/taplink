@@ -228,5 +228,26 @@ export async function setMyCard(input: {
     },
   });
 
+  await prisma.auditLog.create({
+    data: {
+      actorId: input.userId,
+      action: "card.destination_changed",
+      entityType: "card",
+      entityId: input.cardId,
+      metadata: {
+        from: {
+          linkType: card.linkType,
+          destinationUrl: card.destinationUrl,
+          label: card.label,
+        },
+        to: {
+          linkType: input.linkType,
+          destinationUrl: input.destinationUrl || null,
+          label: input.label ?? null,
+        },
+      },
+    },
+  });
+
   return { ok: true };
 }

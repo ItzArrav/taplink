@@ -22,6 +22,14 @@ export type RazorpayCheckoutOptions = {
   };
   notes?: Record<string, string>;
   theme?: { color?: string; backdrop_color?: string };
+  method?: {
+    upi?: boolean;
+    card?: boolean;
+    netbanking?: boolean;
+    wallet?: boolean;
+    emi?: boolean;
+    paylater?: boolean;
+  };
   modal?: {
     ondismiss?: () => void;
     escape?: boolean;

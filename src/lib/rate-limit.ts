@@ -145,3 +145,50 @@ export async function checkRedirectRateLimit(
     prefix: "redirect",
   });
 }
+
+/** Shared limiter for auth flows: per-IP plus an optional per-email key. */
+export async function checkAuthRateLimit(
+  ip: string,
+  email?: string,
+): Promise<RateLimitResult> {
+  const byIp = await checkRateLimit(`auth-ip:${hashRateLimitKey(ip)}`, {
+    limit: 15,
+    windowSeconds: 600,
+    prefix: "auth-ip",
+  });
+  if (!byIp.success) return byIp;
+
+  if (email) {
+    return checkRateLimit(`auth-email:${hashRateLimitKey(email)}`, {
+      limit: 5,
+      windowSeconds: 600,
+      prefix: "auth-email",
+    });
+  }
+  return { success: true };
+}
+
+/** One magic-link request per email per minute. */
+export async function checkMagicLinkCooldown(
+  email: string,
+): Promise<RateLimitResult> {
+  return checkRateLimit(`magic:${hashRateLimitKey(email)}`, {
+    limit: 1,
+    windowSeconds: 60,
+    prefix: "magic",
+  });
+}
+
+/** Generic limiter for public writes (orders, renewals, claims). */
+export async function checkPublicWriteLimit(
+  bucket: string,
+  identifier: string,
+  limit = 10,
+  windowSeconds = 600,
+): Promise<RateLimitResult> {
+  return checkRateLimit(`${bucket}:${hashRateLimitKey(identifier)}`, {
+    limit,
+    windowSeconds,
+    prefix: bucket,
+  });
+}

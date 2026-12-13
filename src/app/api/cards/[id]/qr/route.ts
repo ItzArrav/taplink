@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getRequestBaseUrl } from "@/lib/app-url";
 import { generateCardQrPng, generateCardQrSvg } from "@/lib/qr";
 import { cardDisplayNumber } from "@/lib/card-number";
+import { canAccessCard } from "@/lib/access";
 import { getCurrentProfile } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { cardIdSchema } from "@/lib/validation";
@@ -49,12 +50,12 @@ export async function GET(
     return new NextResponse("Card not found", { status: 404 });
   }
 
-  // Only the card's owner, its assigned reseller or a superadmin may fetch
-  // its QR asset.
+  // Owner, assigned reseller or superadmin only.
   if (
-    card.ownerId !== profile.id &&
-    card.resellerId !== profile.id &&
-    profile.role !== "superadmin"
+    !canAccessCard(profile, {
+      ownerId: card.ownerId,
+      resellerId: card.resellerId,
+    })
   ) {
     return new NextResponse("You don't have access to this card", {
       status: 403,

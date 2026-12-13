@@ -10,6 +10,7 @@ import {
   type CardLinkInput,
 } from "@/lib/links";
 import { buildHubProfile, buildVcardProfile } from "@/lib/profiles";
+import { assertDestinationSafe } from "@/lib/link-safety";
 import { cardIdSchema, cardLinkFormSchema, firstZodError } from "@/lib/validation";
 
 export type SaveLinkState =
@@ -111,6 +112,9 @@ export async function updateCardLink(
   let built: { linkType: string; destinationUrl: string };
   try {
     built = buildCardDestination(linkInput);
+    if (built.destinationUrl) {
+      await assertDestinationSafe(built.destinationUrl);
+    }
   } catch (error) {
     if (error instanceof LinkInputError) {
       return { status: "error", message: error.message };

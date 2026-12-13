@@ -2,7 +2,10 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { getAuthUser } from "@/lib/auth";
+import { clientIpFromHeaders } from "@/lib/device";
+import { checkPublicWriteLimit } from "@/lib/rate-limit";
 import { claimCard as claimCardForUser, type ClaimCardResult } from "@/lib/card-service";
 import { claimCodeSchema } from "@/lib/validation";
 
@@ -24,6 +27,15 @@ export async function claimCard(
   const code = claimCodeSchema.safeParse(formData.get("code"));
   if (!code.success) {
     return { status: "error", message: "That card code isn't valid." };
+  }
+
+  const ip = clientIpFromHeaders(await headers());
+  const limit = await checkPublicWriteLimit("claim", ip, 10, 600);
+  if (!limit.success) {
+    return {
+      status: "error",
+      message: "Too many claim attempts. Please try again in a few minutes.",
+    };
   }
 
   const user = await getAuthUser();

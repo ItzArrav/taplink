@@ -8,6 +8,8 @@ import {
   getRazorpayKeyId,
   isRazorpayConfigured,
 } from "@/lib/billing/razorpay";
+import { clientIpFromHeaders } from "@/lib/device";
+import { checkPublicWriteLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -19,6 +21,15 @@ export async function POST(request: Request) {
     return NextResponse.json(
       { message: "Renewal payments are not enabled yet." },
       { status: 503 },
+    );
+  }
+
+  const ip = clientIpFromHeaders(request.headers);
+  const limit = await checkPublicWriteLimit("renew", ip, 10, 600);
+  if (!limit.success) {
+    return NextResponse.json(
+      { message: "Too many renewal attempts. Please try again later." },
+      { status: 429 },
     );
   }
 

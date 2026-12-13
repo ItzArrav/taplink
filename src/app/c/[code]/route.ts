@@ -9,6 +9,7 @@ import { isSafeHttpUrl, normalizeHttpUrl } from "@/lib/urls";
 import { resolveGoogleReviewDestination } from "@/lib/links";
 import { checkRedirectRateLimit } from "@/lib/rate-limit";
 import { cardLicenseState } from "@/lib/billing/card-license";
+import { isBlockedDestination } from "@/lib/link-safety";
 import { getRequestBaseUrl } from "@/lib/app-url";
 
 // Prisma needs a real Node process; it cannot boot inside the Edge runtime.
@@ -205,6 +206,10 @@ export async function GET(
   const destination = normalizeHttpUrl(destinationValue);
   if (!destination) {
     return unavailable(request, "error", code);
+  }
+
+  if (isBlockedDestination(destination)) {
+    return unavailable(request, "blocked", code);
   }
 
   scheduleScan(request, code);

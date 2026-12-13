@@ -18,10 +18,17 @@ import {
 import { formatInr } from "@/lib/billing/plans";
 import type { HardwareProductRow } from "@/lib/hardware";
 import { placeHardwareOrder, type ShopState } from "@/app/shop/actions";
+import { HardwarePayButton } from "./pay-button";
 
 const initialState: ShopState = { status: "idle" };
 
-export function ShopForm({ products }: { products: HardwareProductRow[] }) {
+export function ShopForm({
+  products,
+  paymentConfigured,
+}: {
+  products: HardwareProductRow[];
+  paymentConfigured: boolean;
+}) {
   const [state, formAction] = useActionState(placeHardwareOrder, initialState);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
 
@@ -66,6 +73,13 @@ export function ShopForm({ products }: { products: HardwareProductRow[] }) {
           Total {formatInr(state.total)}. We&apos;ll confirm stock, shipping and
           payment over email or WhatsApp before dispatch.
         </p>
+        <div className="mt-4">
+          <HardwarePayButton
+            orderNo={state.orderNo}
+            total={state.total}
+            configured={paymentConfigured}
+          />
+        </div>
         <div className="mt-5 flex flex-col justify-center gap-2 sm:flex-row">
           <Link href="/shop" className={buttonClass("secondary", "md")}>
             Place another order

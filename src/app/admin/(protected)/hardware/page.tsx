@@ -50,6 +50,15 @@ export default async function AdminHardwarePage() {
                   <p className="text-sm font-bold text-ink">
                     #{order.orderNo} · {order.customerName}
                     {order.company ? ` · ${order.company}` : ""}
+                    <span
+                      className={
+                        order.paymentStatus === "paid"
+                          ? "ml-2 rounded-full bg-forest/10 px-2 py-0.5 text-[0.58rem] font-bold uppercase tracking-[0.06em] text-forest"
+                          : "ml-2 rounded-full bg-coral/10 px-2 py-0.5 text-[0.58rem] font-bold uppercase tracking-[0.06em] text-coral-deep"
+                      }
+                    >
+                      {order.paymentStatus}
+                    </span>
                   </p>
                   <p className="mt-1 text-xs text-ink/50">
                     {order.email} · {order.phone} · {formatDate(order.createdAt)}

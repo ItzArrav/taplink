@@ -13,9 +13,10 @@
     "prisma:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
     "test:security": "tsx --test scripts/security.test.ts",
+    "test:authz": "tsx --test scripts/authz.test.ts",
     "security:audit": "npm audit --omit=dev --audit-level=high",
     "db:status": "prisma migrate status",
-    "security:check": "npm run typecheck && npm run lint && npm run test:security && npm run test:billing && npm run security:audit && npm run db:status",
+    "security:check": "npm run typecheck && npm run lint && npm run test:security && npm run test:authz && npm run test:billing && npm run security:audit && npm run db:status",
     "db:backup": "bash scripts/backup-db.sh",
     "test:billing": "tsx --test scripts/billing-demo.test.ts"
   },

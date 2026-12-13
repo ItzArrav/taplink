@@ -1,12 +1,14 @@
 import "server-only";
 
 import { randomBytes } from "node:crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/db";
 import { secureCookies } from "@/lib/cookie-security";
+import { clientIpFromHeaders } from "@/lib/device";
+import { notifyOps } from "@/lib/ops-alerts";
 import { getRequestContext } from "@/lib/request-context";
 import {
   hasProfileVenuePermission,
@@ -183,6 +185,21 @@ export async function requireAdminProfile(): Promise<ProfileRow> {
   const profile = await getCurrentProfile();
   if (!profile) redirect("/admin/login");
   if (profile.role !== "superadmin") redirect("/dashboard?error=admin-only");
+
+  // Optional network allowlist for the superadmin area.
+  const allowed = (process.env.ADMIN_ALLOWED_IPS ?? "")
+    .split(",")
+    .map((value) => value.trim())
+    .filter(Boolean);
+
+  if (allowed.length > 0) {
+    const headerStore = await headers();
+    const ip = clientIpFromHeaders(headerStore);
+    if (!allowed.includes(ip)) {
+      redirect("/dashboard?error=admin-ip");
+    }
+  }
+
   return profile;
 }
 
@@ -393,6 +410,12 @@ export async function createMagicLink(email: string) {
   const expiresAt = new Date(Date.now() + MAGIC_LINK_TTL_MINUTES * 60 * 1000);
   const token = randomToken();
 
+  // At most one active link per email: invalidate older unused links first.
+  await prisma.magicLink.updateMany({
+    where: { email: normalizedEmail, usedAt: null },
+    data: { usedAt: new Date() },
+  });
+
   await prisma.magicLink.create({
     data: {
       email: normalizedEmail,
@@ -433,6 +456,10 @@ export async function consumeMagicLink(token: string) {
   });
 
   await createSession(user.id);
+
+  if (user.role === "superadmin") {
+    await notifyOps("admin_login", { email: user.email, method: "magic_link" });
+  }
 
   return user;
 }
