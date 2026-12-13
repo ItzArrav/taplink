@@ -9,6 +9,10 @@ const PLAN_ENV_KEYS: Record<PlanTier, Record<BillingCycle, string>> = {
     monthly: "RAZORPAY_PLAN_STARTER_MONTHLY",
     annual: "RAZORPAY_PLAN_STARTER_ANNUAL",
   },
+  restaurant: {
+    monthly: "RAZORPAY_PLAN_RESTAURANT_MONTHLY",
+    annual: "RAZORPAY_PLAN_RESTAURANT_ANNUAL",
+  },
   business: {
     monthly: "RAZORPAY_PLAN_BUSINESS_MONTHLY",
     annual: "RAZORPAY_PLAN_BUSINESS_ANNUAL",

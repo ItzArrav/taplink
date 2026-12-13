@@ -18,6 +18,9 @@ type Cycle = "monthly" | "annual";
 
 export function PricingSection() {
   const [cycle, setCycle] = useState<Cycle>("monthly");
+  const maxAnnualSaving = Math.max(
+    ...PLAN_LIST.map((plan) => planSavingsPercent(plan.tier)),
+  );
 
   return (
     <section id="pricing" className="scroll-mt-24 pb-20 sm:pb-28">
@@ -62,13 +65,13 @@ export function PricingSection() {
               </div>
               <span className="inline-flex items-center gap-1.5 text-[0.65rem] font-bold uppercase tracking-[0.09em] text-forest">
                 <SparkleIcon className="h-3.5 w-3.5" />
-                Save {planSavingsPercent("starter")}% with annual billing
+                Save up to {maxAnnualSaving}% with annual billing
               </span>
             </div>
           </div>
         </Reveal>
 
-        <div className="mt-9 grid gap-4 lg:grid-cols-2">
+        <div className="mt-9 grid gap-4 lg:grid-cols-3">
           {PLAN_LIST.map((plan, index) => {
             const price =
               cycle === "annual" ? plan.annualPrice : plan.monthlyPrice;

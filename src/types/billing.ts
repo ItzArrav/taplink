@@ -1,4 +1,4 @@
-export const PLAN_TIERS = ["starter", "business"] as const;
+export const PLAN_TIERS = ["starter", "restaurant", "business"] as const;
 export const BILLING_CYCLES = ["monthly", "annual"] as const;
 export const SUBSCRIPTION_STATUSES = [
   "trialing",

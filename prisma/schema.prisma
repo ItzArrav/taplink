@@ -28,6 +28,7 @@ model User {
 
 enum PlanTier {
   starter
+  restaurant
   business
 
   @@map("plan_tier")

@@ -97,6 +97,9 @@ export function PricingModal({
   const [cycle, setCycle] = useState<BillingCycle>("annual");
   const [pendingTier, setPendingTier] = useState<PlanTier | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const maxAnnualSaving = Math.max(
+    ...PLAN_LIST.map((plan) => planSavingsPercent(plan.tier)),
+  );
 
   const queryConfig = useMemo(
     () =>
@@ -243,7 +246,7 @@ export function PricingModal({
             role="dialog"
             aria-modal="true"
             aria-labelledby="pricing-title"
-            className="max-h-[92dvh] w-full max-w-3xl overflow-y-auto overscroll-contain rounded-t-[2rem] border border-ink/10 bg-paper p-5 shadow-lift sm:rounded-[2rem] sm:p-7"
+            className="max-h-[92dvh] w-full max-w-4xl overflow-y-auto overscroll-contain rounded-t-[2rem] border border-ink/10 bg-paper p-5 shadow-lift sm:rounded-[2rem] sm:p-7"
           >
             <div className="flex items-start justify-between gap-4">
               <div>
@@ -292,11 +295,11 @@ export function PricingModal({
               </div>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-lime/70 px-3 py-1.5 text-[0.65rem] font-extrabold uppercase tracking-[0.1em] text-forest-deep">
                 <CheckIcon className="h-3 w-3" />
-                Save {planSavingsPercent("starter")}% on annual
+                Save up to {maxAnnualSaving}% on annual
               </span>
             </div>
 
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <div className="mt-4 grid gap-3 sm:grid-cols-3">
               {PLAN_LIST.map((plan) => {
                 const price =
                   cycle === "annual" ? plan.annualPrice : plan.monthlyPrice;

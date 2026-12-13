@@ -6,6 +6,7 @@ import type {
 
 export const PLAN_LINK_LIMITS: Record<PlanTier, number> = {
   starter: 3,
+  restaurant: 3,
   business: 15,
 };
 
@@ -23,6 +24,22 @@ export const PLAN_DEFINITIONS: Record<PlanTier, PlanDefinition> = {
       "Basic tap analytics",
       "Custom slug",
       "Change destinations anytime",
+    ],
+  },
+  restaurant: {
+    tier: "restaurant",
+    name: "Restaurant",
+    tagline: "For table ordering, kitchen flow and bills in one place.",
+    monthlyPrice: 299,
+    annualPrice: 2499,
+    monthlyEquivalent: Math.round(2499 / 12),
+    linkLimit: PLAN_LINK_LIMITS.restaurant,
+    features: [
+      "N table tags → 1 menu",
+      "Live orders + kitchen board",
+      "UPI, bills and receipts",
+      "Staff roles + PINs",
+      "Zomato, Swiggy and ONDC orders",
     ],
   },
   business: {
