@@ -23,13 +23,12 @@ export default async function AdminLayout({
 
   return (
     <div className="min-h-screen bg-[#f3eee4]">
-      <header className="sticky top-0 z-40 bg-forest-deep text-cream shadow-[0_14px_40px_-28px_rgba(18,59,43,0.7)]">
-        <div className="pointer-events-none absolute inset-0 bg-dot-grid-light opacity-20" />
+      <header className="sticky top-0 z-40 bg-forest-deep text-cream">
         <div className="container-page relative flex h-[4.2rem] items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <Logo tone="light" />
             <span className="hidden h-5 w-px bg-cream/15 sm:block" />
-            <span className="hidden items-center gap-1.5 rounded-full border border-lime/25 bg-lime/10 px-2.5 py-1 text-[0.6rem] font-bold uppercase tracking-[0.12em] text-lime sm:inline-flex">
+            <span className="hidden items-center gap-1.5 rounded-full border border-lime/25 bg-lime/10 px-2.5 py-1 text-[0.7rem] font-semibold text-lime sm:inline-flex">
               <ShieldIcon className="h-3 w-3" />
               Superadmin
             </span>
@@ -69,7 +68,7 @@ export default async function AdminLayout({
         {children}
       </main>
 
-      <footer className="container-page border-t border-ink/[0.08] py-6 text-[0.65rem] text-ink/30">
+      <footer className="container-page border-t border-ink/[0.08] py-6 text-[0.72rem] text-ink/30">
         TapLink superadmin · Role checks enforced · actions audited server-side
       </footer>
     </div>

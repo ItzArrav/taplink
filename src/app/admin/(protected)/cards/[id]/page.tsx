@@ -59,7 +59,7 @@ export default async function AdminCardDetailPage({
     <div>
       <Link
         href="/admin/cards"
-        className="inline-flex items-center gap-1 text-xs font-bold text-ink/40 transition hover:text-ink"
+        className="inline-flex items-center gap-1 text-xs font-semibold text-ink/40 transition hover:text-ink"
       >
         <ChevronLeftIcon className="h-3.5 w-3.5" />
         Back to cards
@@ -73,7 +73,7 @@ export default async function AdminCardDetailPage({
           />
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="font-display text-3xl leading-none text-ink sm:text-4xl">
+              <h1 className=" text-3xl leading-none text-ink sm:text-4xl">
                 {card.label || `Card ${card.code}`}
               </h1>
               <StatusBadge status={card.status} />
@@ -105,10 +105,10 @@ export default async function AdminCardDetailPage({
           <div className={cardClass + " p-5 sm:p-7"}>
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-[0.66rem] font-bold uppercase tracking-[0.16em] text-coral">
+                <p className="text-[0.66rem] font-semibold text-coral">
                   Superadmin controls
                 </p>
-                <h2 className="mt-1 font-display text-2xl text-ink sm:text-3xl">
+                <h2 className="mt-1 text-2xl text-ink sm:text-3xl">
                   Edit card & owner
                 </h2>
                 <p className="mt-1.5 text-sm text-ink/45">
@@ -156,7 +156,7 @@ export default async function AdminCardDetailPage({
           <div className={cardClass + " p-5 sm:p-6"}>
             <div className="flex items-center justify-between gap-3">
               <div>
-                <h2 className="font-display text-2xl text-ink">
+                <h2 className=" text-2xl text-ink">
                   Device breakdown
                 </h2>
                 <p className="mt-0.5 text-xs text-ink/40">
@@ -172,7 +172,7 @@ export default async function AdminCardDetailPage({
 
         <aside className="space-y-4">
           <div className={cardClass + " p-5 sm:p-6"}>
-            <h2 className="font-display text-2xl text-ink">QR & short link</h2>
+            <h2 className=" text-2xl text-ink">QR & short link</h2>
             <p className="mt-1 text-xs leading-relaxed text-ink/40">
               The permanent destination for this physical card.
             </p>
@@ -187,19 +187,19 @@ export default async function AdminCardDetailPage({
           </div>
 
           <div className={cardClass + " p-5 sm:p-6"}>
-            <p className="text-[0.64rem] font-bold uppercase tracking-[0.14em] text-ink/35">
+            <p className="text-[0.64rem] font-semibold text-ink/35">
               Ownership
             </p>
             <div className="mt-3">
               <p className="text-sm font-semibold text-ink/70">
                 {card.owner_email || "No owner assigned"}
               </p>
-              <p className="mt-1 text-[0.68rem] text-ink/35">
+              <p className="mt-1 text-xs text-ink/35">
                 Reassign by entering a different email in the form.
               </p>
             </div>
             <div className="mt-4 border-t border-ink/10 pt-3">
-              <p className="text-[0.64rem] font-bold uppercase tracking-[0.14em] text-ink/35">
+              <p className="text-[0.64rem] font-semibold text-ink/35">
                 Last updated
               </p>
               <p className="mt-1 text-xs text-ink/50">
@@ -209,11 +209,11 @@ export default async function AdminCardDetailPage({
           </div>
 
           <div className="rounded-3xl border border-dashed border-coral/30 bg-coral/[0.03] p-5">
-            <p className="text-[0.64rem] font-bold uppercase tracking-[0.14em] text-coral">
+            <p className="text-[0.64rem] font-semibold text-coral">
               Disable quickly
             </p>
             <p className="mt-2 text-xs leading-relaxed text-ink/45">
-              Set the status to <span className="font-bold">Disabled</span> and
+              Set the status to <span className="font-semibold">Disabled</span> and
               save. Visitors will see a friendly paused page and no scans are
               logged until it is re-enabled.
             </p>

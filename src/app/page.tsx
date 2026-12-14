@@ -167,32 +167,11 @@ export default function LandingPage() {
         {/* Hero                                                             */}
         {/* ---------------------------------------------------------------- */}
         <section className="relative">
-          <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[44rem] ring-noise" />
-          <div className="animate-drift-slow pointer-events-none absolute left-1/2 top-12 -z-10 h-[34rem] w-[54rem] -translate-x-1/2 rounded-full bg-cream/30 blur-3xl" />
-          <div className="pointer-events-none absolute right-0 top-24 -z-10 h-80 w-80 bg-dot-grid opacity-60 [mask-image:radial-gradient(circle_at_center,black,transparent_70%)]" />
 
           <div className="container-page grid items-center gap-14 pb-20 pt-12 sm:pt-16 lg:grid-cols-[1.03fr_0.97fr] lg:gap-16 lg:pb-28 lg:pt-20">
-            <div className="animate-rise">
-              <h1 className="max-w-2xl text-balance font-display text-[3.35rem] leading-[0.93] tracking-[-0.05em] text-ink sm:text-[4.6rem] lg:text-[5.25rem]">
-                One tap to{" "}
-                <span className="relative inline-block italic text-forest">
-                  what matters
-                  <svg
-                    viewBox="0 0 300 16"
-                    className="absolute -bottom-1 left-0 h-3 w-full text-coral/70"
-                    fill="none"
-                    preserveAspectRatio="none"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M4 11C65 4 149 3 296 8"
-                      stroke="currentColor"
-                      strokeWidth="5"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                </span>{" "}
-                now.
+            <div className="">
+              <h1 className="max-w-2xl text-balance text-[2.6rem] font-semibold leading-[1.05] tracking-[-0.03em] text-ink sm:text-[3.4rem] lg:text-[3.9rem]">
+                One tap to what matters now.
               </h1>
 
               <p className="mt-6 max-w-xl text-balance text-base leading-relaxed text-ink/60 sm:text-lg">
@@ -226,14 +205,11 @@ export default function LandingPage() {
               </div>
             </div>
 
-            <div className="animate-rise-delayed relative mx-auto w-full max-w-md lg:max-w-none">
-              <div className="animate-float relative overflow-hidden rounded-[2.5rem] bg-forest-deep p-5 shadow-lift ring-1 ring-forest-deep/20 sm:p-7">
-                <div className="pointer-events-none absolute inset-0 bg-dot-grid-light opacity-40" />
-                <div className="pointer-events-none absolute -right-24 -top-20 h-72 w-72 rounded-full bg-lime/10 blur-3xl" />
-                <div className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-coral/20 blur-3xl" />
+            <div className=" relative mx-auto w-full max-w-md lg:max-w-none">
+              <div className="relative overflow-hidden rounded-xl border border-cream/10 bg-forest-deep p-5 sm:p-7">
 
                 <div className="relative flex items-center justify-between text-cream/45">
-                  <span className="text-[0.62rem] font-bold uppercase tracking-[0.2em]">
+                  <span className="text-[0.7rem] font-semibold">
                     Café Lumen
                   </span>
                 </div>
@@ -244,43 +220,34 @@ export default function LandingPage() {
                     qrValue={demoShortUrl}
                     label="Tap to leave a review"
                     showStatus={false}
-                    rotate
                   />
                 </div>
 
                 <div className="relative mt-5 grid grid-cols-2 gap-3">
                   <div className="rounded-2xl border border-cream/10 bg-cream/[0.06] p-3">
-                    <p className="text-[0.55rem] font-bold uppercase tracking-[0.16em] text-cream/35">
+                    <p className="text-[0.68rem] font-semibold text-cream/35">
                       Sends guests to
                     </p>
                     <div className="mt-2 flex items-center gap-2 text-cream">
                       <GoogleIcon className="h-5 w-5 shrink-0" />
-                      <span className="text-xs font-bold">Google Review</span>
+                      <span className="text-xs font-semibold">Google Review</span>
                     </div>
                   </div>
                   <div className="rounded-2xl bg-lime p-3 text-forest-deep">
-                    <p className="text-[0.55rem] font-bold uppercase tracking-[0.16em] text-forest-deep/50">
+                    <p className="text-[0.68rem] font-semibold text-forest-deep/50">
                       This month
                     </p>
-                    <p className="mt-1.5 font-display text-2xl leading-none">
+                    <p className="mt-1.5 text-2xl leading-none">
                       412 scans
                     </p>
                   </div>
                 </div>
               </div>
-
-              <div className="absolute -right-2 -top-4 hidden rotate-3 items-center gap-2 rounded-2xl border border-ink/10 bg-paper px-4 py-3 text-xs font-bold text-ink shadow-soft sm:flex lg:-right-5">
-                <span className="grid h-6 w-6 place-items-center rounded-full bg-forest/10 text-forest">
-                  <CheckIcon className="h-3.5 w-3.5" />
-                </span>
-                Destination updated
-                <span className="text-ink/35">just now</span>
-              </div>
             </div>
           </div>
 
           <div className="border-y border-ink/10 bg-paper/45">
-            <div className="container-page flex flex-wrap items-center justify-center gap-x-10 gap-y-3 py-5 text-[0.68rem] font-bold uppercase tracking-[0.16em] text-ink/35 sm:gap-x-16">
+            <div className="container-page flex flex-wrap items-center justify-center gap-x-10 gap-y-3 py-5 text-xs font-semibold text-ink/35 sm:gap-x-16">
               <span>Google Review ready</span>
               <span className="hidden h-1 w-1 rounded-full bg-ink/20 sm:block" />
               <span>Edge-fast redirects</span>
@@ -298,10 +265,10 @@ export default function LandingPage() {
             <Reveal>
               <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
                 <div className="max-w-2xl">
-                  <p className="text-[0.68rem] font-bold uppercase tracking-[0.18em] text-coral">
+                  <p className="text-xs font-semibold text-coral">
                     One card, five first impressions
                   </p>
-                  <h2 className="mt-3 text-balance text-4xl leading-[1.02] text-ink sm:text-5xl">
+                  <h2 className="mt-3 text-balance text-3xl leading-tight text-ink sm:text-4xl">
                     Pick the moment you want to own.
                   </h2>
                 </div>
@@ -321,18 +288,12 @@ export default function LandingPage() {
                   <div
                     key={card.type}
                     className={[
-                      "group relative overflow-hidden rounded-[1.8rem] border p-6 transition duration-300",
+                      "group relative overflow-hidden rounded-xl border p-6 transition duration-300",
                       featured
-                        ? "border-forest-deep bg-forest-deep text-cream shadow-lift sm:col-span-2"
-                        : "border-ink/10 bg-paper/80 text-ink hover:-translate-y-1 hover:shadow-soft",
+                        ? "border-forest-deep bg-forest-deep text-cream sm:col-span-2"
+                        : "border-ink/10 bg-paper text-ink hover:border-ink/25",
                     ].join(" ")}
                   >
-                    {featured && (
-                      <>
-                        <div className="pointer-events-none absolute inset-0 bg-dot-grid-light opacity-30" />
-                        <div className="pointer-events-none absolute -bottom-24 -right-16 h-72 w-72 rounded-full bg-lime/15 blur-3xl" />
-                      </>
-                    )}
                     <div className="relative flex items-start justify-between gap-4">
                       <span
                         className={
@@ -353,8 +314,8 @@ export default function LandingPage() {
                       <span
                         className={
                           featured
-                            ? "rounded-full border border-cream/15 px-2.5 py-1 text-[0.6rem] font-bold uppercase tracking-[0.12em] text-cream/50"
-                            : "rounded-full border border-ink/10 px-2.5 py-1 text-[0.6rem] font-bold uppercase tracking-[0.12em] text-ink/35"
+                            ? "rounded-md border border-cream/15 px-2 py-0.5 text-[0.7rem] font-medium text-cream/50"
+                            : "rounded-md border border-ink/10 px-2 py-0.5 text-[0.7rem] font-medium text-ink/35"
                         }
                       >
                         0{index + 1}
@@ -398,14 +359,14 @@ export default function LandingPage() {
                             One tap → the official review form
                           </span>
                         </div>
-                        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-lime">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-lime">
                           The MVP flow
                           <ArrowRightIcon className="h-3.5 w-3.5" />
                         </span>
                       </div>
                     ) : (
                       <div className="relative mt-7 flex items-center justify-between border-t border-ink/10 pt-4">
-                        <span className="truncate font-mono text-[0.65rem] text-ink/35">
+                        <span className="truncate font-mono text-[0.72rem] text-ink/35">
                           {card.example}
                         </span>
                         <ArrowUpRightIcon className="h-4 w-4 shrink-0 text-ink/20 transition group-hover:text-coral" />
@@ -415,7 +376,7 @@ export default function LandingPage() {
                 );
               })}
 
-              <div className="flex flex-col justify-between rounded-[1.8rem] border border-dashed border-ink/20 bg-transparent p-6">
+              <div className="flex flex-col justify-between rounded-xl border border-dashed border-ink/20 bg-transparent p-6">
                 <div>
                   <span className="grid h-11 w-11 place-items-center rounded-2xl border border-ink/10 bg-white/40 text-forest">
                     <SparkleIcon className="h-5 w-5" />
@@ -428,7 +389,7 @@ export default function LandingPage() {
                 </div>
                 <Link
                   href="/login"
-                  className="mt-7 inline-flex items-center gap-1.5 text-xs font-bold text-coral transition hover:gap-2.5"
+                  className="mt-7 inline-flex items-center gap-1.5 text-xs font-semibold text-coral transition hover:gap-2.5"
                 >
                   Start with a review flow
                   <ArrowRightIcon className="h-3.5 w-3.5" />
@@ -450,10 +411,10 @@ export default function LandingPage() {
             <div className="grid gap-12 lg:grid-cols-[0.82fr_1.18fr] lg:gap-20">
               <div className="lg:sticky lg:top-28 lg:self-start">
                 <Reveal>
-                  <p className="text-[0.68rem] font-bold uppercase tracking-[0.18em] text-coral">
+                  <p className="text-xs font-semibold text-coral">
                     Three seconds, start to finish
                   </p>
-                  <h2 className="mt-3 text-balance text-4xl leading-[1.02] text-ink sm:text-5xl">
+                  <h2 className="mt-3 text-balance text-3xl leading-tight text-ink sm:text-4xl">
                     The card is physical.
                     <br />
                     The link is not.
@@ -468,10 +429,10 @@ export default function LandingPage() {
                       <NfcIcon className="h-4 w-4" />
                     </span>
                     <div>
-                      <p className="text-xs font-bold text-ink/70">
+                      <p className="text-xs font-semibold text-ink/70">
                         One destination. Two ways in.
                       </p>
-                      <p className="text-[0.68rem] text-ink/40">
+                      <p className="text-xs text-ink/40">
                         NFC for the tap, QR for the scan.
                       </p>
                     </div>
@@ -484,9 +445,9 @@ export default function LandingPage() {
                 {steps.map((step, index) => (
                   <div
                     key={step.number}
-                    className="group grid gap-4 rounded-[1.8rem] border border-ink/10 bg-paper/80 p-6 transition duration-300 hover:-translate-y-1 hover:border-forest/25 hover:shadow-soft sm:grid-cols-[auto_1fr_auto] sm:items-start sm:p-7"
+                    className="group grid gap-4 rounded-xl border border-ink/10 bg-paper p-6 transition duration-300 hover:border-forest/25 sm:grid-cols-[auto_1fr_auto] sm:items-start sm:p-7"
                   >
-                    <span className="font-display text-4xl leading-none text-ink/15">
+                    <span className=" text-4xl leading-none text-ink/15">
                       {step.number}
                     </span>
                     <div>
@@ -499,7 +460,7 @@ export default function LandingPage() {
                       {step.icon}
                     </span>
                     {index === steps.length - 1 && (
-                      <span className="hidden text-[0.6rem] font-bold uppercase tracking-[0.15em] text-coral sm:col-start-2">
+                      <span className="hidden text-[0.7rem] font-semibold text-coral sm:col-start-2">
                         That&apos;s it.
                       </span>
                     )}
@@ -516,14 +477,11 @@ export default function LandingPage() {
         {/* ---------------------------------------------------------------- */}
         <section id="analytics" className="scroll-mt-24 py-20 sm:py-28">
           <div className="container-page">
-            <div className="relative overflow-hidden rounded-[2.5rem] bg-forest-deep text-cream shadow-lift">
-              <div className="pointer-events-none absolute inset-0 bg-dot-grid-light opacity-25" />
-              <div className="pointer-events-none absolute -left-20 top-1/2 h-80 w-80 -translate-y-1/2 rounded-full bg-lime/10 blur-3xl" />
-              <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-coral/15 blur-3xl" />
+            <div className="relative overflow-hidden rounded-xl bg-forest-deep text-cream shadow-sm">
 
               <div className="relative grid gap-10 p-6 sm:p-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16 lg:p-14">
                 <Reveal className="flex flex-col justify-center">
-                  <p className="text-[0.68rem] font-bold uppercase tracking-[0.18em] text-lime/70">
+                  <p className="text-xs font-semibold text-lime/70">
                     Quiet proof
                   </p>
                   <h2 className="mt-3 text-balance text-4xl leading-[1.02] text-cream sm:text-5xl">
@@ -562,17 +520,17 @@ export default function LandingPage() {
                   </Link>
                 </Reveal>
 
-                <Reveal className="rounded-[1.8rem] border border-cream/10 bg-cream/[0.06] p-4 backdrop-blur-sm sm:p-6" delay={120}>
+                <Reveal className="rounded-xl border border-cream/10 bg-cream/[0.06] p-4 sm:p-6" delay={120}>
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-[0.6rem] font-bold uppercase tracking-[0.16em] text-cream/35">
+                      <p className="text-[0.7rem] font-semibold text-cream/35">
                         Overview
                       </p>
-                      <p className="mt-1 font-display text-2xl text-cream">
+                      <p className="mt-1 text-2xl text-cream">
                         Café Lumen
                       </p>
                     </div>
-                    <span className="rounded-full border border-cream/10 px-3 py-1 text-[0.6rem] font-bold uppercase tracking-[0.12em] text-cream/45">
+                    <span className="rounded-full border border-cream/10 px-3 py-1 text-[0.7rem] font-semibold text-cream/45">
                       Last 30 days
                     </span>
                   </div>
@@ -588,10 +546,10 @@ export default function LandingPage() {
                         className="rounded-2xl bg-cream/[0.06] p-3"
                       >
                         <span className="text-cream/35">{stat.icon}</span>
-                        <p className="mt-3 font-display text-xl text-cream">
+                        <p className="mt-3 text-xl text-cream">
                           <CountUp value={stat.value} suffix={stat.suffix} />
                         </p>
-                        <p className="mt-0.5 text-[0.58rem] font-bold uppercase tracking-[0.12em] text-cream/35">
+                        <p className="mt-0.5 text-[0.68rem] font-semibold text-cream/35">
                           {stat.label}
                         </p>
                       </div>
@@ -602,7 +560,7 @@ export default function LandingPage() {
                     <ScanChart data={demoSeries} tone="dark" animate />
                   </div>
 
-                  <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.65rem] text-cream/35">
+                  <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.72rem] text-cream/35">
                     <span className="inline-flex items-center gap-1.5">
                       <SmartphoneIcon className="h-3.5 w-3.5" /> <CountUp value={1052} /> mobile
                     </span>
@@ -631,7 +589,7 @@ export default function LandingPage() {
           <div className="container-page grid gap-10 lg:grid-cols-[0.75fr_1.25fr]">
             <Reveal>
               <div>
-                <p className="text-[0.68rem] font-bold uppercase tracking-[0.18em] text-coral">
+                <p className="text-xs font-semibold text-coral">
                   The practical bits
                 </p>
                 <h2 className="mt-3 text-4xl leading-[1.02] text-ink">
@@ -667,42 +625,28 @@ export default function LandingPage() {
         {/* ---------------------------------------------------------------- */}
         <section className="container-page pb-20 sm:pb-28">
           <Reveal>
-            <div className="relative overflow-hidden rounded-[2.5rem] bg-coral px-6 py-12 text-white sm:px-12 sm:py-16">
-            <div className="pointer-events-none absolute inset-0 bg-dot-grid opacity-20 mix-blend-multiply" />
-            <div className="pointer-events-none absolute -right-16 -top-24 h-80 w-80 rounded-full bg-[#ffd3a3]/30 blur-3xl" />
-            <div className="relative grid items-end gap-8 lg:grid-cols-[1.2fr_0.8fr]">
+            <div className="rounded-xl border border-ink/10 bg-forest-deep px-6 py-12 text-cream sm:px-12 sm:py-14">
+            <div className="grid items-end gap-8 lg:grid-cols-[1.2fr_0.8fr]">
               <div>
-                <span className="inline-flex items-center gap-2 rounded-full border border-white/25 px-3 py-1.5 text-[0.62rem] font-bold uppercase tracking-[0.14em] text-white/75">
-                  <SparkleIcon className="h-3.5 w-3.5" />
-                  Ready when the next guest is
-                </span>
-                <h2 className="mt-5 max-w-2xl text-balance font-display text-4xl leading-[0.98] sm:text-6xl">
+                <h2 className="max-w-2xl text-balance text-3xl leading-[1.05] text-cream sm:text-4xl">
                   Your card already has a story. Give it a smarter next page.
                 </h2>
               </div>
               <div className="flex flex-col gap-3 sm:flex-row lg:flex-col lg:items-stretch">
                 <Link
                   href="/dashboard"
-                  className={buttonClass(
-                    "primary",
-                    "lg",
-                    "bg-forest-deep hover:bg-ink",
-                  )}
+                  className={buttonClass("lime", "lg")}
                 >
                   Manage your TapLink
                   <ArrowRightIcon className="h-4 w-4" />
                 </Link>
                 <a
                   href="#links"
-                  className={buttonClass(
-                    "dark-outline",
-                    "lg",
-                    "border-white/30 text-white hover:bg-white/10",
-                  )}
+                  className={buttonClass("dark-outline", "lg")}
                 >
                   Explore link types
                 </a>
-                <p className="text-center text-[0.65rem] font-semibold text-white/55 lg:text-left">
+                <p className="text-center text-xs text-cream/55 lg:text-left">
                   Unclaimed card? Scan it and sign in to make it yours.
                 </p>
               </div>

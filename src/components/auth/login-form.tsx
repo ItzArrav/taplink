@@ -120,21 +120,21 @@ export function LoginForm({
     return (
       <div>
         {methodToggle}
-        <div className="rounded-[1.6rem] border border-forest/20 bg-forest/[0.04] p-6 sm:p-7">
+        <div className="rounded-lg border border-forest/20 bg-forest/[0.04] p-6 sm:p-7">
           <span className="grid h-12 w-12 place-items-center rounded-2xl bg-forest text-lime">
             <CheckCircleIcon className="h-6 w-6" />
           </span>
-          <h2 className="mt-5 font-display text-2xl text-ink">
+          <h2 className="mt-5 text-2xl text-ink">
             Check your inbox.
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-ink/55">
             We sent a magic link to{" "}
-            <span className="font-bold text-ink">{magicState.email}</span>. Open
+            <span className="font-semibold text-ink">{magicState.email}</span>. Open
             it on this device to{" "}
             {admin ? "enter the admin panel" : "manage your cards"}.
           </p>
           <div className="mt-5 rounded-2xl border border-ink/10 bg-white/50 p-4 text-xs leading-relaxed text-ink/45">
-            <p className="font-bold text-ink/65">Can&apos;t find it?</p>
+            <p className="font-semibold text-ink/65">Can&apos;t find it?</p>
             <p className="mt-1">
               Check spam, or make sure the email is exactly right. Links expire
               after a short while for security.

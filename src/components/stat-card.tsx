@@ -19,26 +19,19 @@ export function StatCard({
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-3xl border border-ink/10 bg-paper/90 p-5 shadow-[0_18px_45px_-38px_rgba(24,36,28,0.5)]",
+        "relative overflow-hidden rounded-xl border border-ink/10 bg-paper p-5",
+        accent === "forest" && "border-l-2 border-l-forest",
+        accent === "coral" && "border-l-2 border-l-coral",
+        accent === "lime" && "border-l-2 border-l-moss",
         className,
       )}
     >
-      {accent !== "none" && (
-        <span
-          className={cn(
-            "absolute -right-6 -top-8 h-24 w-24 rounded-full blur-2xl",
-            accent === "forest" && "bg-forest/20",
-            accent === "coral" && "bg-coral/15",
-            accent === "lime" && "bg-lime/50",
-          )}
-        />
-      )}
       <div className="relative flex items-start justify-between gap-3">
         <div>
-          <p className="text-[0.66rem] font-bold uppercase tracking-[0.14em] text-ink/45">
+          <p className="text-[0.66rem] font-semibold text-ink/45">
             {label}
           </p>
-          <p className="mt-2 font-display text-[2.15rem] leading-none tracking-[-0.04em] text-ink">
+          <p className="mt-2 text-[2.15rem] leading-none tracking-[-0.04em] text-ink">
             {typeof value === "number" ? formatNumber(value) : value}
           </p>
           {detail && (

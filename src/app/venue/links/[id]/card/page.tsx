@@ -81,20 +81,20 @@ export default async function StandCardPage({
           <PrintButton />
         </div>
 
-        <article className="stand-card flex w-full flex-col items-center rounded-[2rem] border border-ink/10 bg-paper px-7 py-9 text-center shadow-soft">
-          <p className="text-[0.62rem] font-bold uppercase tracking-[0.22em] text-coral">
+        <article className="stand-card flex w-full flex-col items-center rounded-xl border border-ink/10 bg-paper px-7 py-9 text-center shadow-sm">
+          <p className="text-[0.7rem] font-semibold text-coral">
             {venue.name}
           </p>
-          <h1 className="mt-2 font-display text-4xl leading-none text-ink">
+          <h1 className="mt-2 text-4xl leading-none text-ink">
             {title}
           </h1>
           {link.table?.zone && (
-            <p className="mt-1 text-xs font-semibold uppercase tracking-[0.12em] text-ink/35">
+            <p className="mt-1 text-xs font-semibold text-ink/35">
               {link.table.zone}
             </p>
           )}
 
-          <div className="mt-6 rounded-[1.4rem] border border-ink/10 bg-white p-3">
+          <div className="mt-6 rounded-lg border border-ink/10 bg-white p-3">
             <Image
               src={qrSrc}
               alt={`QR code for ${title}`}
@@ -106,7 +106,7 @@ export default async function StandCardPage({
             />
           </div>
 
-          <p className="mt-6 font-display text-2xl leading-tight text-ink">
+          <p className="mt-6 text-2xl leading-tight text-ink">
             Scan to view the menu & order
           </p>
           <p className="mt-2 max-w-[18rem] text-sm leading-relaxed text-ink/50">
@@ -115,14 +115,14 @@ export default async function StandCardPage({
           </p>
 
           <div className="mt-6 w-full border-t border-dashed border-ink/15 pt-4">
-            <p className="text-[0.62rem] font-bold uppercase tracking-[0.16em] text-ink/35">
+            <p className="text-[0.7rem] font-semibold text-ink/35">
               Or open
             </p>
             <p className="mt-1 break-all text-xs font-semibold text-forest">
               {url.replace(/^https?:\/\//, "")}
             </p>
             {link.table?.code && (
-              <p className="mt-2 text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-ink/35">
+              <p className="mt-2 text-[0.7rem] font-semibold text-ink/35">
                 Table code {link.table.code}
               </p>
             )}

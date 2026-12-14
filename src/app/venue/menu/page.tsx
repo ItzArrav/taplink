@@ -34,11 +34,11 @@ export default async function VenueMenuPage() {
       <div className="min-h-screen bg-cream">
         <AppHeader profile={profile} />
         <main className="container-page py-16">
-          <div className="mx-auto max-w-lg rounded-[2rem] border border-ink/10 bg-paper p-8 text-center shadow-soft">
-            <p className="text-[0.66rem] font-bold uppercase tracking-[0.18em] text-coral">
+          <div className="mx-auto max-w-lg rounded-xl border border-ink/10 bg-paper p-8 text-center shadow-sm">
+            <p className="text-[0.66rem] font-semibold text-coral">
               Menu
             </p>
-            <h1 className="mt-2 font-display text-4xl text-ink">
+            <h1 className="mt-2 text-4xl text-ink">
               No venue attached yet.
             </h1>
             <Link

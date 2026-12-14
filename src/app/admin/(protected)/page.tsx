@@ -49,10 +49,10 @@ export default async function AdminOverviewPage() {
     <div>
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="text-[0.66rem] font-bold uppercase tracking-[0.18em] text-coral">
+          <p className="text-[0.66rem] font-semibold text-coral">
             Admin overview · {formatDate(new Date())}
           </p>
-          <h1 className="mt-2 font-display text-4xl leading-none text-ink sm:text-5xl">
+          <h1 className="mt-2 text-2xl leading-tight text-ink sm:text-3xl">
             Operations, at a glance.
           </h1>
           <p className="mt-2.5 text-sm text-ink/45">
@@ -112,14 +112,14 @@ export default async function AdminOverviewPage() {
         <div className={cardClass + " p-5 sm:p-6"}>
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h2 className="font-display text-2xl text-ink">
+              <h2 className=" text-2xl text-ink">
                 Scans over time
               </h2>
               <p className="mt-0.5 text-xs text-ink/40">
                 All cards · last 30 days
               </p>
             </div>
-            <span className="rounded-full bg-forest/10 px-3 py-1.5 text-[0.62rem] font-bold uppercase tracking-[0.1em] text-forest">
+            <span className="rounded-full bg-forest/10 px-3 py-1.5 text-[0.7rem] font-semibold text-forest">
               {formatNumber(overview.scans_last_30_days)} scans
             </span>
           </div>
@@ -129,7 +129,7 @@ export default async function AdminOverviewPage() {
         </div>
 
         <div className={cardClass + " p-5 sm:p-6"}>
-          <h2 className="font-display text-2xl text-ink">Devices</h2>
+          <h2 className=" text-2xl text-ink">Devices</h2>
           <p className="mt-0.5 text-xs text-ink/40">All time, all cards</p>
           <div className="mt-6">
             <DeviceBreakdown counts={devices} />
@@ -141,7 +141,7 @@ export default async function AdminOverviewPage() {
         <div className={cardClass + " p-5 sm:p-6"}>
           <div className="flex items-center justify-between gap-3">
             <div>
-              <h2 className="font-display text-2xl text-ink">
+              <h2 className=" text-2xl text-ink">
                 Most-scanned cards
               </h2>
               <p className="mt-0.5 text-xs text-ink/40">
@@ -150,7 +150,7 @@ export default async function AdminOverviewPage() {
             </div>
             <Link
               href="/admin/cards"
-              className="inline-flex items-center gap-1 text-xs font-bold text-forest hover:gap-2"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-forest hover:gap-2"
             >
               All cards
               <ArrowRightIcon className="h-3.5 w-3.5" />
@@ -176,7 +176,7 @@ export default async function AdminOverviewPage() {
                 >
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-2.5">
-                      <span className="w-4 font-mono text-[0.62rem] text-ink/25">
+                      <span className="w-4 font-mono text-[0.7rem] text-ink/25">
                         {String(index + 1).padStart(2, "0")}
                       </span>
                       <span className="font-mono text-xs font-semibold text-ink/60">
@@ -186,7 +186,7 @@ export default async function AdminOverviewPage() {
                         {card.label || "Untitled"}
                       </span>
                     </div>
-                    <span className="shrink-0 text-xs font-bold tabular-nums text-ink/70">
+                    <span className="shrink-0 text-xs font-semibold tabular-nums text-ink/70">
                       {formatNumber(card.scan_count)}
                     </span>
                   </div>
@@ -210,7 +210,7 @@ export default async function AdminOverviewPage() {
         <div className={cardClass + " p-5 sm:p-6"}>
           <div className="flex items-center justify-between gap-3">
             <div>
-              <h2 className="font-display text-2xl text-ink">Fleet status</h2>
+              <h2 className=" text-2xl text-ink">Fleet status</h2>
               <p className="mt-0.5 text-xs text-ink/40">
                 Physical cards by state
               </p>
@@ -246,11 +246,11 @@ export default async function AdminOverviewPage() {
                 href={`/admin/cards?status=${row.status}`}
                 className="group flex items-center justify-between gap-3 rounded-2xl border border-ink/10 bg-cream/35 px-4 py-3 transition hover:border-forest/20 hover:bg-cream/60"
               >
-                <span className="flex items-center gap-2.5 text-xs font-bold text-ink/60">
+                <span className="flex items-center gap-2.5 text-xs font-semibold text-ink/60">
                   <span className={cn("h-2 w-2 rounded-full", row.color)} />
                   {row.label}
                 </span>
-                <span className="flex items-center gap-2 text-sm font-bold tabular-nums text-ink/75">
+                <span className="flex items-center gap-2 text-sm font-semibold tabular-nums text-ink/75">
                   {formatNumber(row.count)}
                   <ArrowUpRightIcon className="h-3.5 w-3.5 text-ink/20 transition group-hover:text-coral" />
                 </span>
@@ -259,7 +259,7 @@ export default async function AdminOverviewPage() {
           </div>
 
           <div className="mt-5 rounded-2xl bg-forest-deep p-4 text-cream">
-            <p className="text-[0.6rem] font-bold uppercase tracking-[0.14em] text-cream/35">
+            <p className="text-[0.7rem] font-semibold text-cream/35">
               Quick action
             </p>
             <p className="mt-1 text-sm font-semibold text-cream/85">

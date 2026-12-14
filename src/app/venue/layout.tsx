@@ -39,11 +39,11 @@ export default async function VenueLayout({
     <div className="min-h-screen bg-cream">
       <AppHeader profile={profile} />
       <main id="main" className="container-page py-16">
-        <div className="mx-auto max-w-lg rounded-[2rem] border border-ink/10 bg-paper p-8 text-center shadow-soft">
-          <p className="text-[0.66rem] font-bold uppercase tracking-[0.18em] text-coral">
+        <div className="mx-auto max-w-lg rounded-xl border border-ink/10 bg-paper p-8 text-center shadow-sm">
+          <p className="text-[0.66rem] font-semibold text-coral">
             Restaurant module
           </p>
-          <h1 className="mt-2 font-display text-4xl leading-tight text-ink">
+          <h1 className="mt-2 text-4xl leading-tight text-ink">
             Table ordering lives on the Restaurant plan.
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-ink/55">
@@ -65,7 +65,7 @@ export default async function VenueLayout({
               Back to dashboard
             </Link>
           </div>
-          <p className="mt-4 text-[0.68rem] text-ink/35">
+          <p className="mt-4 text-xs text-ink/35">
             Already subscribed? Refresh after Razorpay confirms the payment.
           </p>
         </div>

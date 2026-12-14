@@ -24,7 +24,7 @@ export default async function DashboardLayout({
       <AppHeader profile={profile} />
       <main id="main">{children}</main>
       <footer className="border-t border-ink/[0.07] py-6">
-        <div className="container-page flex flex-col gap-1.5 text-[0.68rem] text-ink/35 sm:flex-row sm:items-center sm:justify-between">
+        <div className="container-page flex flex-col gap-1.5 text-xs text-ink/35 sm:flex-row sm:items-center sm:justify-between">
           <span>© {new Date().getFullYear()} TapLink</span>
           <span>Cards that keep up with the business.</span>
         </div>

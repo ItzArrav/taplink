@@ -15,7 +15,7 @@ export default function KitchenLoading() {
         {[0, 1, 2].map((lane) => (
           <div
             key={lane}
-            className="rounded-[1.6rem] border border-ink/10 bg-paper/60 p-3.5"
+            className="rounded-lg border border-ink/10 bg-paper/60 p-3.5"
           >
             <Skeleton className="h-4 w-28" />
             <Skeleton className="mt-2 h-3 w-40" />

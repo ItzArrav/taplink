@@ -107,8 +107,8 @@ export async function GET(
       padding: 6mm 5mm;
     }
     .head { text-align: center; border-bottom: 1px dashed #000; padding-bottom: 3mm; }
-    .brand { font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
-    .title { margin-top: 1mm; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .brand { font-size: 15px; font-weight: 700; text-transform:; letter-spacing: .04em; }
+    .title { margin-top: 1mm; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform:; }
     .meta { margin-top: 1mm; font-size: 11px; }
     .row { display: flex; justify-content: space-between; gap: 3mm; margin-top: 2mm; }
     .divider { border-top: 1px dashed #000; margin: 3mm 0; }
@@ -120,7 +120,7 @@ export async function GET(
     .total { display: flex; justify-content: space-between; gap: 3mm; font-size: 15px; font-weight: 700; }
     .review { margin-top: 4mm; border: 1px dashed #000; padding: 2mm; text-align: center; font-size: 10px; }
     .review a { display: inline-block; margin-top: 1mm; color: #18241c; font-weight: 700; }
-    .footer { margin-top: 4mm; border-top: 1px dashed #000; padding-top: 2mm; text-align: center; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
+    .footer { margin-top: 4mm; border-top: 1px dashed #000; padding-top: 2mm; text-align: center; font-size: 10px; text-transform:; letter-spacing: .08em; }
     @media print {
       @page { size: 80mm auto; margin: 0; }
       body { background: #fff; padding: 0; }

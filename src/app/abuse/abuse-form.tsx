@@ -29,11 +29,11 @@ export function AbuseForm() {
 
   if (state.status === "success") {
     return (
-      <div className="rounded-[2rem] border border-forest/20 bg-paper p-6 text-center shadow-soft sm:p-8">
+      <div className="rounded-xl border border-forest/20 bg-paper p-6 text-center shadow-sm sm:p-8">
         <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-forest/10 text-forest">
           <CheckCircleIcon className="h-7 w-7" />
         </span>
-        <h2 className="mt-4 font-display text-3xl text-ink">
+        <h2 className="mt-4 text-3xl text-ink">
           Report received.
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-ink/55">
@@ -51,7 +51,7 @@ export function AbuseForm() {
   return (
     <form
       action={formAction}
-      className="rounded-[2rem] border border-ink/10 bg-paper p-5 shadow-soft sm:p-7"
+      className="rounded-xl border border-ink/10 bg-paper p-5 shadow-sm sm:p-7"
     >
       {state.status === "error" && (
         <div className="mb-4 flex items-start gap-2.5 rounded-2xl border border-coral/20 bg-coral/[0.06] px-4 py-3 text-sm text-coral-deep">

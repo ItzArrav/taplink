@@ -23,20 +23,20 @@ function NoTable() {
         <Logo />
         <Link
           href="/"
-          className="text-xs font-bold uppercase tracking-[0.12em] text-ink/40 transition hover:text-ink"
+          className="text-xs font-semibold text-ink/40 transition hover:text-ink"
         >
           Back to home
         </Link>
       </header>
       <main className="container-page flex flex-1 items-center justify-center py-12">
-        <div className="w-full max-w-lg rounded-[2rem] border border-ink/10 bg-paper/90 p-8 text-center shadow-soft sm:p-10">
-          <span className="mx-auto grid h-16 w-16 place-items-center rounded-[1.35rem] bg-forest/10 text-forest">
+        <div className="w-full max-w-lg rounded-xl border border-ink/10 bg-paper/90 p-8 text-center shadow-sm sm:p-10">
+          <span className="mx-auto grid h-16 w-16 place-items-center rounded-lg bg-forest/10 text-forest">
             <QrCodeIcon className="h-7 w-7" />
           </span>
-          <p className="mt-5 text-[0.66rem] font-bold uppercase tracking-[0.18em] text-ink/35">
+          <p className="mt-5 text-[0.66rem] font-semibold text-ink/35">
             Table menu
           </p>
-          <h1 className="mt-2 font-display text-4xl leading-tight text-ink">
+          <h1 className="mt-2 text-4xl leading-tight text-ink">
             Scan the stand on your table.
           </h1>
           <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-ink/50">
@@ -45,7 +45,7 @@ function NoTable() {
           </p>
           {process.env.NODE_ENV !== "production" && (
             <div className="mt-7 rounded-2xl border border-dashed border-forest/25 bg-forest/[0.04] p-4 text-left">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-forest/70">
+              <p className="text-xs font-semibold text-forest/70">
                 Local demo
               </p>
               <p className="mt-1 text-xs leading-relaxed text-ink/50">

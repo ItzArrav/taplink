@@ -24,7 +24,7 @@ export default function MenuLoading() {
             {[0, 1, 2, 3, 4, 5].map((item) => (
               <div
                 key={item}
-                className="flex gap-3 rounded-[1.5rem] border border-ink/10 bg-paper/85 p-3.5 sm:gap-4"
+                className="flex gap-3 rounded-lg border border-ink/10 bg-paper/85 p-3.5 sm:gap-4"
               >
                 <div className="min-w-0 flex-1">
                   <Skeleton className="h-5 w-40" />

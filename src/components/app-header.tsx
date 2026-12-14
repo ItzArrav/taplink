@@ -45,7 +45,7 @@ export async function AppHeader({ profile }: { profile: ProfileRow }) {
     "shrink-0 whitespace-nowrap text-sm font-semibold text-ink/55 transition hover:text-ink";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-ink/[0.07] bg-cream/90 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-ink/[0.07] bg-cream">
       <div className="container-page flex h-[4.5rem] min-w-0 items-center justify-between gap-2 sm:gap-3">
         <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-5">
           <Logo className="shrink-0" />
@@ -75,8 +75,8 @@ export async function AppHeader({ profile }: { profile: ProfileRow }) {
             activeBranchId={activeBranchId}
           />
 
-          <div className="hidden min-w-0 max-w-[13rem] items-center gap-2.5 rounded-full border border-ink/10 bg-white/50 py-1.5 pl-1.5 pr-4 xl:flex">
-            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-forest text-[0.65rem] font-extrabold uppercase text-cream">
+          <div className="hidden min-w-0 max-w-[13rem] items-center gap-2.5 rounded-lg border border-ink/10 bg-paper py-1.5 pl-1.5 pr-3 xl:flex">
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-forest text-[0.72rem] font-semibold text-cream">
               {displayName.slice(0, 2)}
             </span>
             <span className="truncate text-xs font-semibold text-ink/60">
@@ -125,7 +125,7 @@ export async function AppHeader({ profile }: { profile: ProfileRow }) {
               key={item.href}
               href={item.href}
               prefetch={process.env.NODE_ENV === "production"}
-              className="shrink-0 whitespace-nowrap text-[0.68rem] font-bold uppercase tracking-[0.08em] text-ink/50 transition hover:text-ink"
+              className="shrink-0 whitespace-nowrap text-xs font-semibold text-ink/50 transition hover:text-ink"
             >
               {item.label}
             </Link>

@@ -6,7 +6,6 @@ import {
   ArrowRightIcon,
   CheckIcon,
   LockIcon,
-  SparkleIcon,
 } from "@/components/icons";
 import { CountUp } from "@/components/ui/count-up";
 import { Reveal } from "@/components/ui/reveal";
@@ -28,7 +27,7 @@ export function PricingSection() {
         <Reveal>
           <div className="flex flex-col gap-7 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-[0.68rem] font-bold uppercase tracking-[0.18em] text-coral">
+              <p className="text-xs font-semibold text-coral">
                 Simple pricing
               </p>
               <h2 className="mt-3 max-w-xl text-balance text-4xl leading-[1.02] text-ink">
@@ -53,7 +52,7 @@ export function PricingSection() {
                     onClick={() => setCycle(option)}
                     aria-pressed={cycle === option}
                     className={cn(
-                      "rounded-full px-4 py-1.5 text-xs font-bold capitalize transition",
+                      "rounded-full px-4 py-1.5 text-xs font-semibold capitalize transition",
                       cycle === option
                         ? "bg-ink text-cream shadow-sm"
                         : "text-ink/60 hover:text-ink",
@@ -63,8 +62,7 @@ export function PricingSection() {
                   </button>
                 ))}
               </div>
-              <span className="inline-flex items-center gap-1.5 text-[0.65rem] font-bold uppercase tracking-[0.09em] text-forest">
-                <SparkleIcon className="h-3.5 w-3.5" />
+              <span className="inline-flex items-center gap-1.5 text-[0.72rem] font-semibold text-forest">
                 Save up to {maxAnnualSaving}% with annual billing
               </span>
             </div>
@@ -79,24 +77,17 @@ export function PricingSection() {
               <Reveal key={plan.tier} delay={index * 90}>
                 <div
                   className={cn(
-                    "relative flex h-full flex-col overflow-hidden rounded-[2rem] border p-6 sm:p-8",
+                    "relative flex h-full flex-col overflow-hidden rounded-xl border p-6 sm:p-8",
                     plan.highlight
-                      ? "border-forest-deep bg-forest-deep text-cream shadow-lift"
-                      : "border-ink/10 bg-white/60 text-ink shadow-[0_18px_50px_-40px_rgba(24,36,28,0.45)]",
+                      ? "border-forest-deep bg-forest-deep text-cream shadow-sm"
+                      : "border-ink/10 bg-paper text-ink",
                   )}
                 >
-                  {plan.highlight && (
-                    <>
-                      <div className="pointer-events-none absolute inset-0 bg-dot-grid-light opacity-20" />
-                      <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-lime/15 blur-3xl" />
-                    </>
-                  )}
-
                   <div className="relative flex items-start justify-between gap-4">
                     <div>
                       <p
                         className={cn(
-                          "text-[0.64rem] font-bold uppercase tracking-[0.16em]",
+                          "text-[0.64rem] font-semibold",
                           plan.highlight ? "text-lime/70" : "text-coral",
                         )}
                       >
@@ -112,14 +103,14 @@ export function PricingSection() {
                       </p>
                     </div>
                     {plan.highlight && (
-                      <span className="shrink-0 rounded-full bg-lime px-2.5 py-1 text-[0.58rem] font-extrabold uppercase tracking-[0.1em] text-forest-deep">
+                      <span className="shrink-0 rounded-md border border-cream/20 px-2 py-0.5 text-[11px] font-medium text-cream/70">
                         Most popular
                       </span>
                     )}
                   </div>
 
                   <div className="relative mt-6 flex items-end gap-2">
-                    <span className="font-display text-5xl leading-none tracking-tight">
+                    <span className=" text-4xl leading-none tracking-tight">
                       <CountUp key={cycle} value={price} prefix="₹" />
                     </span>
                     <span
@@ -153,10 +144,8 @@ export function PricingSection() {
                       >
                         <span
                           className={cn(
-                            "mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full",
-                            plan.highlight
-                              ? "bg-lime/15 text-lime"
-                              : "bg-forest/10 text-forest",
+                            "mt-0.5 grid h-5 w-5 shrink-0 place-items-center",
+                            plan.highlight ? "text-lime" : "text-forest",
                           )}
                         >
                           <CheckIcon className="h-3 w-3" />
@@ -197,10 +186,10 @@ export function PricingSection() {
         </div>
 
         <Reveal delay={120}>
-          <div className="mt-5 flex flex-col gap-2 rounded-2xl border border-ink/10 bg-white/45 px-4 py-3 text-[0.68rem] text-ink/60 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-5 flex flex-col gap-2 rounded-lg border border-ink/10 bg-paper px-4 py-3 text-xs text-ink/60 sm:flex-row sm:items-center sm:justify-between">
             <span className="inline-flex items-center gap-1.5">
               <LockIcon className="h-3.5 w-3.5" />
-              Secured by Razorpay · UPI AutoPay, cards &amp; netbanking
+              Secured by Razorpay · cards &amp; netbanking
             </span>
             <span>
               Prices in INR. Every plan includes unlimited scans and redirects.

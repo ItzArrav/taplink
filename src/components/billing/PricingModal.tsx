@@ -7,7 +7,6 @@ import {
   CheckIcon,
   LockIcon,
   QrCodeIcon,
-  SparkleIcon,
 } from "@/components/icons";
 import { buttonClass } from "@/components/ui/styles";
 import {
@@ -228,7 +227,6 @@ export function PricingModal({
           triggerClassName,
         )}
       >
-        <SparkleIcon className="h-4 w-4" />
         {triggerLabel}
       </button>
 
@@ -246,16 +244,16 @@ export function PricingModal({
             role="dialog"
             aria-modal="true"
             aria-labelledby="pricing-title"
-            className="max-h-[92dvh] w-full max-w-4xl overflow-y-auto overscroll-contain rounded-t-[2rem] border border-ink/10 bg-paper p-5 shadow-lift sm:rounded-[2rem] sm:p-7"
+            className="max-h-[92dvh] w-full max-w-4xl overflow-y-auto overscroll-contain rounded-t-[2rem] border border-ink/10 bg-paper p-5 shadow-sm sm:rounded-xl sm:p-7"
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-[0.65rem] font-bold uppercase tracking-[0.18em] text-coral">
+                <p className="text-[0.72rem] font-semibold text-coral">
                   Simple pricing
                 </p>
                 <h2
                   id="pricing-title"
-                  className="mt-1.5 font-display text-3xl leading-none text-ink sm:text-4xl"
+                  className="mt-1.5 text-3xl leading-none text-ink sm:text-4xl"
                 >
                   Go live in one checkout.
                 </h2>
@@ -283,7 +281,7 @@ export function PricingModal({
                     type="button"
                     onClick={() => setCycle(option)}
                     className={cn(
-                      "rounded-full px-4 py-1.5 text-xs font-bold capitalize transition",
+                      "rounded-full px-4 py-1.5 text-xs font-semibold capitalize transition",
                       cycle === option
                         ? "bg-ink text-cream shadow-sm"
                         : "text-ink/45 hover:text-ink",
@@ -293,7 +291,7 @@ export function PricingModal({
                   </button>
                 ))}
               </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-lime/70 px-3 py-1.5 text-[0.65rem] font-extrabold uppercase tracking-[0.1em] text-forest-deep">
+              <span className="inline-flex items-center gap-1.5 text-[0.72rem] font-medium text-forest">
                 <CheckIcon className="h-3 w-3" />
                 Save up to {maxAnnualSaving}% on annual
               </span>
@@ -308,27 +306,27 @@ export function PricingModal({
                   <div
                     key={plan.tier}
                     className={cn(
-                      "relative flex flex-col rounded-[1.5rem] border p-4 sm:p-5",
+                      "relative flex flex-col rounded-lg border p-4 sm:p-5",
                       plan.highlight
                         ? "border-forest-deep bg-forest-deep text-cream"
                         : "border-ink/10 bg-white/55 text-ink",
                     )}
                   >
                     {plan.highlight && (
-                      <span className="absolute right-4 top-4 rounded-full bg-lime px-2.5 py-1 text-[0.58rem] font-extrabold uppercase tracking-[0.1em] text-forest-deep">
+                      <span className="absolute right-4 top-4 rounded-md border border-cream/20 px-2 py-0.5 text-[0.68rem] font-medium text-cream/70">
                         Most popular
                       </span>
                     )}
                     <p
                       className={cn(
-                        "text-[0.62rem] font-bold uppercase tracking-[0.16em]",
+                        "text-[0.7rem] font-semibold",
                         plan.highlight ? "text-lime/70" : "text-coral",
                       )}
                     >
                       {plan.name}
                     </p>
                     <div className="mt-2 flex items-end gap-1.5">
-                      <span className="font-display text-4xl leading-none">
+                      <span className=" text-4xl leading-none">
                         {formatInr(price)}
                       </span>
                       <span
@@ -343,7 +341,7 @@ export function PricingModal({
                     {cycle === "annual" && (
                       <p
                         className={cn(
-                          "mt-1 text-[0.68rem]",
+                          "mt-1 text-xs",
                           plan.highlight ? "text-cream/45" : "text-ink/35",
                         )}
                       >
@@ -371,7 +369,7 @@ export function PricingModal({
                             className={cn(
                               "mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full",
                               plan.highlight
-                                ? "bg-lime/15 text-lime"
+                                ? "text-lime"
                                 : "bg-forest/10 text-forest",
                             )}
                           >
@@ -411,7 +409,7 @@ export function PricingModal({
               </div>
             )}
 
-            <div className="mt-5 flex flex-col items-center justify-between gap-3 border-t border-ink/10 pt-4 text-[0.65rem] text-ink/35 sm:flex-row">
+            <div className="mt-5 flex flex-col items-center justify-between gap-3 border-t border-ink/10 pt-4 text-[0.72rem] text-ink/35 sm:flex-row">
               <span className="inline-flex items-center gap-1.5">
                 <LockIcon className="h-3.5 w-3.5" />
                 Secured by Razorpay · UPI AutoPay, cards & netbanking

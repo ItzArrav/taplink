@@ -108,7 +108,7 @@ export default async function CardDetailPage({
     <div className="container-page pb-16 pt-7 sm:pt-9">
       <Link
         href="/dashboard"
-        className="inline-flex items-center gap-1 text-xs font-bold text-ink/40 transition hover:text-ink"
+        className="inline-flex items-center gap-1 text-xs font-semibold text-ink/40 transition hover:text-ink"
       >
         <ChevronLeftIcon className="h-3.5 w-3.5" />
         Back to dashboard
@@ -138,7 +138,7 @@ export default async function CardDetailPage({
           <LinkTypeMark linkType={card.link_type} className="h-12 w-12 rounded-2xl" />
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="font-display text-3xl leading-none text-ink sm:text-4xl">
+              <h1 className=" text-3xl leading-none text-ink sm:text-4xl">
                 {card.label || "Your TapLink card"}
               </h1>
               <StatusBadge status={card.status} />
@@ -170,10 +170,10 @@ export default async function CardDetailPage({
           <div className={cardClass + " p-5 sm:p-7"}>
             <div className="flex items-center justify-between gap-3">
               <div>
-                <p className="text-[0.66rem] font-bold uppercase tracking-[0.14em] text-coral">
+                <p className="text-[0.66rem] font-semibold text-coral">
                   The important part
                 </p>
-                <h2 className="mt-1 font-display text-2xl text-ink sm:text-3xl">
+                <h2 className="mt-1 text-2xl text-ink sm:text-3xl">
                   Where should this tap go?
                 </h2>
               </div>
@@ -189,7 +189,7 @@ export default async function CardDetailPage({
             <div className="mt-6">
               {card.status === "disabled" ? (
                 <div className="rounded-2xl border border-coral/20 bg-coral/[0.05] p-5 text-sm text-coral-deep">
-                  <p className="font-bold">This card is disabled.</p>
+                  <p className="font-semibold">This card is disabled.</p>
                   <p className="mt-1.5 text-xs leading-relaxed">
                     Disabled cards don&apos;t redirect. Ask a TapLink superadmin
                     to re-enable it before editing the destination.
@@ -237,10 +237,10 @@ export default async function CardDetailPage({
 
           <div className={cardClass + " p-5 sm:p-6"}>
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-2xl text-ink">
+              <h2 className=" text-2xl text-ink">
                 Devices that tap
               </h2>
-              <span className="text-[0.62rem] font-bold uppercase tracking-[0.12em] text-ink/30">
+              <span className="text-[0.7rem] font-semibold text-ink/30">
                 All time
               </span>
             </div>
@@ -252,7 +252,7 @@ export default async function CardDetailPage({
 
         <aside className="space-y-4">
           <div className={cardClass + " p-5 sm:p-6"}>
-            <h2 className="font-display text-2xl text-ink">Scan or share</h2>
+            <h2 className=" text-2xl text-ink">Scan or share</h2>
             <p className="mt-1 text-xs leading-relaxed text-ink/40">
               This is the permanent link on your NFC chip and QR code.
             </p>
@@ -267,7 +267,7 @@ export default async function CardDetailPage({
           </div>
 
           <div className={cardClass + " p-5 sm:p-6"}>
-            <p className="text-[0.64rem] font-bold uppercase tracking-[0.14em] text-ink/35">
+            <p className="text-[0.64rem] font-semibold text-ink/35">
               Good to know
             </p>
             <ul className="mt-4 space-y-3">
@@ -297,13 +297,13 @@ export default async function CardDetailPage({
           </div>
 
           <div className="rounded-3xl border border-dashed border-ink/15 p-5">
-            <p className="text-[0.64rem] font-bold uppercase tracking-[0.14em] text-ink/30">
+            <p className="text-[0.64rem] font-semibold text-ink/30">
               Card code
             </p>
             <p className="mt-1 font-mono text-sm font-semibold text-ink/55">
               {card.code}
             </p>
-            <p className="mt-2 text-[0.68rem] leading-relaxed text-ink/35">
+            <p className="mt-2 text-xs leading-relaxed text-ink/35">
               Share this code with support if you ever need help with this
               physical card.
             </p>

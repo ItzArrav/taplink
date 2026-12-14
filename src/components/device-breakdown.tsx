@@ -79,7 +79,7 @@ export function DeviceBreakdown({
             </span>
             <span
               className={cn(
-                "font-bold tabular-nums",
+                "font-semibold tabular-nums",
                 tone === "dark" ? "text-cream/80" : "text-ink/75",
               )}
             >

@@ -49,13 +49,13 @@ export function ChatModal({
 
   return (
     <div className="fixed inset-0 z-[75] grid place-items-center bg-ink/55 p-4 backdrop-blur-sm">
-      <div className="relative flex h-[80dvh] w-full max-w-xl flex-col overflow-hidden rounded-[2rem] border border-ink/10 bg-cream shadow-2xl sm:h-[72dvh]">
+      <div className="relative flex h-[80dvh] w-full max-w-xl flex-col overflow-hidden rounded-xl border border-ink/10 bg-cream shadow-2xl sm:h-[72dvh]">
         <div className="flex items-start justify-between gap-4 border-b border-ink/10 bg-paper/90 p-5 sm:p-6">
           <div>
-            <p className="text-[0.62rem] font-bold uppercase tracking-[0.16em] text-coral">
+            <p className="text-[0.7rem] font-semibold text-coral">
               Table chat
             </p>
-            <h2 className="mt-1 font-display text-2xl leading-tight text-ink">
+            <h2 className="mt-1 text-2xl leading-tight text-ink">
               {title}
             </h2>
             <p className="mt-1 text-sm text-ink/45">{subtitle}</p>
@@ -77,7 +77,7 @@ export function ChatModal({
         >
           {messages.length === 0 ? (
             <div className="grid h-full place-items-center rounded-2xl border border-dashed border-ink/15 bg-paper/50 p-8 text-center">
-              <p className="font-display text-xl text-ink/55">
+              <p className=" text-xl text-ink/55">
                 No messages yet.
               </p>
               <p className="mt-1 text-xs text-ink/35">
@@ -105,7 +105,7 @@ export function ChatModal({
                   >
                     {message.body}
                   </div>
-                  <p className="px-1 text-[0.6rem] font-semibold text-ink/30">
+                  <p className="px-1 text-[0.7rem] font-semibold text-ink/30">
                     {message.sender_name ?? "Guest"} · {timeLabel(message.created_at)}
                   </p>
                 </div>

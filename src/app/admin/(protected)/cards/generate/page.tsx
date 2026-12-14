@@ -24,10 +24,10 @@ export default async function GenerateCardsPage() {
     <div>
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="text-[0.66rem] font-bold uppercase tracking-[0.18em] text-coral">
+          <p className="text-[0.66rem] font-semibold text-coral">
             Manufacturing
           </p>
-          <h1 className="mt-2 font-display text-4xl leading-none text-ink sm:text-5xl">
+          <h1 className="mt-2 text-2xl leading-tight text-ink sm:text-3xl">
             Print a new batch.
           </h1>
           <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-ink/45">
@@ -50,7 +50,7 @@ export default async function GenerateCardsPage() {
 
         <aside className="space-y-4">
           <div className={cardClass + " p-5 sm:p-6"}>
-            <h2 className="font-display text-2xl text-ink">The workflow</h2>
+            <h2 className=" text-2xl text-ink">The workflow</h2>
             <div className="mt-5 space-y-5">
               {[
                 {
@@ -74,8 +74,8 @@ export default async function GenerateCardsPage() {
                     {step.icon}
                   </span>
                   <div>
-                    <p className="text-sm font-bold text-ink/70">
-                      <span className="mr-1.5 font-mono text-[0.6rem] text-ink/25">
+                    <p className="text-sm font-semibold text-ink/70">
+                      <span className="mr-1.5 font-mono text-[0.7rem] text-ink/25">
                         0{index + 1}
                       </span>
                       {step.title}
@@ -89,19 +89,19 @@ export default async function GenerateCardsPage() {
             </div>
           </div>
 
-          <div className="rounded-[2rem] bg-forest-deep p-5 text-cream sm:p-6">
+          <div className="rounded-xl bg-forest-deep p-5 text-cream sm:p-6">
             <ShieldIcon className="h-5 w-5 text-lime" />
-            <h2 className="mt-3 font-display text-xl text-cream">
+            <h2 className="mt-3 text-xl text-cream">
               Numbers stay unique.
             </h2>
             <p className="mt-2 text-xs leading-relaxed text-cream/45">
               Batches continue from the highest issued number, or from the
               starting number you choose. Legacy alphanumeric cards keep working.
             </p>
-            <p className="mt-4 text-[0.6rem] font-bold uppercase tracking-[0.12em] text-cream/30">
+            <p className="mt-4 text-[0.7rem] font-semibold text-cream/30">
               Format
             </p>
-            <p className="mt-1 break-all font-mono text-[0.68rem] text-lime/80">
+            <p className="mt-1 break-all font-mono text-xs text-lime/80">
               001 · 002 · 521 · 522
             </p>
           </div>
@@ -116,7 +116,7 @@ export default async function GenerateCardsPage() {
               <DownloadIcon className="h-4 w-4" />
               Export all short URLs
             </a>
-            <p className="mt-2.5 text-center text-[0.65rem] leading-relaxed text-ink/35">
+            <p className="mt-2.5 text-center text-[0.72rem] leading-relaxed text-ink/35">
               CSV includes code, short URL, status, owner and destination.
             </p>
           </div>

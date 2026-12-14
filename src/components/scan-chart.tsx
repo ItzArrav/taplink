@@ -84,7 +84,7 @@ export function ScanChart({
       <div className="mb-2 flex items-center justify-between">
         <span
           className={cn(
-            "text-[0.65rem] font-bold uppercase tracking-[0.14em]",
+            "text-[0.72rem] font-semibold",
             labelColor,
           )}
         >
@@ -92,7 +92,7 @@ export function ScanChart({
         </span>
         <span
           className={cn(
-            "text-[0.65rem] font-semibold",
+            "text-[0.72rem] font-semibold",
             tone === "dark" ? "text-cream/40" : "text-ink/35",
           )}
         >
@@ -168,7 +168,7 @@ export function ScanChart({
       </svg>
       <div
         className={cn(
-          "mt-2 flex justify-between text-[0.62rem] font-semibold",
+          "mt-2 flex justify-between text-[0.7rem] font-semibold",
           labelColor,
         )}
       >

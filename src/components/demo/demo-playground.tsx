@@ -84,7 +84,7 @@ function UrlField({
   const valid = isSafeHttpUrl(value);
   return (
     <label className="block">
-      <span className="mb-1.5 block text-[0.62rem] font-bold uppercase tracking-[0.12em] text-ink/45">
+      <span className="mb-1.5 block text-[0.7rem] font-semibold text-ink/45">
         {label}
       </span>
       <input
@@ -99,12 +99,12 @@ function UrlField({
         inputMode="url"
       />
       {!valid && (
-        <p className="mt-1 text-[0.62rem] font-semibold text-coral">
+        <p className="mt-1 text-[0.7rem] font-semibold text-coral">
           Use a full http(s) URL.
         </p>
       )}
       {valid && hint && (
-        <p className="mt-1 truncate text-[0.62rem] text-ink/30">{hint}</p>
+        <p className="mt-1 truncate text-[0.7rem] text-ink/30">{hint}</p>
       )}
     </label>
   );
@@ -124,8 +124,8 @@ function Toggle({
   return (
     <div className="flex items-start justify-between gap-3 rounded-2xl border border-ink/10 bg-white/45 p-3">
       <div>
-        <p className="text-xs font-bold text-ink/75">{label}</p>
-        <p className="mt-0.5 text-[0.65rem] leading-relaxed text-ink/40">
+        <p className="text-xs font-semibold text-ink/75">{label}</p>
+        <p className="mt-0.5 text-[0.72rem] leading-relaxed text-ink/40">
           {description}
         </p>
       </div>
@@ -264,13 +264,13 @@ export function DemoPlayground() {
       {/* ---------------------------------------------------------------- */}
       {/* Live controls                                                     */}
       {/* ---------------------------------------------------------------- */}
-      <section className="rounded-[2rem] border border-ink/10 bg-paper/85 p-4 shadow-soft sm:p-6">
+      <section className="rounded-xl border border-ink/10 bg-paper/85 p-4 shadow-sm sm:p-6">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-coral">
+            <p className="text-[0.7rem] font-semibold text-coral">
               Live controls
             </p>
-            <h2 className="mt-1.5 font-display text-3xl leading-none text-ink">
+            <h2 className="mt-1.5 text-3xl leading-none text-ink">
               Build your tap.
             </h2>
             <p className="mt-2 max-w-sm text-xs leading-relaxed text-ink/45">
@@ -278,7 +278,7 @@ export function DemoPlayground() {
               server and no signup is needed.
             </p>
           </div>
-          <span className="hidden shrink-0 items-center gap-1.5 rounded-full border border-ink/10 bg-cream/70 px-3 py-1.5 text-[0.6rem] font-bold uppercase tracking-[0.1em] text-ink/40 sm:inline-flex">
+          <span className="hidden shrink-0 items-center gap-1.5 rounded-full border border-ink/10 bg-cream/70 px-3 py-1.5 text-[0.7rem] font-semibold text-ink/40 sm:inline-flex">
             <NfcIcon className="h-3.5 w-3.5" />
             Simulator
           </span>
@@ -301,13 +301,13 @@ export function DemoPlayground() {
               >
                 <span
                   className={cn(
-                    "inline-flex rounded-full px-2 py-0.5 text-[0.52rem] font-extrabold uppercase tracking-[0.1em]",
+                    "inline-flex rounded-md px-2 py-0.5 text-[0.65rem] font-medium",
                     active ? "bg-cream/15 text-lime" : entry.accent,
                   )}
                 >
                   {entry.category}
                 </span>
-                <span className="mt-1.5 block text-xs font-bold leading-snug">
+                <span className="mt-1.5 block text-xs font-semibold leading-snug">
                   {entry.name}
                 </span>
               </button>
@@ -318,16 +318,16 @@ export function DemoPlayground() {
         <div className="mt-4 rounded-2xl border border-ink/10 bg-cream/55 p-3">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-[0.58rem] font-bold uppercase tracking-[0.14em] text-ink/35">
+              <p className="text-[0.68rem] font-semibold text-ink/35">
                 Active rule
               </p>
-              <p className="mt-0.5 text-sm font-bold text-ink">
+              <p className="mt-0.5 text-sm font-semibold text-ink">
                 {config.review.enabled
                   ? "Post-bill Google review"
                   : RULE_LABELS[config.ruleMode]}
               </p>
             </div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/70 px-2.5 py-1 text-[0.58rem] font-bold text-forest">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/70 px-2.5 py-1 text-[0.68rem] font-semibold text-forest">
               <span className="h-1.5 w-1.5 rounded-full bg-forest" />
               {resolved.label}
             </span>
@@ -349,7 +349,7 @@ export function DemoPlayground() {
               {config.ruleMode === "time" && (
                 <div className="rounded-2xl border border-ink/10 bg-white/45 p-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-[0.62rem] font-bold uppercase tracking-[0.12em] text-ink/45">
+                    <p className="text-[0.7rem] font-semibold text-ink/45">
                       Preview time
                     </p>
                     <div className="flex rounded-full bg-cream/70 p-0.5">
@@ -359,7 +359,7 @@ export function DemoPlayground() {
                           type="button"
                           onClick={() => setTimePreview(entry.id)}
                           className={cn(
-                            "rounded-full px-2.5 py-1 text-[0.6rem] font-bold transition",
+                            "rounded-full px-2.5 py-1 text-[0.7rem] font-semibold transition",
                             timePreview === entry.id
                               ? "bg-ink text-cream"
                               : "text-ink/40 hover:text-ink",
@@ -387,10 +387,10 @@ export function DemoPlayground() {
                           )}
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <p className="text-[0.65rem] font-bold text-ink/70">
+                            <p className="text-[0.72rem] font-semibold text-ink/70">
                               {window.label}
                             </p>
-                            <span className="font-mono text-[0.58rem] text-ink/35">
+                            <span className="font-mono text-[0.68rem] text-ink/35">
                               {window.start}–{window.end}
                             </span>
                           </div>
@@ -401,7 +401,7 @@ export function DemoPlayground() {
                             }
                             className={cn(
                               inputClass,
-                              "mt-1.5 py-1.5 text-[0.65rem]",
+                              "mt-1.5 py-1.5 text-[0.72rem]",
                               !isSafeHttpUrl(window.url) &&
                                 "border-coral/50",
                             )}
@@ -465,7 +465,7 @@ export function DemoPlayground() {
                         });
                       }}
                       className={cn(
-                        "flex flex-col items-center gap-1.5 rounded-2xl border p-2.5 text-center text-[0.58rem] font-bold transition",
+                        "flex flex-col items-center gap-1.5 rounded-2xl border p-2.5 text-center text-[0.68rem] font-semibold transition",
                         active
                           ? "border-forest bg-forest text-cream shadow-sm"
                           : "border-ink/10 bg-white/50 text-ink/55 hover:border-ink/25 hover:text-ink",
@@ -548,8 +548,8 @@ export function DemoPlayground() {
                 hint="Used automatically when the campaign ends."
               />
 
-              <div className="rounded-2xl border border-dashed border-ink/15 bg-cream/40 p-3 text-[0.65rem] leading-relaxed text-ink/45">
-                <span className="font-bold text-ink/65">
+              <div className="rounded-2xl border border-dashed border-ink/15 bg-cream/40 p-3 text-[0.72rem] leading-relaxed text-ink/45">
+                <span className="font-semibold text-ink/65">
                   {config.campaign.live
                     ? "Campaign live."
                     : "Campaign ended."}
@@ -562,11 +562,11 @@ export function DemoPlayground() {
 
           <div className="grid gap-2 sm:grid-cols-[1fr_auto] sm:items-end">
             <label className="block">
-              <span className="mb-1.5 block text-[0.62rem] font-bold uppercase tracking-[0.12em] text-ink/45">
+              <span className="mb-1.5 block text-[0.7rem] font-semibold text-ink/45">
                 Demo slug
               </span>
-              <div className="flex items-center rounded-2xl border border-ink/15 bg-white/75 px-3 shadow-sm focus-within:border-forest/55 focus-within:ring-4 focus-within:ring-forest/10">
-                <span className="shrink-0 font-mono text-[0.62rem] text-ink/30">
+              <div className="flex items-center rounded-2xl border border-ink/15 bg-white/75 px-3 shadow-sm focus-within:border-forest/55 focus-within:ring-2 focus-within:ring-forest/10">
+                <span className="shrink-0 font-mono text-[0.7rem] text-ink/30">
                   /
                 </span>
                 <input
@@ -599,7 +599,7 @@ export function DemoPlayground() {
           </div>
 
           {!validConfig && (
-            <p className="rounded-xl border border-coral/20 bg-coral/[0.06] px-3 py-2 text-[0.65rem] font-semibold text-coral-deep">
+            <p className="rounded-xl border border-coral/20 bg-coral/[0.06] px-3 py-2 text-[0.72rem] font-semibold text-coral-deep">
               Fix the highlighted URL or slug before claiming this setup.
             </p>
           )}
@@ -617,7 +617,7 @@ export function DemoPlayground() {
             Claim &amp; Go Live with This Setup
             <ArrowRightIcon className="h-4 w-4" />
           </button>
-          <p className="text-center text-[0.6rem] leading-relaxed text-ink/30">
+          <p className="text-center text-[0.7rem] leading-relaxed text-ink/30">
             {isAuthenticated
               ? "Your setup is attached to your workspace and provisioned after payment."
               : "Sign in with a magic link, pay via Razorpay, and your first link is created automatically."}
@@ -631,27 +631,27 @@ export function DemoPlayground() {
       <section className="lg:sticky lg:top-24 lg:self-start">
         <div className="grid grid-cols-2 gap-2.5">
           <div
-            className="rounded-2xl border border-ink/10 bg-paper/85 p-3.5 shadow-soft"
+            className="rounded-2xl border border-ink/10 bg-paper/85 p-3.5 shadow-sm"
             aria-live="polite"
           >
-            <p className="text-[0.58rem] font-bold uppercase tracking-[0.14em] text-ink/35">
+            <p className="text-[0.68rem] font-semibold text-ink/35">
               Total taps
             </p>
-            <p className="mt-1 font-display text-3xl leading-none text-ink">
+            <p className="mt-1 text-3xl leading-none text-ink">
               {taps}
             </p>
-            <p className="mt-1 text-[0.6rem] text-ink/35">
+            <p className="mt-1 text-[0.7rem] text-ink/35">
               {taps === 1 ? "1 simulated tap" : `${taps} simulated taps`}
             </p>
           </div>
-          <div className="rounded-2xl border border-ink/10 bg-paper/85 p-3.5 shadow-soft">
-            <p className="text-[0.58rem] font-bold uppercase tracking-[0.14em] text-ink/35">
+          <div className="rounded-2xl border border-ink/10 bg-paper/85 p-3.5 shadow-sm">
+            <p className="text-[0.68rem] font-semibold text-ink/35">
               Last tap
             </p>
-            <p className="mt-1 text-lg font-bold leading-none text-ink">
+            <p className="mt-1 text-lg font-semibold leading-none text-ink">
               {lastTapAt ? lastTapLabel : "—"}
             </p>
-            <p className="mt-1 text-[0.6rem] text-ink/35">
+            <p className="mt-1 text-[0.7rem] text-ink/35">
               {lastTapAt
                 ? new Date(lastTapAt).toLocaleTimeString([], {
                     hour: "2-digit",
@@ -662,23 +662,23 @@ export function DemoPlayground() {
           </div>
         </div>
 
-        <div className="mt-4 overflow-hidden rounded-[2.4rem] border border-ink/10 bg-forest-deep p-4 shadow-lift sm:p-5">
+        <div className="mt-4 overflow-hidden rounded-xl border border-ink/10 bg-forest-deep p-4 shadow-sm sm:p-5">
           <div className="mb-3 flex items-center justify-between text-cream/40">
-            <span className="text-[0.58rem] font-bold uppercase tracking-[0.16em]">
+            <span className="text-[0.68rem] font-semibold">
               Live preview
             </span>
-            <span className="inline-flex items-center gap-1.5 text-[0.58rem] font-bold text-lime/70">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-lime" />
+            <span className="inline-flex items-center gap-1.5 text-[0.68rem] font-semibold text-lime/70">
+              <span className="h-1.5 w-1.5 rounded-full bg-lime" />
               {resolved.reason === "campaign_fallback"
                 ? "fallback"
                 : "resolving"}
             </span>
           </div>
 
-          <div className="mx-auto w-full max-w-[19rem] rounded-[2.2rem] border-[6px] border-ink bg-cream p-2 shadow-2xl">
-            <div className="relative overflow-hidden rounded-[1.7rem] bg-paper">
+          <div className="mx-auto w-full max-w-[19rem] rounded-xl border-[6px] border-ink bg-cream p-2 shadow-2xl">
+            <div className="relative overflow-hidden rounded-xl bg-paper">
               <div className="flex items-center justify-between border-b border-ink/[0.07] px-3 py-2">
-                <span className="font-mono text-[0.55rem] font-bold text-ink/45">
+                <span className="font-mono text-[0.68rem] font-semibold text-ink/45">
                   9:41
                 </span>
                 <span className="h-4 w-20 rounded-full bg-ink/90" />
@@ -691,17 +691,17 @@ export function DemoPlayground() {
 
               <div className="px-4 pb-4 pt-5">
                 <div className="flex items-center justify-between">
-                  <span className="text-[0.55rem] font-extrabold uppercase tracking-[0.16em] text-coral">
+                  <span className="text-[0.68rem] font-semibold text-coral">
                     {preset.category}
                   </span>
-                  <span className="rounded-full border border-ink/10 px-2 py-0.5 text-[0.5rem] font-bold uppercase tracking-[0.08em] text-ink/35">
+                  <span className="rounded-md border border-ink/10 px-2 py-0.5 text-[0.65rem] font-medium text-ink/35">
                     TapLink
                   </span>
                 </div>
-                <p className="mt-2 font-display text-xl leading-tight text-ink">
+                <p className="mt-2 text-xl leading-tight text-ink">
                   {config.businessName}
                 </p>
-                <p className="mt-1 text-[0.62rem] leading-relaxed text-ink/45">
+                <p className="mt-1 text-[0.7rem] leading-relaxed text-ink/45">
                   {preset.tagline}
                 </p>
 
@@ -721,29 +721,29 @@ export function DemoPlayground() {
                       />
                     </span>
                     <div className="min-w-0">
-                      <p className="text-[0.55rem] font-bold uppercase tracking-[0.12em] text-ink/35">
+                      <p className="text-[0.68rem] font-semibold text-ink/35">
                         Sends guests to
                       </p>
-                      <p className="mt-0.5 truncate text-xs font-bold text-ink">
+                      <p className="mt-0.5 truncate text-xs font-semibold text-ink">
                         {resolved.label}
                       </p>
-                      <p className="mt-0.5 truncate font-mono text-[0.58rem] text-forest/70">
+                      <p className="mt-0.5 truncate font-mono text-[0.68rem] text-forest/70">
                         {destinationHost(resolved.url)}
                       </p>
                     </div>
                   </div>
-                  <div className="mt-3 flex items-center justify-between rounded-full bg-forest px-3 py-2 text-[0.62rem] font-bold text-cream">
+                  <div className="mt-3 flex items-center justify-between rounded-full bg-forest px-3 py-2 text-[0.7rem] font-semibold text-cream">
                     <span>Open destination</span>
                     <ArrowRightIcon className="h-3.5 w-3.5 text-lime" />
                   </div>
                 </div>
 
                 <div className="mt-4 rounded-2xl border border-dashed border-ink/15 p-3">
-                  <p className="text-[0.55rem] font-bold uppercase tracking-[0.14em] text-ink/35">
+                  <p className="text-[0.68rem] font-semibold text-ink/35">
                     Rule trace
                   </p>
                   <div className="mt-2 space-y-1.5">
-                    <div className="flex items-center gap-2 text-[0.6rem] text-ink/55">
+                    <div className="flex items-center gap-2 text-[0.7rem] text-ink/55">
                       <CheckIcon className="h-3 w-3 text-forest" />
                       {config.review.enabled
                         ? "Review override enabled"
@@ -753,7 +753,7 @@ export function DemoPlayground() {
                             ? "Campaign window checked"
                             : "Always-on destination"}
                     </div>
-                    <div className="flex items-center gap-2 text-[0.6rem] text-ink/55">
+                    <div className="flex items-center gap-2 text-[0.7rem] text-ink/55">
                       <CheckIcon className="h-3 w-3 text-forest" />
                       {config.ruleMode === "time"
                         ? "Fallback: same menu after hours"
@@ -777,23 +777,23 @@ export function DemoPlayground() {
               height={64}
             />
             <div className="min-w-0">
-              <p className="text-[0.55rem] font-bold uppercase tracking-[0.14em] text-cream/35">
+              <p className="text-[0.68rem] font-semibold text-cream/35">
                 Demo QR · same card forever
               </p>
-              <p className="mt-1 truncate font-mono text-[0.65rem] text-cream/70">
+              <p className="mt-1 truncate font-mono text-[0.72rem] text-cream/70">
                 {shortUrl.replace(/^https?:\/\//, "")}
               </p>
-              <p className="mt-0.5 text-[0.58rem] text-cream/35">
+              <p className="mt-0.5 text-[0.68rem] text-cream/35">
                 Editing a rule never changes this code.
               </p>
             </div>
           </div>
         </div>
 
-        <div className="mt-3 flex items-start gap-2 rounded-2xl border border-ink/10 bg-paper/60 p-3 text-[0.62rem] leading-relaxed text-ink/40">
+        <div className="mt-3 flex items-start gap-2 rounded-2xl border border-ink/10 bg-paper/60 p-3 text-[0.7rem] leading-relaxed text-ink/40">
           <QrCodeIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-forest" />
           <p>
-            <span className="font-bold text-ink/60">Try it:</span> flip the
+            <span className="font-semibold text-ink/60">Try it:</span> flip the
             campaign off, switch the café to 08:30, or turn on review mode — the
             phone and rule trace update before the tap.
           </p>

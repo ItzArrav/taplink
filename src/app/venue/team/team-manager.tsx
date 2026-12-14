@@ -113,16 +113,16 @@ export function TeamManager({
   }
 
   return (
-    <main className="container-page animate-rise py-7 sm:py-9">
+    <main className="container-page py-7 sm:py-9">
       <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <Link
             href="/venue"
-            className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-coral transition hover:text-coral-deep"
+            className="text-[0.7rem] font-semibold text-coral transition hover:text-coral-deep"
           >
             ← Back to orders
           </Link>
-          <h1 className="mt-2 font-display text-4xl leading-none text-ink sm:text-5xl">
+          <h1 className="mt-2 text-2xl leading-tight text-ink sm:text-3xl">
             Team & permissions.
           </h1>
           <p className="mt-2 text-sm text-ink/45">
@@ -145,17 +145,17 @@ export function TeamManager({
             key={role}
             className="rounded-2xl border border-ink/10 bg-paper/70 px-4 py-3"
           >
-            <p className="text-[0.58rem] font-bold uppercase tracking-[0.14em] text-ink/35">
+            <p className="text-[0.68rem] font-semibold text-ink/35">
               {ROLE_LABELS[role]}
             </p>
-            <p className="mt-1 font-display text-2xl text-ink">
+            <p className="mt-1 text-2xl text-ink">
               {roleCounts[role]}
             </p>
           </div>
         ))}
       </div>
 
-      <section className="mt-4 rounded-[1.6rem] border border-ink/10 bg-paper/70 p-4">
+      <section className="mt-4 rounded-lg border border-ink/10 bg-paper/70 p-4">
         <div className="grid gap-2">
           {members.length === 0 && (
             <p className="rounded-2xl border border-dashed border-ink/15 px-4 py-10 text-center text-xs text-ink/35">
@@ -176,36 +176,36 @@ export function TeamManager({
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="text-sm font-bold text-ink">{member.name}</p>
+                    <p className="text-sm font-semibold text-ink">{member.name}</p>
                     <span
                       className={cn(
-                        "rounded-full px-2 py-0.5 text-[0.55rem] font-bold uppercase tracking-[0.08em]",
+                        "rounded-full px-2 py-0.5 text-[0.68rem] font-semibold",
                         ROLE_CLASSES[member.role],
                       )}
                     >
                       {ROLE_LABELS[member.role]}
                     </span>
                     {!member.active && (
-                      <span className="rounded-full bg-ink/[0.06] px-2 py-0.5 text-[0.55rem] font-bold uppercase tracking-[0.08em] text-ink/40">
+                      <span className="rounded-full bg-ink/[0.06] px-2 py-0.5 text-[0.68rem] font-semibold text-ink/40">
                         Inactive
                       </span>
                     )}
                   </div>
                   {(member.email || member.phone) && (
-                    <p className="mt-0.5 text-[0.65rem] text-ink/40">
+                    <p className="mt-0.5 text-[0.72rem] text-ink/40">
                       {[member.email, member.phone].filter(Boolean).join(" · ")}
                     </p>
                   )}
                   <div className="mt-1.5 flex flex-wrap gap-1">
                     {member.permissions.length === 0 && (
-                      <span className="text-[0.6rem] text-ink/30">
+                      <span className="text-[0.7rem] text-ink/30">
                         No permissions set
                       </span>
                     )}
                     {member.permissions.map((permission) => (
                       <span
                         key={permission}
-                        className="rounded-full border border-ink/10 bg-white/55 px-2 py-0.5 text-[0.55rem] font-semibold text-ink/45"
+                        className="rounded-full border border-ink/10 bg-white/55 px-2 py-0.5 text-[0.68rem] font-semibold text-ink/45"
                       >
                         {PERMISSION_LABELS[permission]}
                       </span>
@@ -332,13 +332,13 @@ function StaffModal({
 
   return (
     <div className="fixed inset-0 z-[80] grid place-items-center bg-ink/55 p-4 backdrop-blur-sm">
-      <div className="relative flex max-h-[94dvh] w-full max-w-2xl flex-col overflow-y-auto overscroll-contain rounded-[2rem] border border-ink/10 bg-cream p-5 shadow-2xl sm:p-7">
+      <div className="relative flex max-h-[94dvh] w-full max-w-2xl flex-col overflow-y-auto overscroll-contain rounded-xl border border-ink/10 bg-cream p-5 shadow-2xl sm:p-7">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-[0.62rem] font-bold uppercase tracking-[0.16em] text-coral">
+            <p className="text-[0.7rem] font-semibold text-coral">
               Staff
             </p>
-            <h2 className="mt-1 font-display text-2xl text-ink">
+            <h2 className="mt-1 text-2xl text-ink">
               {member ? "Edit staff member" : "New staff member"}
             </h2>
           </div>

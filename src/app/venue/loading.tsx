@@ -28,7 +28,7 @@ export default function VenueLoading() {
         {[0, 1, 2, 3, 4, 5].map((item) => (
           <div
             key={item}
-            className="rounded-[1.6rem] border border-ink/10 bg-paper/90 p-4"
+            className="rounded-lg border border-ink/10 bg-paper/90 p-4"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="w-full">

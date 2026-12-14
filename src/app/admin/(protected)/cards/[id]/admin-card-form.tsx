@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useActionState, useEffect, useState } from "react";
 import {
@@ -174,7 +174,7 @@ export function AdminCardForm({ card }: { card: AdminCardDetailRow }) {
             href={card.destination_url}
             target="_blank"
             rel="noreferrer nofollow"
-            className="mt-2 inline-flex items-center gap-1 break-all text-[0.68rem] font-semibold text-forest underline decoration-forest/25 underline-offset-2"
+            className="mt-2 inline-flex items-center gap-1 break-all text-xs font-semibold text-forest underline decoration-forest/25 underline-offset-2"
           >
             <ExternalLinkIcon className="h-3 w-3 shrink-0" />
             Current destination
@@ -183,7 +183,7 @@ export function AdminCardForm({ card }: { card: AdminCardDetailRow }) {
       </div>
 
       <div className="flex flex-col gap-3 border-t border-ink/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="max-w-md text-[0.68rem] leading-relaxed text-ink/35">
+        <p className="max-w-md text-xs leading-relaxed text-ink/35">
           Setting status to Disabled stops the redirect immediately and shows a
           friendly page to visitors.
         </p>

@@ -22,13 +22,12 @@ export default async function ShopPage() {
 
       <main id="main">
         <section className="relative">
-          <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[30rem] ring-noise" />
           <div className="container-page pb-16 pt-10 sm:pt-14">
             <div className="max-w-2xl">
-              <p className="text-[0.68rem] font-bold uppercase tracking-[0.18em] text-coral">
+              <p className="text-xs font-semibold text-coral">
                 Hardware
               </p>
-              <h1 className="mt-3 text-balance font-display text-[2.7rem] leading-[0.98] tracking-[-0.04em] text-ink sm:text-5xl">
+              <h1 className="mt-3 text-balance text-3xl leading-tight tracking-[-0.02em] text-ink sm:text-4xl">
                 The tap is the easy part. We ship the rest.
               </h1>
               <p className="mt-4 max-w-xl text-pretty text-sm leading-relaxed text-ink/60 sm:text-base">
@@ -45,7 +44,7 @@ export default async function ShopPage() {
                   paymentConfigured={isRazorpayConfigured()}
                 />
               ) : (
-                <div className="rounded-[2rem] border border-ink/10 bg-paper p-8 text-center shadow-soft">
+                <div className="rounded-xl border border-ink/10 bg-paper p-8 text-center shadow-sm">
                   <p className="text-sm text-ink/55">
                     The hardware shop is opening soon. Ask about bulk cards and
                     standees in the meantime.

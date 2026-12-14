@@ -69,13 +69,13 @@ const PAYMENT_META: Record<
 
 const REQUEST_META: Record<
   ServiceRequestType,
-  { label: string; emoji: string }
+  { label: string }
 > = {
-  water: { label: "Water", emoji: "💧" },
-  bill: { label: "Bill please", emoji: "🧾" },
-  waiter: { label: "Call waiter", emoji: "🛎️" },
-  clean_table: { label: "Clean table", emoji: "🧹" },
-  other: { label: "Request", emoji: "🔔" },
+  water: { label: "Water" },
+  bill: { label: "Bill please" },
+  waiter: { label: "Call waiter" },
+  clean_table: { label: "Clean table" },
+  other: { label: "Request" },
 };
 
 const NEXT_ACTION: Partial<
@@ -126,28 +126,28 @@ function OrderCard({
   return (
     <article
       className={cn(
-        "flex h-full flex-col rounded-[1.6rem] border border-ink/10 bg-paper/90 p-4 shadow-[0_18px_40px_-34px_rgba(24,36,28,0.45)] transition",
+        "flex h-full flex-col rounded-lg border border-ink/10 bg-paper p-4 transition",
         order.status === "received" && "ring-1 ring-coral/20",
       )}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-forest-deep px-2.5 py-1 text-[0.6rem] font-bold uppercase tracking-[0.1em] text-cream">
+            <span className="rounded-md bg-forest-deep px-2 py-0.5 text-[0.7rem] font-medium text-cream">
               {order.source === "dine_in"
                 ? (order.table_name ?? "Table")
                 : "Platform"}
             </span>
-            <span className="text-[0.62rem] font-bold uppercase tracking-[0.12em] text-ink/35">
+            <span className="text-[0.7rem] font-semibold text-ink/35">
               Order #{order.order_no}
             </span>
             {platform && (
-              <span className="rounded-full border border-ink/10 bg-white/60 px-2 py-0.5 text-[0.55rem] font-bold uppercase tracking-[0.08em] text-ink/45">
+              <span className="rounded-md border border-ink/10 px-2 py-0.5 text-[0.68rem] font-medium text-ink/45">
                 {platform}
               </span>
             )}
           </div>
-          <p className="mt-2 text-[0.68rem] text-ink/35">
+          <p className="mt-2 text-xs text-ink/35">
             {timeLabel(order.created_at)}
             {order.customer_name ? ` · ${order.customer_name}` : ""}
             {order.customer_phone ? ` · ${order.customer_phone}` : ""}
@@ -164,7 +164,7 @@ function OrderCard({
                 {item.name}
               </p>
               {item.notes && (
-                <p className="mt-0.5 pl-5 text-[0.65rem] italic leading-relaxed text-coral-deep/70">
+                <p className="mt-0.5 pl-5 text-[0.72rem] italic leading-relaxed text-coral-deep/70">
                   {item.notes}
                 </p>
               )}
@@ -175,7 +175,7 @@ function OrderCard({
           </div>
         ))}
         {order.notes && (
-          <p className="mt-1 rounded-xl bg-ink/[0.04] px-2.5 py-1.5 text-[0.65rem] leading-relaxed text-ink/50">
+          <p className="mt-1 rounded-md bg-ink/[0.04] px-2.5 py-1.5 text-[0.72rem] leading-relaxed text-ink/50">
             Note: {order.notes}
           </p>
         )}
@@ -183,16 +183,16 @@ function OrderCard({
 
       <div className="mt-3 flex items-center justify-between gap-3">
         <div>
-          <p className="text-[0.55rem] font-bold uppercase tracking-[0.12em] text-ink/30">
+          <p className="text-[0.68rem] font-semibold text-ink/30">
             Total
           </p>
-          <p className="font-display text-xl leading-none text-ink">
+          <p className=" text-xl leading-none text-ink">
             {formatMoney(order.total, currency)}
           </p>
         </div>
         <span
           className={cn(
-            "rounded-full px-2.5 py-1 text-[0.58rem] font-bold uppercase tracking-[0.08em]",
+            "rounded-md px-2 py-0.5 text-[0.68rem] font-medium",
             payment.className,
           )}
         >
@@ -207,7 +207,7 @@ function OrderCard({
             disabled={Boolean(orderBusy)}
             onClick={() => onStatus(order.id, next.status)}
             className={buttonClass(
-              next.status === "completed" ? "primary" : "lime",
+              "primary",
               "sm",
               "flex-1",
             )}
@@ -236,7 +236,7 @@ function OrderCard({
             className={buttonClass("secondary", "sm")}
             title="Reprint the kitchen order ticket"
           >
-            🖨 KOT
+            KOT
           </button>
         )}
 
@@ -265,7 +265,7 @@ function OrderCard({
           )}
 
         {order.status === "completed" && order.payment_status === "paid" && (
-          <span className="inline-flex items-center gap-1.5 px-1 text-[0.62rem] font-bold text-forest/60">
+          <span className="inline-flex items-center gap-1.5 px-1 text-[0.7rem] font-semibold text-forest/60">
             <CheckIcon className="h-3.5 w-3.5" />
             Settled
           </span>
@@ -754,10 +754,10 @@ export function VenueOrders({
   }
 
   return (
-    <main className="container-page animate-rise py-7 sm:py-9">
+    <main className="container-page py-7 sm:py-9">
       <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h1 className="font-display text-4xl leading-none text-ink sm:text-5xl">
+          <h1 className=" text-2xl leading-tight text-ink sm:text-3xl">
             Orders
           </h1>
           <p className="mt-2 text-sm text-ink/45">
@@ -765,7 +765,7 @@ export function VenueOrders({
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 lg:justify-end">
           <button
             type="button"
             onClick={() => void toggleAcceptingOrders()}
@@ -859,13 +859,13 @@ export function VenueOrders({
       </div>
 
       {requests.length > 0 && (
-        <section className="mt-6 rounded-[1.5rem] border border-coral/20 bg-coral/[0.045] p-4">
+        <section className="mt-6 rounded-lg border border-coral/20 bg-coral/[0.045] p-4">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-[0.6rem] font-bold uppercase tracking-[0.16em] text-coral">
+              <p className="text-[0.7rem] font-semibold text-coral">
                 Guest requests
               </p>
-              <h2 className="mt-0.5 font-display text-xl text-ink">
+              <h2 className="mt-0.5 text-xl text-ink">
                 {requests.length} pending
               </h2>
             </div>
@@ -877,17 +877,15 @@ export function VenueOrders({
               return (
                 <div
                   key={request.id}
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-ink/10 bg-paper/90 p-3"
+                  className="flex items-center justify-between gap-3 rounded-lg border border-ink/10 bg-paper p-3"
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-coral/10 text-base">
-                      {meta.emoji}
-                    </span>
+                    <span className="h-2 w-2 shrink-0 rounded-full bg-coral" />
                     <div className="min-w-0">
-                      <p className="truncate text-xs font-bold text-ink">
+                      <p className="truncate text-xs font-semibold text-ink">
                         {meta.label} · {request.table_name ?? "Table"}
                       </p>
-                      <p className="text-[0.62rem] text-ink/35">
+                      <p className="text-[0.7rem] text-ink/35">
                         {timeLabel(request.created_at)}
                       </p>
                     </div>
@@ -912,13 +910,13 @@ export function VenueOrders({
       )}
 
       {sessionGroups.length > 0 && (
-        <section className="mt-6 rounded-[1.5rem] border border-ink/10 bg-paper/70 p-4">
+        <section className="mt-6 rounded-lg border border-ink/10 bg-paper/70 p-4">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-[0.6rem] font-bold uppercase tracking-[0.16em] text-coral">
+              <p className="text-[0.7rem] font-semibold text-coral">
                 Table bills
               </p>
-              <h2 className="mt-0.5 font-display text-xl text-ink">
+              <h2 className="mt-0.5 text-xl text-ink">
                 Open tables
               </h2>
             </div>
@@ -928,13 +926,13 @@ export function VenueOrders({
             {sessionGroups.map((group) => (
               <div
                 key={group.sessionId}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-ink/10 bg-paper/90 p-3"
+                className="flex items-center justify-between gap-3 rounded-lg border border-ink/10 bg-paper p-3"
               >
                 <div className="min-w-0">
-                  <p className="truncate text-xs font-bold text-ink">
+                  <p className="truncate text-xs font-semibold text-ink">
                     {group.tableName}
                   </p>
-                  <p className="text-[0.62rem] text-ink/35">
+                  <p className="text-[0.7rem] text-ink/35">
                     {group.orders.length}{" "}
                     {group.orders.length === 1 ? "order" : "orders"} ·{" "}
                     {formatMoney(group.total, venue.currency || "INR")}
@@ -948,12 +946,12 @@ export function VenueOrders({
                     className={buttonClass("secondary", "sm")}
                     title="Open table chat"
                   >
-                    💬
+                    Chat
                   </button>
 
                   {group.bill ? (
                     group.bill.public_token_revoked_at ? (
-                      <span className="px-1 text-[0.6rem] font-bold uppercase tracking-[0.08em] text-ink/30">
+                      <span className="px-1 text-[0.7rem] font-semibold text-ink/30">
                         Receipt revoked
                       </span>
                     ) : (
@@ -962,7 +960,7 @@ export function VenueOrders({
                         onClick={() => setReceiptBill(group.bill)}
                         className={buttonClass("secondary", "sm")}
                       >
-                        🧾 Receipt
+                        Receipt
                       </button>
                     )
                   ) : (
@@ -970,7 +968,7 @@ export function VenueOrders({
                       type="button"
                       disabled={busyKey !== null}
                       onClick={() => setSettleSessionId(group.sessionId)}
-                      className={buttonClass("lime", "sm")}
+                      className={buttonClass("primary", "sm")}
                     >
                       Settle bill
                     </button>
@@ -982,25 +980,25 @@ export function VenueOrders({
         </section>
       )}
 
-      <div className="mt-6 flex flex-wrap gap-1 rounded-2xl border border-ink/10 bg-paper/60 p-1 sm:flex-nowrap sm:overflow-x-auto">
+      <div className="mt-6 flex flex-wrap gap-1 rounded-lg border border-ink/10 bg-paper p-1 sm:flex-nowrap sm:overflow-x-auto">
         {TABS.map((entry) => (
           <button
             key={entry.key}
             type="button"
             onClick={() => setTab(entry.key)}
             className={cn(
-              "flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition",
+              "flex min-h-9 shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition",
               tab === entry.key
-                ? "bg-forest-deep text-cream shadow-sm"
+                ? "bg-forest-deep text-cream"
                 : "text-ink/45 hover:bg-white/60 hover:text-ink",
             )}
           >
             {entry.label}
             <span
               className={cn(
-                "rounded-full px-1.5 py-0.5 text-[0.55rem]",
+                "rounded-full px-1.5 py-0.5 text-[0.68rem]",
                 tab === entry.key
-                  ? "bg-cream/15 text-lime"
+                  ? "text-cream/60"
                   : "bg-ink/5 text-ink/35",
               )}
             >
@@ -1011,9 +1009,8 @@ export function VenueOrders({
       </div>
 
       {visibleOrders.length === 0 ? (
-        <div className="mt-6 rounded-[1.8rem] border border-dashed border-ink/15 bg-paper/50 py-16 text-center">
-          <span className="text-4xl">🍽️</span>
-          <h2 className="mt-3 font-display text-2xl text-ink/65">
+        <div className="mt-6 rounded-xl border border-dashed border-ink/15 bg-paper/50 py-16 text-center">
+          <h2 className="mt-3 text-2xl text-ink/65">
             All caught up.
           </h2>
           <p className="mt-1 text-sm text-ink/40">
@@ -1043,7 +1040,7 @@ export function VenueOrders({
       {toast && (
         <div
           className={cn(
-            "fixed left-1/2 top-4 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-2xl border px-4 py-3 text-sm font-semibold shadow-lg",
+            "fixed left-1/2 top-4 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-lg border px-4 py-3 text-sm font-medium shadow-sm",
             toast.tone === "success"
               ? "border-forest/20 bg-forest text-cream"
               : "border-coral/30 bg-coral text-white",

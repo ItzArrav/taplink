@@ -16,17 +16,17 @@ export default function NotFound() {
         <Logo />
         <Link
           href="/"
-          className="text-xs font-bold uppercase tracking-[0.12em] text-ink/40 transition hover:text-ink"
+          className="text-xs font-semibold text-ink/40 transition hover:text-ink"
         >
           Home
         </Link>
       </header>
       <main id="main" className="container-page flex flex-1 items-center justify-center py-12">
         <div className="text-center">
-          <p className="text-[0.68rem] font-bold uppercase tracking-[0.2em] text-coral">
+          <p className="text-xs font-semibold text-coral">
             404
           </p>
-          <h1 className="mt-3 font-display text-5xl text-ink sm:text-6xl">
+          <h1 className="mt-3 text-5xl text-ink sm:text-6xl">
             This page tapped out.
           </h1>
           <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-ink/50">

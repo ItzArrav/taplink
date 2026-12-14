@@ -44,8 +44,8 @@ export function SiteFooter() {
           </div>
         </div>
         <div className="mt-10 flex flex-col gap-2 border-t border-ink/10 pt-6 text-xs text-ink/40 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} TapLink. Made for the corner of the internet that is actually on a corner.</p>
-          <p>NFC + QR · 302 forever</p>
+          <p>© {new Date().getFullYear()} TapLink</p>
+          <p>NFC + QR links for hospitality</p>
         </div>
       </div>
     </footer>

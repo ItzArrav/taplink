@@ -18,11 +18,11 @@ export default function ErrorPage({
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-cream px-5">
-      <div className="w-full max-w-md rounded-[2rem] border border-ink/10 bg-paper p-8 text-center shadow-soft">
+      <div className="w-full max-w-md rounded-xl border border-ink/10 bg-paper p-8 text-center shadow-sm">
         <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-coral/10 text-coral">
           <AlertIcon className="h-6 w-6" />
         </span>
-        <h1 className="mt-5 font-display text-3xl text-ink">
+        <h1 className="mt-5 text-3xl text-ink">
           Something missed the tap.
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-ink/50">

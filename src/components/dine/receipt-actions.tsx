@@ -11,7 +11,7 @@ export function ReceiptActions({ downloadHref }: { downloadHref: string }) {
         onClick={() => window.print()}
         className={buttonClass("primary", "md", "flex-1")}
       >
-        🖨 Print / Save PDF
+        Print / Save PDF
       </button>
       <a
         href={downloadHref}

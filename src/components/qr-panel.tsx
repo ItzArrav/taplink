@@ -20,7 +20,7 @@ export function QrPanel({
 
   return (
     <div>
-      <div className="mx-auto w-full max-w-[15rem] rounded-[1.5rem] border border-ink/10 bg-white p-3 shadow-sm">
+      <div className="mx-auto w-full max-w-[15rem] rounded-lg border border-ink/10 bg-white p-3 shadow-sm">
         <a
           href={`/api/cards/${cardId}/qr?format=png&download=1&v=2`}
           download
@@ -39,7 +39,7 @@ export function QrPanel({
       </div>
 
       <div className="mt-4 flex items-center gap-2 rounded-2xl border border-ink/10 bg-cream/60 p-2 pl-3">
-        <span className="min-w-0 flex-1 truncate font-mono text-[0.68rem] text-ink/55">
+        <span className="min-w-0 flex-1 truncate font-mono text-xs text-ink/55">
           {shortUrl.replace(/^https?:\/\//, "")}
         </span>
         <CopyButton value={shortUrl} label="Copy" size="sm" />
@@ -63,7 +63,7 @@ export function QrPanel({
           SVG
         </a>
       </div>
-      <p className="mt-2.5 text-center text-[0.62rem] leading-relaxed text-ink/30">
+      <p className="mt-2.5 text-center text-[0.7rem] leading-relaxed text-ink/30">
         Use PNG for physical printing. SVG is available for vector editing.
       </p>
     </div>

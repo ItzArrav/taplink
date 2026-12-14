@@ -134,7 +134,7 @@ function LinkTypeOption({
       )}
     >
       <span className={active ? "text-lime" : "text-forest"}>{icon}</span>
-      <span className="text-[0.7rem] font-bold leading-tight">
+      <span className="text-[0.7rem] font-semibold leading-tight">
         {LINK_TYPE_META[type].shortLabel}
       </span>
     </button>
@@ -277,7 +277,7 @@ export function LinkForm({ card }: { card: MyCardRow }) {
       </div>
 
       <div className="rounded-2xl border border-ink/10 bg-cream/40 p-4 sm:p-5">
-        <p className="text-[0.68rem] font-bold uppercase tracking-[0.12em] text-ink/40">
+        <p className="text-xs font-semibold text-ink/40">
           {destinationLabel} details
         </p>
         <p className="mt-1 text-xs leading-relaxed text-ink/40">
@@ -305,9 +305,9 @@ export function LinkForm({ card }: { card: MyCardRow }) {
               />
               <p className={hintClass}>
                 Paste a direct Google review link (like{" "}
-                <span className="font-mono text-[0.68rem]">g.page/.../review</span>
+                <span className="font-mono text-xs">g.page/.../review</span>
                 ), a Google Maps link, or a Place ID like{" "}
-                <span className="font-mono text-[0.68rem]">ChIJ...</span>. Direct
+                <span className="font-mono text-xs">ChIJ...</span>. Direct
                 links are used as-is; Place IDs become Google&apos;s official
                 write-review URL.{" "}
                 <a
@@ -646,7 +646,7 @@ export function LinkForm({ card }: { card: MyCardRow }) {
                     <PlusIcon className="h-4 w-4" />
                     Add link
                   </button>
-                  <span className="text-[0.68rem] text-ink/35">
+                  <span className="text-xs text-ink/35">
                     {hubLinks.length}/12 links
                   </span>
                 </div>
@@ -687,7 +687,7 @@ export function LinkForm({ card }: { card: MyCardRow }) {
 
       <div className="rounded-2xl bg-forest-deep p-4 text-cream sm:p-5">
         <div className="flex items-center justify-between gap-3">
-          <p className="text-[0.62rem] font-bold uppercase tracking-[0.14em] text-cream/40">
+          <p className="text-[0.7rem] font-semibold text-cream/40">
             {linkType === "vcard" || linkType === "hub"
               ? "Public page preview"
               : "Destination preview"}
@@ -700,7 +700,7 @@ export function LinkForm({ card }: { card: MyCardRow }) {
               className={buttonClass(
                 "dark-outline",
                 "sm",
-                "h-8 px-3 text-[0.65rem]",
+                "h-8 px-3 text-[0.72rem]",
               )}
             >
               Test
@@ -715,7 +715,7 @@ export function LinkForm({ card }: { card: MyCardRow }) {
               : "Your safe, permanent destination will appear here.")}
         </p>
         {linkType === "google_review" && preview.url && (
-          <p className="mt-2 flex items-center gap-1.5 text-[0.65rem] text-cream/40">
+          <p className="mt-2 flex items-center gap-1.5 text-[0.72rem] text-cream/40">
             <GoogleIcon className="h-3.5 w-3.5" />
             {extractGooglePlaceId(fields.placeIdOrUrl)
               ? "Place ID converted to Google's official review form."
@@ -725,7 +725,7 @@ export function LinkForm({ card }: { card: MyCardRow }) {
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-[0.68rem] text-ink/35">
+        <p className="text-xs text-ink/35">
           Changes apply instantly. The printed card stays the same.
         </p>
         <SubmitButton

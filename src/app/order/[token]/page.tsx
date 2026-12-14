@@ -70,7 +70,7 @@ export default async function OrderTrackingPage({
   };
 
   return (
-    <main className="min-h-[100dvh] bg-white">
+    <main className="min-h-[100dvh]">
       <OrderTracker
         token={token}
         initial={data}

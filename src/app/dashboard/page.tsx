@@ -18,7 +18,6 @@ import {
   NfcIcon,
   PlusIcon,
   QrCodeIcon,
-  SparkleIcon,
 } from "@/components/icons";
 import { buttonClass, cardClass } from "@/components/ui/styles";
 import { formatNumber } from "@/lib/format";
@@ -76,13 +75,13 @@ export default async function DashboardPage({
   }));
 
   return (
-    <div className="container-page animate-rise pb-16 pt-8 sm:pt-10">
+    <div className="container-page pb-16 pt-8 sm:pt-10">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="text-[0.68rem] font-bold uppercase tracking-[0.18em] text-coral">
+          <p className="text-xs font-semibold text-coral">
             Owner dashboard
           </p>
-          <h1 className="mt-2 font-display text-4xl leading-none text-ink sm:text-5xl">
+          <h1 className="mt-2 text-2xl leading-tight text-ink sm:text-3xl">
             Your cards, at a glance.
           </h1>
           <p className="mt-2.5 text-sm text-ink/45">
@@ -96,7 +95,7 @@ export default async function DashboardPage({
       </div>
 
       {params.error === "admin-only" && (
-        <div className="mt-6 flex items-start gap-2.5 rounded-2xl border border-coral/20 bg-coral/[0.06] px-4 py-3 text-sm text-coral-deep">
+        <div className="mt-6 flex items-start gap-2.5 rounded-lg border border-coral/20 bg-coral/[0.06] px-4 py-3 text-sm text-coral-deep">
           <AlertIcon className="mt-0.5 h-4 w-4 shrink-0" />
           <p className="leading-relaxed">
             That account doesn&apos;t have superadmin access. You&apos;re back in
@@ -152,12 +151,11 @@ export default async function DashboardPage({
 
       {cards.length === 0 ? (
         <div className="mt-8 grid gap-4 lg:grid-cols-[1.25fr_0.75fr]">
-          <div className="relative overflow-hidden rounded-[2rem] border border-ink/10 bg-paper/85 p-6 shadow-soft sm:p-9">
-            <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-lime/30 blur-3xl" />
-            <span className="relative grid h-12 w-12 place-items-center rounded-2xl bg-forest text-lime">
-              <SparkleIcon className="h-5 w-5" />
+          <div className="relative overflow-hidden rounded-xl border border-ink/10 bg-paper p-6 sm:p-9">
+            <span className="relative grid h-12 w-12 place-items-center rounded-lg bg-forest text-cream">
+              <QrCodeIcon className="h-5 w-5" />
             </span>
-            <h2 className="relative mt-5 max-w-md text-balance font-display text-3xl leading-tight text-ink">
+            <h2 className="relative mt-5 max-w-md text-balance text-3xl leading-tight text-ink">
               Your first tap starts with a card.
             </h2>
             <p className="relative mt-3 max-w-md text-sm leading-relaxed text-ink/50">
@@ -177,11 +175,11 @@ export default async function DashboardPage({
               ].map((step, index) => (
                 <div
                   key={step.label}
-                  className="rounded-2xl border border-ink/10 bg-cream/50 p-3"
+                  className="rounded-lg border border-ink/10 bg-cream/50 p-3"
                 >
                   <span className="text-forest">{step.icon}</span>
                   <p className="mt-2 text-xs font-semibold text-ink/60">
-                    <span className="mr-1 font-mono text-[0.6rem] text-ink/25">
+                    <span className="mr-1 font-mono text-[0.7rem] text-ink/25">
                       0{index + 1}
                     </span>
                     {step.label}
@@ -192,7 +190,7 @@ export default async function DashboardPage({
           </div>
 
           <div className={cardClass + " flex flex-col justify-center p-6 sm:p-8"}>
-            <p className="text-[0.65rem] font-bold uppercase tracking-[0.16em] text-ink/35">
+            <p className="text-[0.72rem] font-semibold text-ink/35">
               How claiming works
             </p>
             <div className="mt-5 space-y-5">
@@ -213,7 +211,7 @@ export default async function DashboardPage({
                 <div key={item.title} className="flex gap-3">
                   <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-coral" />
                   <div>
-                    <p className="text-sm font-bold text-ink/70">{item.title}</p>
+                    <p className="text-sm font-semibold text-ink/70">{item.title}</p>
                     <p className="mt-1 text-xs leading-relaxed text-ink/40">
                       {item.body}
                     </p>
@@ -223,7 +221,7 @@ export default async function DashboardPage({
             </div>
             <Link
               href="/dashboard/claim"
-              className="mt-6 inline-flex items-center gap-1.5 text-xs font-bold text-coral"
+              className="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold text-coral"
             >
               <PlusIcon className="h-3.5 w-3.5" />
               Have a code? Claim another
@@ -236,14 +234,14 @@ export default async function DashboardPage({
             <div className={cardClass + " p-5 sm:p-6"}>
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <h2 className="font-display text-2xl text-ink">
+                  <h2 className=" text-2xl text-ink">
                     Scan activity
                   </h2>
                   <p className="mt-0.5 text-xs text-ink/40">
                     {formatNumber(last30)} scans in the last 30 days
                   </p>
                 </div>
-                <span className="grid h-9 w-9 place-items-center rounded-2xl bg-forest/10 text-forest">
+                <span className="grid h-9 w-9 place-items-center rounded-lg bg-forest/10 text-forest">
                   <ChartIcon className="h-4 w-4" />
                 </span>
               </div>
@@ -255,7 +253,7 @@ export default async function DashboardPage({
             <div className={cardClass + " p-5 sm:p-6"}>
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <h2 className="font-display text-2xl text-ink">Devices</h2>
+                  <h2 className=" text-2xl text-ink">Devices</h2>
                   <p className="mt-0.5 text-xs text-ink/40">
                     Where your taps happen
                   </p>
@@ -270,7 +268,7 @@ export default async function DashboardPage({
           <div className="mt-8">
             <div className="mb-3 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
               <div>
-                <h2 className="font-display text-3xl text-ink">Your cards</h2>
+                <h2 className=" text-3xl text-ink">Your cards</h2>
                 <p className="mt-0.5 text-xs text-ink/40">
                   {cards.length} {cards.length === 1 ? "card" : "cards"} · click
                   one to change its destination

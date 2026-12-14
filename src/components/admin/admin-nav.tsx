@@ -50,7 +50,7 @@ export function AdminNav() {
             key={link.href}
             href={link.href}
             className={cn(
-              "inline-flex shrink-0 items-center gap-2 rounded-full px-3.5 py-2 text-xs font-bold transition",
+              "inline-flex shrink-0 items-center gap-2 rounded-full px-3.5 py-2 text-xs font-semibold transition",
               active
                 ? "bg-cream/10 text-lime"
                 : "text-cream/45 hover:bg-cream/[0.06] hover:text-cream/80",

@@ -92,13 +92,13 @@ export function ReceiptModal({
 
   return (
     <div className="fixed inset-0 z-[80] grid place-items-center bg-ink/55 p-4 backdrop-blur-sm">
-      <div className="relative flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-y-auto overscroll-contain rounded-[2rem] border border-ink/10 bg-cream p-5 shadow-2xl sm:p-7">
+      <div className="relative flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-y-auto overscroll-contain rounded-xl border border-ink/10 bg-cream p-5 shadow-2xl sm:p-7">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-[0.62rem] font-bold uppercase tracking-[0.16em] text-coral">
+            <p className="text-[0.7rem] font-semibold text-coral">
               Final bill
             </p>
-            <h2 className="mt-1 font-display text-3xl text-ink">
+            <h2 className="mt-1 text-3xl text-ink">
               Bill #{bill.bill_number}
             </h2>
             <p className="mt-1 text-sm text-ink/45">
@@ -116,9 +116,9 @@ export function ReceiptModal({
           </button>
         </div>
 
-        <div className="mt-5 grid gap-3 rounded-[1.5rem] border border-ink/10 bg-paper/90 p-4 sm:grid-cols-[1.2fr_0.8fr] sm:p-5">
+        <div className="mt-5 grid gap-3 rounded-lg border border-ink/10 bg-paper/90 p-4 sm:grid-cols-[1.2fr_0.8fr] sm:p-5">
           <div>
-            <p className="text-[0.6rem] font-bold uppercase tracking-[0.16em] text-ink/35">
+            <p className="text-[0.7rem] font-semibold text-ink/35">
               Items
             </p>
             <div className="mt-2 space-y-2">
@@ -135,7 +135,7 @@ export function ReceiptModal({
                       {item.name}
                     </p>
                     {item.notes && (
-                      <p className="mt-0.5 pl-5 text-[0.65rem] italic leading-relaxed text-coral-deep/70">
+                      <p className="mt-0.5 pl-5 text-[0.72rem] italic leading-relaxed text-coral-deep/70">
                         {item.notes}
                       </p>
                     )}
@@ -162,10 +162,10 @@ export function ReceiptModal({
               <span>{formatMoney(bill.discount_amount, currency)}</span>
             </div>
             <div className="mt-3 flex items-center justify-between border-t border-ink/10 pt-3">
-              <span className="text-xs font-bold uppercase tracking-[0.12em] text-ink/35">
+              <span className="text-xs font-semibold text-ink/35">
                 Total
               </span>
-              <span className="font-display text-2xl text-ink">
+              <span className=" text-2xl text-ink">
                 {formatMoney(bill.grand_total, currency)}
               </span>
             </div>
@@ -181,7 +181,7 @@ export function ReceiptModal({
             onClick={() => window.print()}
             className={buttonClass("primary", "md", "flex-1")}
           >
-            🖨 Print receipt
+            Print receipt
           </button>
           <a
             href={`${receiptUrl}/download`}
@@ -209,7 +209,7 @@ export function ReceiptModal({
           )}
         </div>
 
-        <p className="mt-3 text-center text-[0.65rem] text-ink/35">
+        <p className="mt-3 text-center text-[0.72rem] text-ink/35">
           Receipt link: {receiptUrl}
         </p>
       </div>

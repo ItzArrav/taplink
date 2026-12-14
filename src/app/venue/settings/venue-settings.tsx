@@ -188,13 +188,13 @@ export function VenueSettings({
   }
 
   return (
-    <main className="container-page animate-rise min-w-0 py-7 sm:py-9">
+    <main className="container-page min-w-0 py-7 sm:py-9">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <p className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-coral">
+          <p className="text-[0.7rem] font-semibold text-coral">
             {venue.name}
           </p>
-          <h1 className="mt-1 font-display text-4xl leading-none text-ink sm:text-5xl">
+          <h1 className="mt-1 text-2xl leading-tight text-ink sm:text-3xl">
             Venue settings.
           </h1>
           <p className="mt-2 text-sm text-ink/45">
@@ -207,13 +207,13 @@ export function VenueSettings({
       </div>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
-        <section className="min-w-0 rounded-[1.6rem] border border-ink/10 bg-paper/80 p-4 sm:p-5">
+        <section className="min-w-0 rounded-lg border border-ink/10 bg-paper/80 p-4 sm:p-5">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-[0.6rem] font-bold uppercase tracking-[0.16em] text-forest">
+              <p className="text-[0.7rem] font-semibold text-forest">
                 Guest ordering
               </p>
-              <h2 className="mt-1 font-display text-2xl text-ink">
+              <h2 className="mt-1 text-2xl text-ink">
                 {accepting ? "Open for orders" : "Paused"}
               </h2>
             </div>
@@ -222,7 +222,7 @@ export function VenueSettings({
               onClick={() => void toggleAccepting()}
               disabled={acceptingBusy}
               className={buttonClass(
-                accepting ? "lime" : "danger",
+                accepting ? "secondary" : "primary",
                 "sm",
               )}
             >
@@ -238,11 +238,11 @@ export function VenueSettings({
           </p>
         </section>
 
-        <section className="min-w-0 rounded-[1.6rem] border border-ink/10 bg-paper/80 p-4 sm:p-5">
-          <p className="text-[0.6rem] font-bold uppercase tracking-[0.16em] text-forest">
+        <section className="min-w-0 rounded-lg border border-ink/10 bg-paper/80 p-4 sm:p-5">
+          <p className="text-[0.7rem] font-semibold text-forest">
             Aggregator menu sync
           </p>
-          <h2 className="mt-1 font-display text-2xl text-ink">
+          <h2 className="mt-1 text-2xl text-ink">
             Push availability
           </h2>
           <p className="mt-2 text-xs leading-relaxed text-ink/45">
@@ -259,8 +259,8 @@ export function VenueSettings({
         </section>
       </div>
 
-      <section className="mt-4 min-w-0 rounded-[1.6rem] border border-ink/10 bg-paper/80 p-4 sm:p-5">
-        <p className="text-[0.6rem] font-bold uppercase tracking-[0.16em] text-forest">
+      <section className="mt-4 min-w-0 rounded-lg border border-ink/10 bg-paper/80 p-4 sm:p-5">
+        <p className="text-[0.7rem] font-semibold text-forest">
           Receipts & payments
         </p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -305,22 +305,22 @@ export function VenueSettings({
         </button>
       </section>
 
-      <section className="mt-4 min-w-0 rounded-[1.6rem] border border-ink/10 bg-paper/80 p-4 sm:p-5">
+      <section className="mt-4 min-w-0 rounded-lg border border-ink/10 bg-paper/80 p-4 sm:p-5">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-[0.6rem] font-bold uppercase tracking-[0.16em] text-forest">
+            <p className="text-[0.7rem] font-semibold text-forest">
               Local short links
             </p>
-            <h2 className="mt-1 font-display text-2xl text-ink">
+            <h2 className="mt-1 text-2xl text-ink">
               Table stands & QR codes
             </h2>
           </div>
-          <span className="text-[0.62rem] font-semibold text-ink/35">
+          <span className="text-[0.7rem] font-semibold text-ink/35">
             {links.length} link{links.length === 1 ? "" : "s"}
           </span>
         </div>
 
-        <div className="mt-4 grid gap-3 rounded-2xl border border-ink/10 bg-white/45 p-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-4 grid gap-3 rounded-lg border border-ink/10 bg-white/45 p-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="min-w-0">
             <label htmlFor="link-label" className={labelClass}>
               Label
@@ -406,7 +406,7 @@ export function VenueSettings({
               creating ||
               (mode === "table" ? !tableId : !targetUrl.trim())
             }
-            className={buttonClass("lime", "sm", "sm:col-span-2 lg:col-span-4")}
+            className={buttonClass("primary", "sm", "sm:col-span-2 lg:col-span-4")}
           >
             {creating ? "Creating…" : "+ Create short link"}
           </button>
@@ -414,7 +414,7 @@ export function VenueSettings({
 
         <div className="mt-4 grid gap-3">
           {links.length === 0 && (
-            <p className="rounded-2xl border border-dashed border-ink/15 px-4 py-10 text-center text-xs text-ink/35">
+            <p className="rounded-lg border border-dashed border-ink/15 px-4 py-10 text-center text-xs text-ink/35">
               No short links yet. Create one for each table stand.
             </p>
           )}
@@ -426,7 +426,7 @@ export function VenueSettings({
               <div
                 key={link.id}
                 className={cn(
-                  "flex min-w-0 flex-col gap-3 rounded-2xl border border-ink/10 bg-paper/90 p-3 sm:flex-row sm:items-center sm:justify-between",
+                  "flex min-w-0 flex-col gap-3 rounded-lg border border-ink/10 bg-paper p-3 sm:flex-row sm:items-center sm:justify-between",
                   !link.active && "opacity-60",
                 )}
               >
@@ -442,12 +442,12 @@ export function VenueSettings({
                   </span>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <p className="truncate text-sm font-bold text-ink">
+                      <p className="truncate text-sm font-semibold text-ink">
                         {link.label || `/s/${link.slug}`}
                       </p>
                       <span
                         className={cn(
-                          "rounded-full px-2 py-0.5 text-[0.52rem] font-bold uppercase tracking-[0.08em]",
+                          "rounded-md px-2 py-0.5 text-[0.68rem] font-medium",
                           link.active
                             ? "bg-forest/10 text-forest"
                             : "bg-ink/[0.06] text-ink/40",
@@ -456,7 +456,7 @@ export function VenueSettings({
                         {link.active ? "Active" : "Paused"}
                       </span>
                       {link.tableCode && (
-                        <span className="rounded-full border border-ink/10 bg-white/60 px-2 py-0.5 text-[0.52rem] font-bold uppercase tracking-[0.08em] text-ink/40">
+                        <span className="rounded-md border border-ink/10 px-2 py-0.5 text-[0.68rem] font-medium text-ink/40">
                           {link.tableCode}
                         </span>
                       )}
@@ -464,12 +464,12 @@ export function VenueSettings({
                     <button
                       type="button"
                       onClick={() => void copy(url)}
-                      className="mt-1 block max-w-full truncate text-left text-[0.62rem] font-semibold text-forest underline-offset-2 hover:underline"
+                      className="mt-1 block max-w-full truncate text-left text-[0.7rem] font-semibold text-forest underline-offset-2 hover:underline"
                       title={url}
                     >
                       {url}
                     </button>
-                    <p className="mt-1 text-[0.58rem] font-semibold uppercase tracking-[0.08em] text-ink/30">
+                    <p className="mt-1 text-[0.68rem] font-semibold text-ink/30">
                       {formatNumber(link.tapCount)} taps
                       {link.targetUrl ? " · external" : " · table menu"}
                     </p>
@@ -520,7 +520,7 @@ export function VenueSettings({
       {toast && (
         <div
           className={cn(
-            "fixed left-1/2 top-4 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-2xl border px-4 py-3 text-sm font-semibold shadow-lg",
+            "fixed left-1/2 top-4 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-lg border px-4 py-3 text-sm font-medium shadow-sm",
             toast.tone === "success"
               ? "border-forest/20 bg-forest text-cream"
               : "border-coral/30 bg-coral text-white",

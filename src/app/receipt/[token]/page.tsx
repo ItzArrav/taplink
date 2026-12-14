@@ -21,7 +21,7 @@ export const revalidate = 0;
 function MetaItem({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-2xl bg-forest-deep/5 px-4 py-3">
-      <p className="text-[0.58rem] font-bold uppercase tracking-[0.14em] text-ink/35">
+      <p className="text-[0.68rem] font-semibold text-ink/35">
         {label}
       </p>
       <p className="mt-1 text-sm font-semibold text-ink">{value}</p>
@@ -68,28 +68,28 @@ export default async function PublicReceiptPage({
       <header className="border-b border-ink/10 bg-cream/80">
         <div className="container-page flex h-20 items-center justify-between gap-4">
           <Logo />
-          <span className="rounded-full border border-ink/10 bg-white/60 px-3 py-1.5 text-[0.62rem] font-bold uppercase tracking-[0.14em] text-ink/45">
+          <span className="rounded-full border border-ink/10 bg-white/60 px-3 py-1.5 text-[0.7rem] font-semibold text-ink/45">
             Secure receipt link
           </span>
         </div>
       </header>
 
       <main className="container-page py-10 sm:py-16">
-        <article className="mx-auto max-w-2xl overflow-hidden rounded-[2rem] border border-ink/10 bg-paper/95 shadow-soft">
+        <article className="mx-auto max-w-2xl overflow-hidden rounded-xl border border-ink/10 bg-paper/95 shadow-sm">
           <div className="bg-forest-deep px-6 py-7 text-cream sm:px-8">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
               <div>
-                <p className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-lime/80">
+                <p className="text-[0.7rem] font-semibold text-lime/80">
                   Payment receipt
                 </p>
-                <h1 className="mt-2 font-display text-4xl text-cream">
+                <h1 className="mt-2 text-4xl text-cream">
                   {bill.venue_name}
                 </h1>
                 <p className="mt-2 text-sm text-cream/55">
                   Table {bill.table_name} · Bill #{bill.bill_number}
                 </p>
               </div>
-              <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-lime px-3 py-1.5 text-[0.66rem] font-bold uppercase tracking-[0.12em] text-forest-deep">
+              <span className="inline-flex w-fit items-center gap-1.5 rounded-md border border-cream/20 px-2.5 py-1 text-[0.7rem] font-medium text-cream/70">
                 ✓ Paid
               </span>
             </div>
@@ -106,7 +106,7 @@ export default async function PublicReceiptPage({
             </div>
 
             <div className="mt-6 overflow-hidden rounded-2xl border border-ink/10">
-              <div className="flex items-center justify-between bg-ink/[0.03] px-4 py-2.5 text-[0.62rem] font-bold uppercase tracking-[0.14em] text-ink/40">
+              <div className="flex items-center justify-between bg-ink/[0.03] px-4 py-2.5 text-[0.7rem] font-semibold text-ink/40">
                 <span>Items ({itemCount})</span>
                 <span>Amount</span>
               </div>
@@ -125,7 +125,7 @@ export default async function PublicReceiptPage({
                         {item.name}
                       </p>
                       {item.notes && (
-                        <p className="mt-0.5 text-[0.65rem] italic leading-relaxed text-coral-deep/70">
+                        <p className="mt-0.5 text-[0.72rem] italic leading-relaxed text-coral-deep/70">
                           {item.notes}
                         </p>
                       )}
@@ -159,10 +159,10 @@ export default async function PublicReceiptPage({
                   value={formatMoney(bill.discount_amount, bill.currency)}
                 />
                 <div className="flex items-center justify-between border-t border-ink/10 pt-3">
-                  <span className="text-xs font-bold uppercase tracking-[0.12em] text-ink/35">
+                  <span className="text-xs font-semibold text-ink/35">
                     Total
                   </span>
-                  <span className="font-display text-2xl text-ink">
+                  <span className=" text-2xl text-ink">
                     {formatMoney(bill.grand_total, bill.currency)}
                   </span>
                 </div>
@@ -177,12 +177,12 @@ export default async function PublicReceiptPage({
               href={bill.google_review_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-[#f2dfa6] bg-[#fff8e1] px-5 py-3 text-sm font-bold text-[#6d5410] transition hover:border-[#e2c978] hover:bg-[#fff2c7]"
+              className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-[#f2dfa6] bg-[#fff8e1] px-5 py-3 text-sm font-semibold text-[#6d5410] transition hover:border-[#e2c978] hover:bg-[#fff2c7]"
             >
               ⭐ Leave a Google Review
             </a>
 
-            <p className="mt-4 text-center text-[0.65rem] leading-relaxed text-ink/35">
+            <p className="mt-4 text-center text-[0.72rem] leading-relaxed text-ink/35">
               This link is permanent. Keep it for your records or download the
               receipt above.
             </p>

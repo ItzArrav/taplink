@@ -84,10 +84,10 @@ export default async function AdminCardsPage({
     <div>
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="text-[0.66rem] font-bold uppercase tracking-[0.18em] text-coral">
+          <p className="text-[0.66rem] font-semibold text-coral">
             Card fleet
           </p>
-          <h1 className="mt-2 font-display text-4xl leading-none text-ink sm:text-5xl">
+          <h1 className="mt-2 text-2xl leading-tight text-ink sm:text-3xl">
             Every card, one table.
           </h1>
           <p className="mt-2.5 text-sm text-ink/45">
@@ -148,7 +148,7 @@ export default async function AdminCardsPage({
             {hasFilters && (
               <Link
                 href="/admin/cards"
-                className="text-center text-xs font-bold text-ink/35 transition hover:text-ink/60 sm:px-2"
+                className="text-center text-xs font-semibold text-ink/35 transition hover:text-ink/60 sm:px-2"
               >
                 Clear
               </Link>
@@ -161,7 +161,7 @@ export default async function AdminCardsPage({
             <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-forest/10 text-forest">
               <QrCodeIcon className="h-6 w-6" />
             </span>
-            <h2 className="mt-4 font-display text-2xl text-ink">
+            <h2 className="mt-4 text-2xl text-ink">
               {hasFilters ? "No cards match those filters." : "No cards yet."}
             </h2>
             <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-ink/45">
@@ -194,14 +194,14 @@ export default async function AdminCardsPage({
             <div className="hidden overflow-x-auto md:block">
               <table className="w-full min-w-[64rem] text-left">
                 <thead>
-                  <tr className="border-b border-ink/10 text-[0.62rem] font-bold uppercase tracking-[0.12em] text-ink/35">
-                    <th className="px-5 py-3.5 font-bold">Card number</th>
-                    <th className="px-3 py-3.5 font-bold">Status</th>
-                    <th className="px-3 py-3.5 font-bold">Owner</th>
-                    <th className="px-3 py-3.5 font-bold">Destination</th>
-                    <th className="px-3 py-3.5 text-right font-bold">Scans</th>
-                    <th className="px-3 py-3.5 font-bold">Created</th>
-                    <th className="px-5 py-3.5 text-right font-bold">Actions</th>
+                  <tr className="border-b border-ink/10 text-[0.7rem] font-semibold text-ink/35">
+                    <th className="px-5 py-3.5 font-semibold">Card number</th>
+                    <th className="px-3 py-3.5 font-semibold">Status</th>
+                    <th className="px-3 py-3.5 font-semibold">Owner</th>
+                    <th className="px-3 py-3.5 font-semibold">Destination</th>
+                    <th className="px-3 py-3.5 text-right font-semibold">Scans</th>
+                    <th className="px-3 py-3.5 font-semibold">Created</th>
+                    <th className="px-5 py-3.5 text-right font-semibold">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-ink/[0.06]">
@@ -215,10 +215,10 @@ export default async function AdminCardsPage({
                           href={`/admin/cards/${card.id}`}
                           className="block"
                         >
-                          <span className="font-mono text-xs font-bold text-ink/75">
+                          <span className="font-mono text-xs font-semibold text-ink/75">
                             /c/{card.code}
                           </span>
-                          <span className="mt-0.5 block max-w-[12rem] truncate text-[0.68rem] text-ink/35">
+                          <span className="mt-0.5 block max-w-[12rem] truncate text-xs text-ink/35">
                             {card.label || "Untitled card"}
                           </span>
                         </Link>
@@ -235,10 +235,10 @@ export default async function AdminCardsPage({
                         <DestinationCell card={card} />
                       </td>
                       <td className="px-3 py-3.5 text-right">
-                        <p className="text-sm font-bold tabular-nums text-ink/75">
+                        <p className="text-sm font-semibold tabular-nums text-ink/75">
                           {formatNumber(card.scan_total)}
                         </p>
-                        <p className="text-[0.62rem] text-ink/30">
+                        <p className="text-[0.7rem] text-ink/30">
                           {formatNumber(card.scan_last_30_days)} / 30d
                         </p>
                       </td>
@@ -257,7 +257,7 @@ export default async function AdminCardsPage({
                           </a>
                           <Link
                             href={`/admin/cards/${card.id}`}
-                            className="inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-[0.68rem] font-bold text-forest transition hover:bg-forest/10"
+                            className="inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-xs font-semibold text-forest transition hover:bg-forest/10"
                           >
                             Manage
                             <ArrowRightIcon className="h-3 w-3" />
@@ -285,13 +285,13 @@ export default async function AdminCardsPage({
                         className="h-9 w-9 rounded-xl"
                       />
                       <div className="min-w-0">
-                        <p className="font-mono text-xs font-bold text-ink/75">
+                        <p className="font-mono text-xs font-semibold text-ink/75">
                           /c/{card.code}
                         </p>
                         <p className="mt-0.5 truncate text-xs text-ink/45">
                           {card.label || "Untitled card"}
                         </p>
-                        <p className="mt-1 truncate text-[0.65rem] text-ink/30">
+                        <p className="mt-1 truncate text-[0.72rem] text-ink/30">
                           {card.owner_email || "Unassigned"}
                         </p>
                       </div>
@@ -299,9 +299,9 @@ export default async function AdminCardsPage({
                     <StatusBadge status={card.status} />
                   </div>
                   <div className="mt-3 flex items-center justify-between border-t border-ink/[0.06] pt-2.5">
-                    <div className="flex gap-4 text-[0.62rem] text-ink/35">
+                    <div className="flex gap-4 text-[0.7rem] text-ink/35">
                       <span>
-                        <span className="font-bold text-ink/65">
+                        <span className="font-semibold text-ink/65">
                           {formatNumber(card.scan_total)}
                         </span>{" "}
                         scans
@@ -315,7 +315,7 @@ export default async function AdminCardsPage({
             </div>
 
             <div className="flex flex-col items-center justify-between gap-3 border-t border-ink/10 px-4 py-3.5 sm:flex-row">
-              <p className="text-[0.68rem] text-ink/35">
+              <p className="text-xs text-ink/35">
                 Page {requestedPage} of {totalPages} · {formatNumber(total)}{" "}
                 total
               </p>
@@ -385,10 +385,10 @@ function DestinationCell({ card }: { card: AdminCardRow }) {
 
   return (
     <div className="max-w-[14rem]">
-      <p className="text-[0.68rem] font-semibold text-ink/55">
+      <p className="text-xs font-semibold text-ink/55">
         {card.link_type ? LINK_TYPE_META[card.link_type].shortLabel : "Raw URL"}
       </p>
-      <p className="truncate text-[0.65rem] text-ink/30">{host}</p>
+      <p className="truncate text-[0.72rem] text-ink/30">{host}</p>
     </div>
   );
 }

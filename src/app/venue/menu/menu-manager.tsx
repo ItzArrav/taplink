@@ -122,16 +122,16 @@ export function MenuManager({
   }
 
   return (
-    <main className="container-page animate-rise py-7 sm:py-9">
+    <main className="container-page py-7 sm:py-9">
       <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <Link
             href="/venue"
-            className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-coral transition hover:text-coral-deep"
+            className="text-[0.7rem] font-semibold text-coral transition hover:text-coral-deep"
           >
             ← Back to orders
           </Link>
-          <h1 className="mt-2 font-display text-4xl leading-none text-ink sm:text-5xl">
+          <h1 className="mt-2 text-2xl leading-tight text-ink sm:text-3xl">
             Menu management.
           </h1>
           <p className="mt-2 text-sm text-ink/45">
@@ -157,13 +157,13 @@ export function MenuManager({
         </div>
       </div>
 
-      <section className="mt-6 rounded-[1.6rem] border border-ink/10 bg-paper/70 p-4">
+      <section className="mt-6 rounded-lg border border-ink/10 bg-paper/70 p-4">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-[0.6rem] font-bold uppercase tracking-[0.16em] text-coral">
+            <p className="text-[0.7rem] font-semibold text-coral">
               Categories
             </p>
-            <h2 className="mt-0.5 font-display text-xl text-ink">
+            <h2 className="mt-0.5 text-xl text-ink">
               Organise the menu
             </h2>
           </div>
@@ -184,10 +184,10 @@ export function MenuManager({
                 className="flex items-center justify-between gap-3 rounded-2xl border border-ink/10 bg-paper/90 p-3"
               >
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-bold text-ink">
+                  <p className="truncate text-sm font-semibold text-ink">
                     {category.name}
                   </p>
-                  <p className="text-[0.62rem] text-ink/35">
+                  <p className="text-[0.7rem] text-ink/35">
                     Sort {category.sort_order} ·{" "}
                     {items.filter((item) => item.category_id === category.id)
                       .length}{" "}
@@ -217,13 +217,13 @@ export function MenuManager({
         </div>
       </section>
 
-      <section className="mt-4 rounded-[1.6rem] border border-ink/10 bg-paper/70 p-4">
+      <section className="mt-4 rounded-lg border border-ink/10 bg-paper/70 p-4">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-[0.6rem] font-bold uppercase tracking-[0.16em] text-coral">
+            <p className="text-[0.7rem] font-semibold text-coral">
               Menu items
             </p>
-            <h2 className="mt-0.5 font-display text-xl text-ink">
+            <h2 className="mt-0.5 text-xl text-ink">
               Prices and availability
             </h2>
           </div>
@@ -249,20 +249,20 @@ export function MenuManager({
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="text-sm font-bold text-ink">{item.name}</p>
-                    <span className="rounded-full border border-ink/10 bg-white/60 px-2 py-0.5 text-[0.55rem] font-bold uppercase tracking-[0.08em] text-ink/40">
+                    <p className="text-sm font-semibold text-ink">{item.name}</p>
+                    <span className="rounded-full border border-ink/10 bg-white/60 px-2 py-0.5 text-[0.68rem] font-semibold text-ink/40">
                       {item.category_id
                         ? (categoryNames.get(item.category_id) ?? "Uncategorised")
                         : "Uncategorised"}
                     </span>
                     {!item.available && (
-                      <span className="rounded-full bg-coral/[0.08] px-2 py-0.5 text-[0.55rem] font-bold uppercase tracking-[0.08em] text-coral-deep">
+                      <span className="rounded-full bg-coral/[0.08] px-2 py-0.5 text-[0.68rem] font-semibold text-coral-deep">
                         Sold out
                       </span>
                     )}
                   </div>
                   {item.description && (
-                    <p className="mt-0.5 max-w-xl text-[0.65rem] leading-relaxed text-ink/40">
+                    <p className="mt-0.5 max-w-xl text-[0.72rem] leading-relaxed text-ink/40">
                       {item.description}
                     </p>
                   )}
@@ -383,13 +383,13 @@ function CategoryModal({
 
   return (
     <div className="fixed inset-0 z-[80] grid place-items-center bg-ink/55 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-[2rem] border border-ink/10 bg-cream p-5 shadow-2xl sm:p-7">
+      <div className="w-full max-w-md rounded-xl border border-ink/10 bg-cream p-5 shadow-2xl sm:p-7">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-[0.62rem] font-bold uppercase tracking-[0.16em] text-coral">
+            <p className="text-[0.7rem] font-semibold text-coral">
               Category
             </p>
-            <h2 className="mt-1 font-display text-2xl text-ink">
+            <h2 className="mt-1 text-2xl text-ink">
               {category ? "Edit category" : "New category"}
             </h2>
           </div>
@@ -497,13 +497,13 @@ function ItemModal({
 
   return (
     <div className="fixed inset-0 z-[80] grid place-items-center bg-ink/55 p-4 backdrop-blur-sm">
-      <div className="relative flex max-h-[94dvh] w-full max-w-2xl flex-col overflow-y-auto overscroll-contain rounded-[2rem] border border-ink/10 bg-cream p-5 shadow-2xl sm:p-7">
+      <div className="relative flex max-h-[94dvh] w-full max-w-2xl flex-col overflow-y-auto overscroll-contain rounded-xl border border-ink/10 bg-cream p-5 shadow-2xl sm:p-7">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-[0.62rem] font-bold uppercase tracking-[0.16em] text-coral">
+            <p className="text-[0.7rem] font-semibold text-coral">
               Menu item
             </p>
-            <h2 className="mt-1 font-display text-2xl text-ink">
+            <h2 className="mt-1 text-2xl text-ink">
               {item ? "Edit menu item" : "New menu item"}
             </h2>
           </div>

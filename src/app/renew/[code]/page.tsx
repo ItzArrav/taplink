@@ -45,14 +45,12 @@ export default async function RenewCardPage({
 
   return (
     <main className="container-page flex min-h-[100dvh] max-w-lg flex-col justify-center py-10">
-      <div className="overflow-hidden rounded-[2rem] border border-ink/10 bg-paper shadow-lift">
+      <div className="overflow-hidden rounded-xl border border-ink/10 bg-paper shadow-sm">
         <div className="relative overflow-hidden bg-forest-deep px-6 pb-12 pt-8 text-cream">
-          <div className="pointer-events-none absolute inset-0 bg-dot-grid-light opacity-20" />
-          <div className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full bg-lime/15 blur-3xl" />
-          <p className="relative text-[0.62rem] font-bold uppercase tracking-[0.18em] text-lime/70">
+          <p className="relative text-[0.7rem] font-semibold text-lime/70">
             Card renewal
           </p>
-          <h1 className="relative mt-3 font-display text-4xl leading-tight">
+          <h1 className="relative mt-3 text-4xl leading-tight">
             {state === "expired"
               ? "Keep your tap alive."
               : "Your card, renewed."}
@@ -90,14 +88,14 @@ export default async function RenewCardPage({
 
           <div className="mt-5 flex items-end justify-between rounded-2xl bg-forest-deep px-4 py-4 text-cream">
             <div>
-              <p className="text-[0.62rem] font-bold uppercase tracking-[0.14em] text-cream/45">
+              <p className="text-[0.7rem] font-semibold text-cream/45">
                 One year
               </p>
-              <p className="mt-1 font-display text-4xl leading-none">
+              <p className="mt-1 text-4xl leading-none">
                 ₹{CARD_RENEWAL_PRICE_INR}
               </p>
             </div>
-            <p className="max-w-[9rem] text-right text-[0.68rem] leading-relaxed text-cream/50">
+            <p className="max-w-[9rem] text-right text-xs leading-relaxed text-cream/50">
               Same card. Same QR. No reprint.
             </p>
           </div>
@@ -111,7 +109,7 @@ export default async function RenewCardPage({
           </div>
 
           {!configured && (
-            <p className="mt-3 text-center text-[0.68rem] leading-relaxed text-ink/40">
+            <p className="mt-3 text-center text-xs leading-relaxed text-ink/40">
               Renewal payments are not enabled on this deployment yet. Ask the
               administrator to configure Razorpay, or contact support to renew
               manually.
@@ -120,8 +118,8 @@ export default async function RenewCardPage({
         </div>
       </div>
 
-      <p className="mt-5 text-center text-[0.65rem] font-semibold text-ink/35">
-        TapLink · one permanent tap
+      <p className="mt-5 text-center text-[0.72rem] font-semibold text-ink/35">
+        TapLink
       </p>
     </main>
   );

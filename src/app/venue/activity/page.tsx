@@ -40,11 +40,11 @@ export default async function VenueActivityPage() {
       <div className="min-h-screen bg-cream">
         <AppHeader profile={profile} />
         <main className="container-page py-16">
-          <div className="mx-auto max-w-lg rounded-[2rem] border border-ink/10 bg-paper p-8 text-center shadow-soft">
-            <p className="text-[0.66rem] font-bold uppercase tracking-[0.18em] text-coral">
+          <div className="mx-auto max-w-lg rounded-xl border border-ink/10 bg-paper p-8 text-center shadow-sm">
+            <p className="text-[0.66rem] font-semibold text-coral">
               Activity log
             </p>
-            <h1 className="mt-2 font-display text-4xl text-ink">
+            <h1 className="mt-2 text-4xl text-ink">
               No venue attached yet.
             </h1>
             <Link
@@ -67,10 +67,10 @@ export default async function VenueActivityPage() {
       <main id="main" className="container-page py-7 sm:py-9">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-coral">
+            <p className="text-[0.7rem] font-semibold text-coral">
               {venue.name}
             </p>
-            <h1 className="mt-1 font-display text-4xl leading-none text-ink sm:text-5xl">
+            <h1 className="mt-1 text-2xl leading-tight text-ink sm:text-3xl">
               Activity log.
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-ink/45">
@@ -83,7 +83,7 @@ export default async function VenueActivityPage() {
           </Link>
         </div>
 
-        <section className="mt-6 overflow-hidden rounded-[1.6rem] border border-ink/10 bg-paper/80">
+        <section className="mt-6 overflow-hidden rounded-lg border border-ink/10 bg-paper/80">
           {logs.length === 0 ? (
             <p className="px-5 py-14 text-center text-sm text-ink/40">
               No activity recorded yet.
@@ -96,10 +96,10 @@ export default async function VenueActivityPage() {
                   className="grid gap-2 px-4 py-4 sm:grid-cols-[1.4fr_0.9fr_0.9fr] sm:items-start sm:px-5"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-ink">
+                    <p className="text-sm font-semibold text-ink">
                       {actionLabel(log.action)}
                     </p>
-                    <p className="mt-1 text-[0.65rem] text-ink/40">
+                    <p className="mt-1 text-[0.72rem] text-ink/40">
                       {log.entityType}
                       {log.entityId ? ` · ${log.entityId}` : ""}
                     </p>
@@ -108,13 +108,13 @@ export default async function VenueActivityPage() {
                     <p className="truncate">
                       {log.actorEmail ?? "Guest / system"}
                     </p>
-                    <p className="mt-1 text-[0.62rem] uppercase tracking-[0.08em] text-ink/30">
+                    <p className="mt-1 text-[0.7rem] text-ink/30">
                       {log.actorRole ?? "unknown role"}
                     </p>
                   </div>
                   <div className="text-xs text-ink/40 sm:text-right">
                     <p>{formatDateTime(log.createdAt)}</p>
-                    <p className="mt-1 text-[0.62rem] text-ink/30">
+                    <p className="mt-1 text-[0.7rem] text-ink/30">
                       {log.ipAddress ?? "No IP"}
                     </p>
                   </div>

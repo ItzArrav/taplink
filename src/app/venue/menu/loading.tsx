@@ -14,7 +14,7 @@ export default function VenueMenuLoading() {
           <Skeleton className="h-9 w-36 rounded-full" />
         </div>
       </div>
-      <Skeleton className="mt-6 h-32 rounded-[1.6rem]" />
+      <Skeleton className="mt-6 h-32 rounded-lg" />
       <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {[0, 1, 2, 3, 4, 5].map((item) => (
           <Skeleton key={item} className="h-24 rounded-2xl" />

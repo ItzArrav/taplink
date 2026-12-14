@@ -16,10 +16,10 @@ export default function AbusePage() {
       <main id="main">
         <section className="container-page py-12 sm:py-16">
           <div className="mx-auto max-w-2xl">
-            <p className="text-[0.68rem] font-bold uppercase tracking-[0.18em] text-coral">
+            <p className="text-xs font-semibold text-coral">
               Trust & safety
             </p>
-            <h1 className="mt-3 text-balance font-display text-4xl leading-[0.98] text-ink sm:text-5xl">
+            <h1 className="mt-3 text-balance text-3xl leading-tight text-ink sm:text-4xl">
               Report a link.
             </h1>
             <p className="mt-4 text-pretty text-sm leading-relaxed text-ink/60">

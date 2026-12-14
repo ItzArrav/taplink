@@ -23,17 +23,15 @@ export default function DemoPage() {
 
       <main id="main">
         <section className="relative">
-          <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[34rem] ring-noise" />
-          <div className="pointer-events-none absolute right-0 top-16 -z-10 h-72 w-72 bg-dot-grid opacity-60 [mask-image:radial-gradient(circle_at_center,black,transparent_70%)]" />
 
           <div className="container-page pb-8 pt-10 sm:pt-14">
             <div>
               <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
                 <div className="max-w-2xl">
-                  <p className="text-[0.68rem] font-bold uppercase tracking-[0.18em] text-coral">
+                  <p className="text-xs font-semibold text-coral">
                     No signup · no card · no app
                   </p>
-                  <h1 className="mt-3 text-balance font-display text-[2.7rem] leading-[0.98] tracking-[-0.04em] text-ink sm:text-5xl lg:text-6xl">
+                  <h1 className="mt-3 text-balance text-3xl leading-tight tracking-[-0.02em] text-ink sm:text-4xl">
                     Try the tap before you print the card.
                   </h1>
                   <p className="mt-4 max-w-xl text-sm leading-relaxed text-ink/50 sm:text-base">
@@ -44,7 +42,7 @@ export default function DemoPage() {
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.68rem] font-semibold text-ink/45">
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-ink/45">
                   <span className="inline-flex items-center gap-1.5">
                     <CheckIcon className="h-3.5 w-3.5 text-forest" />
                     Time-based routing
@@ -66,16 +64,14 @@ export default function DemoPage() {
             </div>
 
             <div className="mt-12">
-              <div className="relative overflow-hidden rounded-[2rem] bg-forest-deep px-5 py-7 text-cream sm:px-8">
-                <div className="pointer-events-none absolute inset-0 bg-dot-grid-light opacity-25" />
-                <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-lime/10 blur-3xl" />
+              <div className="relative overflow-hidden rounded-xl bg-forest-deep px-5 py-7 text-cream sm:px-8">
                 <div className="relative flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
                   <div>
-                    <p className="inline-flex items-center gap-1.5 text-[0.62rem] font-bold uppercase tracking-[0.16em] text-lime/70">
+                    <p className="inline-flex items-center gap-1.5 text-[0.7rem] font-semibold text-lime/70">
                       <SparkleIcon className="h-3.5 w-3.5" />
                       Zero copy-paste
                     </p>
-                    <h2 className="mt-2 max-w-xl text-balance font-display text-3xl leading-tight text-cream sm:text-4xl">
+                    <h2 className="mt-2 max-w-xl text-balance text-3xl leading-tight text-cream sm:text-4xl">
                       Your demo setup becomes your first live link.
                     </h2>
                     <p className="mt-2 max-w-lg text-xs leading-relaxed text-cream/50">

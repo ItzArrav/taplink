@@ -11,15 +11,13 @@ type Variant =
 type Size = "sm" | "md" | "lg" | "icon";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition duration-150 active:scale-[0.96] motion-reduce:active:scale-100 [-webkit-tap-highlight-color:transparent] disabled:pointer-events-none disabled:opacity-55";
+  "inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition duration-150 disabled:pointer-events-none disabled:opacity-55 [-webkit-tap-highlight-color:transparent]";
 
 const variants: Record<Variant, string> = {
-  primary:
-    "bg-ink text-cream shadow-[0_8px_22px_-12px_rgba(24,36,28,0.65)] hover:bg-forest-deep",
-  accent:
-    "bg-coral text-white shadow-[0_8px_22px_-12px_rgba(240,88,50,0.7)] hover:bg-coral-deep",
+  primary: "bg-forest-deep text-cream hover:bg-forest",
+  accent: "bg-coral text-white hover:bg-coral-deep",
   secondary:
-    "border border-ink/15 bg-white/60 text-ink hover:border-ink/25 hover:bg-white",
+    "border border-ink/15 bg-paper text-ink hover:border-ink/30 hover:bg-white",
   ghost: "text-ink/65 hover:bg-ink/5 hover:text-ink",
   lime: "bg-lime text-forest-deep hover:bg-[#d6e774]",
   danger:
@@ -29,10 +27,10 @@ const variants: Record<Variant, string> = {
 };
 
 const sizes: Record<Size, string> = {
-  sm: "h-9 px-4 text-sm",
-  md: "h-11 px-5 text-sm",
-  lg: "h-13 px-7 text-[0.95rem]",
-  icon: "h-10 w-10",
+  sm: "h-8 px-3.5 text-[13px]",
+  md: "h-10 px-4 text-sm",
+  lg: "h-12 px-6 text-[15px]",
+  icon: "h-9 w-9",
 };
 
 export function buttonClass(
@@ -44,21 +42,21 @@ export function buttonClass(
 }
 
 export const inputClass =
-  "w-full rounded-2xl border border-ink/15 bg-white/75 px-4 py-3 text-[0.95rem] text-ink placeholder:text-ink/30 shadow-sm outline-none transition focus:border-forest/55 focus:bg-white focus:ring-4 focus:ring-forest/10";
+  "w-full rounded-lg border border-ink/15 bg-white px-3.5 py-2.5 text-[0.95rem] text-ink placeholder:text-ink/35 outline-none transition focus:border-forest/55 focus:ring-2 focus:ring-forest/15";
 
 export const selectClass =
-  "w-full appearance-none rounded-2xl border border-ink/15 bg-white/75 px-4 py-3 pr-10 text-[0.95rem] text-ink shadow-sm outline-none transition focus:border-forest/55 focus:bg-white focus:ring-4 focus:ring-forest/10";
+  "w-full appearance-none rounded-lg border border-ink/15 bg-white px-3.5 py-2.5 pr-10 text-[0.95rem] text-ink outline-none transition focus:border-forest/55 focus:ring-2 focus:ring-forest/15";
 
 export const textareaClass =
-  "w-full resize-none rounded-2xl border border-ink/15 bg-white/75 px-4 py-3 text-[0.95rem] text-ink placeholder:text-ink/30 shadow-sm outline-none transition focus:border-forest/55 focus:bg-white focus:ring-4 focus:ring-forest/10";
+  "w-full resize-none rounded-lg border border-ink/15 bg-white px-3.5 py-2.5 text-[0.95rem] text-ink placeholder:text-ink/35 outline-none transition focus:border-forest/55 focus:ring-2 focus:ring-forest/15";
 
 export const labelClass =
-  "mb-2 block text-[0.7rem] font-bold uppercase tracking-[0.14em] text-ink/55";
+  "mb-1.5 block text-[13px] font-medium text-ink/60";
 
-export const hintClass = "mt-2 text-xs leading-relaxed text-ink/45";
+export const hintClass = "mt-1.5 text-xs leading-relaxed text-ink/45";
 
 export const cardClass =
-  "rounded-3xl border border-ink/10 bg-paper/90 shadow-[0_18px_50px_-34px_rgba(24,36,28,0.4)]";
+  "rounded-xl border border-ink/10 bg-paper";
 
 export const badgeBase =
-  "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.68rem] font-bold uppercase tracking-[0.09em]";
+  "inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[11px] font-medium";

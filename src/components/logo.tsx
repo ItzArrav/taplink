@@ -21,19 +21,18 @@ export function Logo({
     >
       <span
         className={cn(
-          "relative grid h-10 w-10 place-items-center overflow-hidden rounded-[14px] transition group-hover:-rotate-3",
+          "grid h-9 w-9 place-items-center rounded-lg transition",
           tone === "dark"
-            ? "bg-forest-deep text-cream shadow-sm"
+            ? "bg-forest-deep text-cream"
             : "bg-lime text-forest-deep",
         )}
       >
-        <NfcIcon className="h-5 w-5" strokeWidth={2.1} />
-        <span className="absolute -right-2 -top-2 h-5 w-5 rounded-full bg-coral/80" />
+        <NfcIcon className="h-[18px] w-[18px]" strokeWidth={2.1} />
       </span>
       {!compact && (
         <span
           className={cn(
-            "font-display text-[1.55rem] font-semibold tracking-[-0.04em]",
+            " text-[1.4rem] font-semibold tracking-[-0.03em]",
             tone === "dark" ? "text-ink" : "text-cream",
           )}
         >

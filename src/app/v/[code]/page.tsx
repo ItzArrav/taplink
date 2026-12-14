@@ -66,20 +66,18 @@ export default async function VCardPage({
 
   return (
     <main className="container-page flex min-h-[100dvh] max-w-lg flex-col justify-center py-10">
-      <div className="overflow-hidden rounded-[2rem] border border-ink/10 bg-paper shadow-lift">
+      <div className="overflow-hidden rounded-xl border border-ink/10 bg-paper shadow-sm">
         <div className="relative overflow-hidden bg-forest-deep px-6 pb-16 pt-8 text-cream">
-          <div className="pointer-events-none absolute inset-0 bg-dot-grid-light opacity-20" />
-          <div className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full bg-lime/15 blur-3xl" />
-          <p className="relative text-[0.62rem] font-bold uppercase tracking-[0.18em] text-lime/70">
+          <p className="relative text-[0.7rem] font-semibold text-lime/70">
             Contact card
           </p>
         </div>
 
         <div className="relative -mt-11 px-6 pb-7">
-          <div className="grid h-22 w-22 place-items-center rounded-full border-4 border-paper bg-lime font-display text-2xl text-forest-deep shadow-md">
+          <div className="grid h-20 w-20 place-items-center rounded-xl border border-ink/10 bg-paper text-2xl text-forest">
             {profileInitials(profile.name)}
           </div>
-          <h1 className="mt-4 font-display text-3xl leading-tight text-ink">
+          <h1 className="mt-4 text-3xl leading-tight text-ink">
             {profile.name}
           </h1>
           {subtitle && (
@@ -89,7 +87,7 @@ export default async function VCardPage({
           <div className="mt-5 grid gap-2">
             <a
               href={vcfHref}
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-ink px-5 text-sm font-semibold text-cream transition hover:bg-forest-deep active:scale-[0.96] motion-reduce:active:scale-100"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-forest-deep px-5 text-sm font-semibold text-cream transition hover:bg-forest-deep"
             >
               <DownloadIcon className="h-4 w-4" />
               Save contact
@@ -98,7 +96,7 @@ export default async function VCardPage({
               {profile.phone && (
                 <a
                   href={`tel:${profile.phone.replace(/[^\d+]/g, "")}`}
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-ink/15 bg-white/60 text-sm font-semibold text-ink transition hover:border-ink/25 hover:bg-white active:scale-[0.96] motion-reduce:active:scale-100"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-ink/15 bg-paper text-sm font-semibold text-ink transition hover:border-ink/25 hover:bg-white"
                 >
                   <SmartphoneIcon className="h-4 w-4" />
                   Call
@@ -107,7 +105,7 @@ export default async function VCardPage({
               {profile.email && (
                 <a
                   href={`mailto:${profile.email}`}
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-ink/15 bg-white/60 text-sm font-semibold text-ink transition hover:border-ink/25 hover:bg-white active:scale-[0.96] motion-reduce:active:scale-100"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-ink/15 bg-paper text-sm font-semibold text-ink transition hover:border-ink/25 hover:bg-white"
                 >
                   <MailIcon className="h-4 w-4" />
                   Email
@@ -119,7 +117,7 @@ export default async function VCardPage({
                 href={profile.website}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-ink/15 bg-white/60 text-sm font-semibold text-ink transition hover:border-ink/25 hover:bg-white active:scale-[0.96] motion-reduce:active:scale-100"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-ink/15 bg-paper text-sm font-semibold text-ink transition hover:border-ink/25 hover:bg-white"
               >
                 <ArrowUpRightIcon className="h-4 w-4" />
                 Website
@@ -131,7 +129,7 @@ export default async function VCardPage({
             <dl className="mt-6 space-y-3 border-t border-ink/10 pt-5 text-sm">
               {profile.phone && (
                 <div>
-                  <dt className="text-[0.62rem] font-bold uppercase tracking-[0.14em] text-ink/35">
+                  <dt className="text-[0.7rem] font-semibold text-ink/35">
                     Phone
                   </dt>
                   <dd className="mt-0.5 text-ink/70">{profile.phone}</dd>
@@ -139,7 +137,7 @@ export default async function VCardPage({
               )}
               {profile.email && (
                 <div>
-                  <dt className="text-[0.62rem] font-bold uppercase tracking-[0.14em] text-ink/35">
+                  <dt className="text-[0.7rem] font-semibold text-ink/35">
                     Email
                   </dt>
                   <dd className="mt-0.5 break-all text-ink/70">{profile.email}</dd>
@@ -147,7 +145,7 @@ export default async function VCardPage({
               )}
               {profile.address && (
                 <div>
-                  <dt className="text-[0.62rem] font-bold uppercase tracking-[0.14em] text-ink/35">
+                  <dt className="text-[0.7rem] font-semibold text-ink/35">
                     Address
                   </dt>
                   <dd className="mt-0.5 text-ink/70">{profile.address}</dd>
@@ -158,8 +156,8 @@ export default async function VCardPage({
         </div>
       </div>
 
-      <p className="mt-5 text-center text-[0.65rem] font-semibold text-ink/35">
-        TapLink · one permanent tap
+      <p className="mt-5 text-center text-[0.72rem] font-semibold text-ink/35">
+        TapLink
       </p>
     </main>
   );

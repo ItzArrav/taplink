@@ -38,10 +38,10 @@ export default async function ResellerPage() {
     <div className="min-h-screen bg-cream">
       <AppHeader profile={profile} />
       <main id="main" className="container-page py-8">
-        <p className="text-[0.66rem] font-bold uppercase tracking-[0.18em] text-coral">
+        <p className="text-[0.66rem] font-semibold text-coral">
           Reseller
         </p>
-        <h1 className="mt-2 font-display text-4xl leading-none text-ink sm:text-5xl">
+        <h1 className="mt-2 text-2xl leading-tight text-ink sm:text-3xl">
           Your cards.
         </h1>
         <p className="mt-2 text-sm text-ink/45">
@@ -52,7 +52,7 @@ export default async function ResellerPage() {
         <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_0.42fr] lg:items-start">
           <div className="space-y-2">
             {cards.length === 0 ? (
-              <div className="rounded-[1.5rem] border border-ink/10 bg-paper/80 p-8 text-center text-sm text-ink/45">
+              <div className="rounded-lg border border-ink/10 bg-paper/80 p-8 text-center text-sm text-ink/45">
                 No cards yet. Generate your first batch.
               </div>
             ) : (
@@ -69,7 +69,7 @@ export default async function ResellerPage() {
                         {card.owner?.email ??
                           "Unassigned — give it to a customer"}
                       </p>
-                      <p className="mt-0.5 text-[0.65rem] text-ink/35">
+                      <p className="mt-0.5 text-[0.72rem] text-ink/35">
                         {card.label ?? "No label"} · {license} · until{" "}
                         {formatLicenseDate(card.renewsAt)}
                       </p>
@@ -78,8 +78,8 @@ export default async function ResellerPage() {
                       <span
                         className={
                           card.ownerId
-                            ? "rounded-full bg-forest/10 px-2.5 py-1 text-[0.6rem] font-bold uppercase tracking-[0.08em] text-forest"
-                            : "rounded-full bg-sand/70 px-2.5 py-1 text-[0.6rem] font-bold uppercase tracking-[0.08em] text-ink/55"
+                            ? "rounded-full bg-forest/10 px-2.5 py-1 text-[0.7rem] font-semibold text-forest"
+                            : "rounded-full bg-sand/70 px-2.5 py-1 text-[0.7rem] font-semibold text-ink/55"
                         }
                       >
                         {card.ownerId ? "claimed" : "unassigned"}
@@ -100,14 +100,14 @@ export default async function ResellerPage() {
           <div className="space-y-4">
             <form
               action={generateResellerCards}
-              className="rounded-[1.5rem] border border-ink/10 bg-paper/80 p-5"
+              className="rounded-lg border border-ink/10 bg-paper/80 p-5"
             >
-              <p className="font-display text-2xl text-ink">Generate cards</p>
+              <p className=" text-2xl text-ink">Generate cards</p>
               <p className="mt-1 text-xs leading-relaxed text-ink/45">
                 Cards start unassigned. The customer scans, signs in, and claims
                 one.
               </p>
-              <label htmlFor="quantity" className="mt-4 block text-[0.68rem] font-bold uppercase tracking-[0.12em] text-ink/45">
+              <label htmlFor="quantity" className="mt-4 block text-xs font-semibold text-ink/45">
                 Quantity
               </label>
               <input
@@ -130,7 +130,7 @@ export default async function ResellerPage() {
             >
               Order hardware stock
             </Link>
-            <p className="text-center text-[0.68rem] text-ink/35">
+            <p className="text-center text-xs text-ink/35">
               Wholesale pricing is applied on the invoice.
             </p>
           </div>

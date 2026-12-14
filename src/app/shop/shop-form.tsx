@@ -6,7 +6,7 @@ import {
   AlertIcon,
   CheckCircleIcon,
   PlusIcon,
-  SparkleIcon,
+  NfcIcon,
 } from "@/components/icons";
 import { SubmitButton } from "@/components/ui/submit-button";
 import {
@@ -62,11 +62,11 @@ export function ShopForm({
 
   if (state.status === "success") {
     return (
-      <div className="rounded-[2rem] border border-forest/20 bg-paper p-6 text-center shadow-soft sm:p-8">
+      <div className="rounded-xl border border-forest/20 bg-paper p-6 text-center shadow-sm sm:p-8">
         <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-forest/10 text-forest">
           <CheckCircleIcon className="h-7 w-7" />
         </span>
-        <h2 className="mt-4 font-display text-3xl text-ink">
+        <h2 className="mt-4 text-3xl text-ink">
           Order #{state.orderNo} received.
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-ink/55">
@@ -100,12 +100,12 @@ export function ShopForm({
           return (
             <div
               key={product.id}
-              className="flex flex-col rounded-[1.6rem] border border-ink/10 bg-paper p-4 shadow-sm"
+              className="flex flex-col rounded-lg border border-ink/10 bg-paper p-4"
             >
-              <div className="flex h-28 items-center justify-center rounded-2xl bg-forest-deep/95 text-lime">
-                <SparkleIcon className="h-8 w-8" />
+              <div className="flex h-28 items-center justify-center rounded-lg border border-ink/10 bg-mist text-ink/25">
+                <NfcIcon className="h-8 w-8" />
               </div>
-              <h3 className="mt-3 text-sm font-bold text-ink">
+              <h3 className="mt-3 text-sm font-semibold text-ink">
                 {product.name}
               </h3>
               {product.description && (
@@ -114,15 +114,15 @@ export function ShopForm({
                 </p>
               )}
               <div className="mt-3 flex items-end justify-between">
-                <p className="font-display text-2xl text-ink">
+                <p className=" text-2xl text-ink">
                   {formatInr(product.price)}
-                  <span className="ml-1 text-[0.65rem] font-sans font-semibold text-ink/35">
+                  <span className="ml-1 text-[0.72rem] font-sans font-semibold text-ink/35">
                     /{product.unit}
                   </span>
                 </p>
               </div>
               <div className="mt-3 flex items-center justify-between gap-2">
-                <div className="inline-flex items-center rounded-full border border-ink/15">
+                <div className="inline-flex items-center rounded-md border border-ink/15">
                   <button
                     type="button"
                     onClick={() => setQuantity(product.id, quantity - 1)}
@@ -132,7 +132,7 @@ export function ShopForm({
                   >
                     −
                   </button>
-                  <span className="min-w-8 text-center text-sm font-bold tabular-nums">
+                  <span className="min-w-8 text-center text-sm font-semibold tabular-nums">
                     {quantity}
                   </span>
                   <button
@@ -157,24 +157,24 @@ export function ShopForm({
 
       <form
         action={formAction}
-        className="rounded-[2rem] border border-ink/10 bg-paper p-5 shadow-soft sm:p-6"
+        className="rounded-xl border border-ink/10 bg-paper p-5 shadow-sm sm:p-6"
       >
         <input type="hidden" name="items" value={JSON.stringify(items)} />
 
         <div className="flex items-baseline justify-between">
           <div>
-            <p className="text-[0.64rem] font-bold uppercase tracking-[0.16em] text-coral">
+            <p className="text-[0.64rem] font-semibold text-coral">
               Order
             </p>
-            <h2 className="mt-1 font-display text-3xl text-ink">
+            <h2 className="mt-1 text-3xl text-ink">
               Ship it to you.
             </h2>
           </div>
           <p className="text-right">
-            <span className="block text-[0.6rem] font-bold uppercase tracking-[0.12em] text-ink/35">
+            <span className="block text-[0.7rem] font-semibold text-ink/35">
               Total
             </span>
-            <span className="font-display text-2xl tabular-nums text-ink">
+            <span className=" text-2xl tabular-nums text-ink">
               {formatInr(total)}
             </span>
           </p>

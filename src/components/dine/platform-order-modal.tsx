@@ -161,13 +161,13 @@ export function PlatformOrderModal({
 
   return (
     <div className="fixed inset-0 z-[75] grid place-items-center bg-ink/55 p-4 backdrop-blur-sm">
-      <div className="relative flex max-h-[94dvh] w-full max-w-5xl flex-col overflow-y-auto overscroll-contain rounded-[2rem] border border-ink/10 bg-cream p-5 shadow-2xl sm:p-7">
+      <div className="relative flex max-h-[94dvh] w-full max-w-5xl flex-col overflow-y-auto overscroll-contain rounded-xl border border-ink/10 bg-cream p-5 shadow-2xl sm:p-7">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-[0.62rem] font-bold uppercase tracking-[0.16em] text-coral">
+            <p className="text-[0.7rem] font-semibold text-coral">
               External order
             </p>
-            <h2 className="mt-1 font-display text-3xl text-ink">
+            <h2 className="mt-1 text-3xl text-ink">
               Add a platform order
             </h2>
             <p className="mt-1 text-sm text-ink/45">
@@ -269,12 +269,12 @@ export function PlatformOrderModal({
             </div>
           </div>
 
-          <div className="rounded-[1.5rem] border border-ink/10 bg-paper/80 p-3.5">
+          <div className="rounded-lg border border-ink/10 bg-paper/80 p-3.5">
             <div className="flex items-center justify-between gap-3">
-              <p className="text-[0.6rem] font-bold uppercase tracking-[0.14em] text-ink/35">
+              <p className="text-[0.7rem] font-semibold text-ink/35">
                 Add items
               </p>
-              <span className="text-[0.65rem] font-semibold text-ink/35">
+              <span className="text-[0.72rem] font-semibold text-ink/35">
                 {count} selected
               </span>
             </div>
@@ -295,7 +295,7 @@ export function PlatformOrderModal({
 
               {visibleGroups.map((group) => (
                 <div key={group.category.id}>
-                  <p className="mb-1.5 text-[0.58rem] font-bold uppercase tracking-[0.12em] text-ink/30">
+                  <p className="mb-1.5 text-[0.68rem] font-semibold text-ink/30">
                     {group.category.name}
                   </p>
                   <div className="space-y-1.5">
@@ -315,7 +315,7 @@ export function PlatformOrderModal({
                             <p className="truncate text-xs font-semibold text-ink">
                               {item.name}
                             </p>
-                            <p className="text-[0.6rem] text-ink/35">
+                            <p className="text-[0.7rem] text-ink/35">
                               {formatMoney(item.price, currency)}
                             </p>
                           </div>
@@ -324,18 +324,18 @@ export function PlatformOrderModal({
                               type="button"
                               onClick={() => changeQuantity(item.id, -1)}
                               disabled={quantity === 0}
-                              className="grid h-7 w-7 place-items-center rounded-full border border-ink/15 text-sm font-bold text-ink/60 transition disabled:opacity-30"
+                              className="grid h-7 w-7 place-items-center rounded-full border border-ink/15 text-sm font-semibold text-ink/60 transition disabled:opacity-30"
                               aria-label={`Remove one ${item.name}`}
                             >
                               −
                             </button>
-                            <span className="w-5 text-center text-xs font-bold tabular-nums text-ink">
+                            <span className="w-5 text-center text-xs font-semibold tabular-nums text-ink">
                               {quantity}
                             </span>
                             <button
                               type="button"
                               onClick={() => changeQuantity(item.id, 1)}
-                              className="grid h-7 w-7 place-items-center rounded-full bg-forest text-sm font-bold text-cream transition hover:bg-forest-deep"
+                              className="grid h-7 w-7 place-items-center rounded-full bg-forest text-sm font-semibold text-cream transition hover:bg-forest-deep"
                               aria-label={`Add one ${item.name}`}
                             >
                               +
@@ -357,12 +357,12 @@ export function PlatformOrderModal({
           </p>
         )}
 
-        <div className="mt-5 flex flex-col gap-3 rounded-[1.5rem] bg-forest-deep p-4 text-cream sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-5 flex flex-col gap-3 rounded-lg bg-forest-deep p-4 text-cream sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-[0.6rem] font-bold uppercase tracking-[0.14em] text-cream/45">
+            <p className="text-[0.7rem] font-semibold text-cream/45">
               Order total
             </p>
-            <p className="font-display text-2xl">
+            <p className=" text-2xl">
               {formatMoney(total, currency)}
             </p>
           </div>

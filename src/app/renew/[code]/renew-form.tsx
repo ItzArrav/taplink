@@ -177,7 +177,7 @@ export function RenewForm({
         {loading ? "Opening checkout…" : `Renew for ₹${amount}`}
       </button>
       {!configured && (
-        <p className="mt-2 text-center text-[0.68rem] text-ink/40">
+        <p className="mt-2 text-center text-xs text-ink/40">
           Razorpay is not configured on this deployment.
         </p>
       )}

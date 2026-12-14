@@ -80,10 +80,10 @@ export function SessionList({
     <div>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-coral">
+          <p className="text-[0.7rem] font-semibold text-coral">
             Account security
           </p>
-          <h1 className="mt-1 font-display text-4xl leading-none text-ink sm:text-5xl">
+          <h1 className="mt-1 text-2xl leading-tight text-ink sm:text-3xl">
             Active sessions.
           </h1>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink/45">
@@ -118,8 +118,8 @@ export function SessionList({
         </div>
       )}
 
-      <div className="mt-6 overflow-hidden rounded-[1.6rem] border border-ink/10 bg-paper/80">
-        <div className="grid gap-3 bg-ink/[0.03] px-4 py-3 text-[0.6rem] font-bold uppercase tracking-[0.14em] text-ink/35 sm:grid-cols-[1.3fr_0.7fr_0.7fr_auto]">
+      <div className="mt-6 overflow-hidden rounded-lg border border-ink/10 bg-paper/80">
+        <div className="grid gap-3 bg-ink/[0.03] px-4 py-3 text-[0.7rem] font-semibold text-ink/35 sm:grid-cols-[1.3fr_0.7fr_0.7fr_auto]">
           <span>Device</span>
           <span className="hidden sm:block">IP</span>
           <span className="hidden sm:block">Last active</span>
@@ -134,15 +134,15 @@ export function SessionList({
                 className="grid gap-2 px-4 py-4 sm:grid-cols-[1.3fr_0.7fr_0.7fr_auto] sm:items-center"
               >
                 <div className="min-w-0">
-                  <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-ink">
+                  <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-ink">
                     {browserLabel(session.userAgent)}
                     {current && (
-                      <span className="rounded-full bg-forest/10 px-2 py-0.5 text-[0.55rem] font-bold uppercase tracking-[0.08em] text-forest">
+                      <span className="rounded-full bg-forest/10 px-2 py-0.5 text-[0.68rem] font-semibold text-forest">
                         This device
                       </span>
                     )}
                   </p>
-                  <p className="mt-1 line-clamp-2 text-[0.65rem] leading-relaxed text-ink/35">
+                  <p className="mt-1 line-clamp-2 text-[0.72rem] leading-relaxed text-ink/35">
                     {session.userAgent || "No browser identifier"}
                   </p>
                 </div>
@@ -154,7 +154,7 @@ export function SessionList({
                 </p>
                 <div className="sm:text-right">
                   {current ? (
-                    <span className="text-[0.65rem] font-semibold text-ink/30">
+                    <span className="text-[0.72rem] font-semibold text-ink/30">
                       Current session
                     </span>
                   ) : (

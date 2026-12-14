@@ -23,10 +23,10 @@ export default async function AdminHardwarePage() {
     <div className="container-page py-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[0.66rem] font-bold uppercase tracking-[0.18em] text-coral">
+          <p className="text-[0.66rem] font-semibold text-coral">
             Hardware
           </p>
-          <h1 className="mt-1 font-display text-4xl text-ink">Orders</h1>
+          <h1 className="mt-1 text-4xl text-ink">Orders</h1>
           <p className="mt-1 text-sm text-ink/50">
             {orders.length} orders · {formatInr(totalValue)} booked
           </p>
@@ -34,7 +34,7 @@ export default async function AdminHardwarePage() {
       </div>
 
       {orders.length === 0 ? (
-        <div className="mt-8 rounded-[1.5rem] border border-ink/10 bg-paper/70 p-8 text-center text-sm text-ink/50">
+        <div className="mt-8 rounded-lg border border-ink/10 bg-paper/70 p-8 text-center text-sm text-ink/50">
           No hardware orders yet. They will appear here as soon as a shop order
           is placed.
         </div>
@@ -43,18 +43,18 @@ export default async function AdminHardwarePage() {
           {orders.map((order) => (
             <div
               key={order.id}
-              className="rounded-[1.4rem] border border-ink/10 bg-paper/70 p-4"
+              className="rounded-lg border border-ink/10 bg-paper/70 p-4"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="text-sm font-bold text-ink">
+                  <p className="text-sm font-semibold text-ink">
                     #{order.orderNo} · {order.customerName}
                     {order.company ? ` · ${order.company}` : ""}
                     <span
                       className={
                         order.paymentStatus === "paid"
-                          ? "ml-2 rounded-full bg-forest/10 px-2 py-0.5 text-[0.58rem] font-bold uppercase tracking-[0.06em] text-forest"
-                          : "ml-2 rounded-full bg-coral/10 px-2 py-0.5 text-[0.58rem] font-bold uppercase tracking-[0.06em] text-coral-deep"
+                          ? "ml-2 rounded-full bg-forest/10 px-2 py-0.5 text-[0.68rem] font-semibold text-forest"
+                          : "ml-2 rounded-full bg-coral/10 px-2 py-0.5 text-[0.68rem] font-semibold text-coral-deep"
                       }
                     >
                       {order.paymentStatus}
@@ -68,7 +68,7 @@ export default async function AdminHardwarePage() {
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="font-display text-xl text-ink">
+                  <p className=" text-xl text-ink">
                     {formatInr(order.total)}
                   </p>
                   <form action={updateHardwareStatus} className="mt-2 flex items-center gap-2">
@@ -99,7 +99,7 @@ export default async function AdminHardwarePage() {
                 {order.items.map((item, index) => (
                   <li
                     key={`${order.id}-${index}`}
-                    className="rounded-full bg-ink/5 px-2.5 py-1 text-[0.65rem] text-ink/60"
+                    className="rounded-full bg-ink/5 px-2.5 py-1 text-[0.72rem] text-ink/60"
                   >
                     {item.name} × {item.quantity} · {formatInr(item.lineTotal)}
                   </li>

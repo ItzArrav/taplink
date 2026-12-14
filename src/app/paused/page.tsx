@@ -42,7 +42,7 @@ export default async function PausedPage({
         <Logo />
         <Link
           href="/"
-          className="text-xs font-bold uppercase tracking-[0.12em] text-ink/40 transition hover:text-ink"
+          className="text-xs font-semibold text-ink/40 transition hover:text-ink"
         >
           Back to TapLink
         </Link>
@@ -53,15 +53,14 @@ export default async function PausedPage({
         className="container-page flex flex-1 items-center justify-center py-12"
       >
         <div className="w-full max-w-lg">
-          <div className="relative overflow-hidden rounded-[2rem] border border-ink/10 bg-paper/90 p-7 text-center shadow-soft sm:p-10">
-            <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-lime/30 blur-3xl" />
-            <span className="relative mx-auto grid h-16 w-16 place-items-center rounded-[1.35rem] bg-forest/10 text-forest">
+          <div className="relative overflow-hidden rounded-xl border border-ink/10 bg-paper/90 p-7 text-center shadow-sm sm:p-10">
+            <span className="relative mx-auto grid h-16 w-16 place-items-center rounded-lg bg-forest/10 text-forest">
               <LockIcon className="h-7 w-7" />
             </span>
-            <p className="relative mt-5 text-[0.66rem] font-bold uppercase tracking-[0.18em] text-ink/35">
+            <p className="relative mt-5 text-[0.66rem] font-semibold text-ink/35">
               TapLink paused
             </p>
-            <h1 className="relative mt-2 text-balance font-display text-3xl leading-tight text-ink sm:text-4xl">
+            <h1 className="relative mt-2 text-balance text-3xl leading-tight text-ink sm:text-4xl">
               {businessName}&apos;s link is taking a short break.
             </h1>
             <p className="relative mx-auto mt-3 max-w-sm text-sm leading-relaxed text-ink/50">
@@ -99,7 +98,7 @@ export default async function PausedPage({
           <p className="mt-5 text-center text-xs text-ink/35">
             <Link
               href="/login?next=/dashboard"
-              className="font-bold text-coral transition hover:text-coral-deep"
+              className="font-semibold text-coral transition hover:text-coral-deep"
             >
               Owner sign in
             </Link>{" "}

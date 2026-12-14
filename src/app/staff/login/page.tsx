@@ -38,7 +38,7 @@ export default async function StaffLoginPage({
         <Logo />
         <Link
           href="/login"
-          className="text-xs font-bold uppercase tracking-[0.12em] text-ink/40 transition hover:text-ink"
+          className="text-xs font-semibold text-ink/40 transition hover:text-ink"
         >
           Owner sign in
         </Link>
@@ -48,18 +48,18 @@ export default async function StaffLoginPage({
         id="main"
         className="container-page flex flex-1 items-center py-8 sm:py-12"
       >
-        <div className="grid w-full overflow-hidden rounded-[2.25rem] border border-ink/10 bg-paper/80 shadow-soft lg:grid-cols-[1fr_0.92fr]">
+        <div className="grid w-full overflow-hidden rounded-xl border border-ink/10 bg-paper/80 shadow-sm lg:grid-cols-[1fr_0.92fr]">
           <div className="flex flex-col justify-center p-6 sm:p-10 lg:p-14">
             <div className="mx-auto w-full max-w-md">
               <div className="mb-5 flex items-center gap-2">
                 <span className="grid h-10 w-10 place-items-center rounded-2xl bg-forest text-lime">
                   <LockIcon className="h-4.5 w-4.5" />
                 </span>
-                <span className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-coral">
+                <span className="text-[0.7rem] font-semibold text-coral">
                   Venue staff access
                 </span>
               </div>
-              <h1 className="text-balance font-display text-4xl leading-[1.02] text-ink sm:text-5xl">
+              <h1 className="text-balance text-3xl leading-tight text-ink sm:text-4xl">
                 Welcome to the floor.
               </h1>
               <p className="mt-3 text-sm leading-relaxed text-ink/50">
@@ -82,15 +82,12 @@ export default async function StaffLoginPage({
           </div>
 
           <aside className="relative hidden overflow-hidden bg-forest-deep p-10 text-cream lg:flex lg:flex-col lg:justify-between xl:p-12">
-            <div className="pointer-events-none absolute inset-0 bg-dot-grid-light opacity-25" />
-            <div className="pointer-events-none absolute -right-20 -top-20 h-80 w-80 rounded-full bg-lime/10 blur-3xl" />
-            <div className="pointer-events-none absolute -bottom-24 -left-20 h-80 w-80 rounded-full bg-coral/15 blur-3xl" />
 
             <div className="relative">
-              <p className="text-[0.65rem] font-bold uppercase tracking-[0.18em] text-lime/70">
+              <p className="text-[0.72rem] font-semibold text-lime/70">
                 One shift, one screen
               </p>
-              <p className="mt-4 max-w-sm font-display text-[2.2rem] leading-[1.05] text-cream">
+              <p className="mt-4 max-w-sm text-[2.2rem] leading-[1.05] text-cream">
                 Orders, kitchen, billing. Right where you work.
               </p>
             </div>
@@ -105,7 +102,7 @@ export default async function StaffLoginPage({
                   key={item}
                   className="flex items-center gap-2.5 text-sm text-cream/60"
                 >
-                  <span className="grid h-5 w-5 place-items-center rounded-full bg-lime/15 text-lime">
+                  <span className="grid h-5 w-5 place-items-center text-lime/80">
                     <CheckIcon className="h-3 w-3" />
                   </span>
                   {item}

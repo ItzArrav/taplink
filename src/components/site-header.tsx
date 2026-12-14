@@ -4,7 +4,7 @@ import { Logo } from "@/components/logo";
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b border-ink/[0.06] bg-cream/85 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-ink/[0.06] bg-cream">
       <div className="container-page flex h-[4.5rem] items-center justify-between">
         <Logo />
         <nav

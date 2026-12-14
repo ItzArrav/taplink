@@ -55,13 +55,13 @@ export function SettleBillModal({
 
   return (
     <div className="fixed inset-0 z-[70] grid place-items-center bg-ink/55 p-4 backdrop-blur-sm">
-      <div className="relative flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-y-auto overscroll-contain rounded-[2rem] border border-ink/10 bg-cream p-5 shadow-2xl sm:p-7">
+      <div className="relative flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-y-auto overscroll-contain rounded-xl border border-ink/10 bg-cream p-5 shadow-2xl sm:p-7">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-[0.62rem] font-bold uppercase tracking-[0.16em] text-coral">
+            <p className="text-[0.7rem] font-semibold text-coral">
               Settle bill
             </p>
-            <h2 className="mt-1 font-display text-3xl text-ink">
+            <h2 className="mt-1 text-3xl text-ink">
               {tableName}
             </h2>
             <p className="mt-1 text-sm text-ink/45">
@@ -85,18 +85,18 @@ export function SettleBillModal({
             .map((order) => (
               <div
                 key={order.id}
-                className="rounded-[1.4rem] border border-ink/10 bg-paper/90 p-4"
+                className="rounded-lg border border-ink/10 bg-paper/90 p-4"
               >
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-[0.62rem] font-bold uppercase tracking-[0.14em] text-ink/35">
+                    <p className="text-[0.7rem] font-semibold text-ink/35">
                       Order #{order.order_no}
                     </p>
                     <p className="mt-1 text-sm font-semibold text-ink">
                       {order.customer_name ?? "Guest"}
                     </p>
                   </div>
-                  <span className="font-display text-xl text-ink">
+                  <span className=" text-xl text-ink">
                     {formatMoney(order.total, currency)}
                   </span>
                 </div>
@@ -115,7 +115,7 @@ export function SettleBillModal({
                           {item.name}
                         </p>
                         {item.notes && (
-                          <p className="mt-0.5 pl-5 text-[0.65rem] italic leading-relaxed text-coral-deep/70">
+                          <p className="mt-0.5 pl-5 text-[0.72rem] italic leading-relaxed text-coral-deep/70">
                             {item.notes}
                           </p>
                         )}
@@ -171,7 +171,7 @@ export function SettleBillModal({
                 type="button"
                 onClick={() => setPaymentMethod(method.value)}
                 className={cn(
-                  "h-11 rounded-2xl border text-xs font-bold transition",
+                  "h-11 rounded-2xl border text-xs font-semibold transition",
                   paymentMethod === method.value
                     ? "border-forest bg-forest text-cream"
                     : "border-ink/10 bg-paper/70 text-ink/50 hover:border-forest/30",
@@ -183,7 +183,7 @@ export function SettleBillModal({
           </div>
         </div>
 
-        <div className="mt-6 rounded-[1.5rem] bg-forest-deep p-4 text-cream">
+        <div className="mt-6 rounded-lg bg-forest-deep p-4 text-cream">
           <div className="flex items-center justify-between text-sm">
             <span className="text-cream/55">Subtotal</span>
             <span>{formatMoney(subtotal, currency)}</span>
@@ -197,10 +197,10 @@ export function SettleBillModal({
             <span>{formatMoney(discountValue, currency)}</span>
           </div>
           <div className="mt-3 flex items-center justify-between border-t border-cream/10 pt-3">
-            <span className="text-xs font-bold uppercase tracking-[0.12em] text-cream/45">
+            <span className="text-xs font-semibold text-cream/45">
               Total due
             </span>
-            <span className="font-display text-2xl">
+            <span className=" text-2xl">
               {formatMoney(grandTotal, currency)}
             </span>
           </div>

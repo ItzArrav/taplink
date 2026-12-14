@@ -28,15 +28,12 @@ export default async function AdminLoginPage({
 
   return (
     <div className="relative flex min-h-screen flex-col overflow-hidden bg-forest-deep text-cream">
-      <div className="pointer-events-none absolute inset-0 bg-dot-grid-light opacity-25" />
-      <div className="pointer-events-none absolute -left-32 top-1/4 h-[28rem] w-[28rem] rounded-full bg-lime/10 blur-3xl" />
-      <div className="pointer-events-none absolute -right-24 bottom-0 h-[30rem] w-[30rem] rounded-full bg-coral/15 blur-3xl" />
 
       <header className="container-page relative flex h-20 items-center justify-between">
         <Logo tone="light" href="/" />
         <Link
           href="/"
-          className="text-xs font-bold uppercase tracking-[0.12em] text-cream/40 transition hover:text-cream"
+          className="text-xs font-semibold text-cream/40 transition hover:text-cream"
         >
           Back to site
         </Link>
@@ -52,11 +49,11 @@ export default async function AdminLoginPage({
               <LockIcon className="h-6 w-6" />
             </span>
           </div>
-          <div className="rounded-[2rem] border border-cream/10 bg-cream p-6 text-ink shadow-lift sm:p-8">
-            <p className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-coral">
+          <div className="rounded-xl border border-cream/10 bg-cream p-6 text-ink shadow-sm sm:p-8">
+            <p className="text-[0.7rem] font-semibold text-coral">
               Staff only
             </p>
-            <h1 className="mt-2 font-display text-3xl text-ink sm:text-4xl">
+            <h1 className="mt-2 text-3xl text-ink sm:text-4xl">
               Admin access.
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-ink/50">
@@ -66,7 +63,7 @@ export default async function AdminLoginPage({
 
             {profile && (
               <div className="mt-5 rounded-2xl border border-coral/20 bg-coral/[0.06] p-4 text-sm text-coral-deep">
-                <p className="font-bold">This account isn&apos;t a superadmin.</p>
+                <p className="font-semibold">This account isn&apos;t a superadmin.</p>
                 <p className="mt-1 text-xs leading-relaxed text-coral-deep/80">
                   You&apos;re signed in as {profile.email}. Sign in with a staff
                   account, or go back to your owner dashboard.
@@ -92,7 +89,7 @@ export default async function AdminLoginPage({
             </div>
           </div>
 
-          <p className="mt-5 flex items-center justify-center gap-2 text-center text-[0.68rem] font-semibold text-cream/35">
+          <p className="mt-5 flex items-center justify-center gap-2 text-center text-xs font-semibold text-cream/35">
             <ShieldIcon className="h-3.5 w-3.5" />
             Role checks protect every page and action.
           </p>

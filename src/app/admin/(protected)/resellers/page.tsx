@@ -31,10 +31,10 @@ export default async function AdminResellersPage() {
 
   return (
     <div className="py-2">
-      <p className="text-[0.66rem] font-bold uppercase tracking-[0.18em] text-coral">
+      <p className="text-[0.66rem] font-semibold text-coral">
         Partner programme
       </p>
-      <h1 className="mt-2 font-display text-4xl leading-none text-ink sm:text-5xl">
+      <h1 className="mt-2 text-2xl leading-tight text-ink sm:text-3xl">
         Resellers
       </h1>
       <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-ink/45">
@@ -45,7 +45,7 @@ export default async function AdminResellersPage() {
       <div className="mt-6 grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
         <form
           action={createReseller}
-          className="rounded-[1.5rem] border border-ink/10 bg-paper/80 p-5"
+          className="rounded-lg border border-ink/10 bg-paper/80 p-5"
         >
           <label htmlFor="email" className={labelClass}>
             Reseller email
@@ -66,8 +66,8 @@ export default async function AdminResellersPage() {
           </button>
         </form>
 
-        <div className="rounded-[1.5rem] border border-ink/10 bg-cream/40 p-5">
-          <p className="text-[0.62rem] font-bold uppercase tracking-[0.14em] text-ink/35">
+        <div className="rounded-lg border border-ink/10 bg-cream/40 p-5">
+          <p className="text-[0.7rem] font-semibold text-ink/35">
             How it works
           </p>
           <ol className="mt-3 space-y-2 text-xs leading-relaxed text-ink/55">
@@ -81,17 +81,17 @@ export default async function AdminResellersPage() {
 
       <div className="mt-6 space-y-3">
         {resellers.length === 0 ? (
-          <div className="rounded-[1.5rem] border border-ink/10 bg-paper/70 p-8 text-center text-sm text-ink/45">
+          <div className="rounded-lg border border-ink/10 bg-paper/70 p-8 text-center text-sm text-ink/45">
             No resellers yet.
           </div>
         ) : (
           resellers.map((reseller) => (
             <div
               key={reseller.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-[1.4rem] border border-ink/10 bg-paper/80 p-4"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-ink/10 bg-paper/80 p-4"
             >
               <div>
-                <p className="text-sm font-bold text-ink">{reseller.email}</p>
+                <p className="text-sm font-semibold text-ink">{reseller.email}</p>
                 <p className="mt-0.5 text-xs text-ink/45">
                   {countByReseller.get(reseller.id) ?? 0} cards · joined{" "}
                   {formatDate(reseller.createdAt.toISOString())}

@@ -20,19 +20,19 @@ const LANES: Array<{
     status: "received",
     label: "New tickets",
     hint: "Start as soon as you can",
-    accent: "border-coral/25 bg-coral/[0.045]",
+    accent: "border-ink/10 bg-paper",
   },
   {
     status: "preparing",
     label: "On the line",
     hint: "Cooking now",
-    accent: "border-forest/20 bg-forest/[0.04]",
+    accent: "border-ink/10 bg-paper",
   },
   {
     status: "ready",
     label: "Ready to serve",
     hint: "Waiting for pickup",
-    accent: "border-[#d8bf63]/40 bg-[#fff8e1]",
+    accent: "border-ink/10 bg-paper",
   },
 ];
 
@@ -40,7 +40,7 @@ const NEXT_STATUS: Record<
   "received" | "preparing" | "ready",
   { status: OrderStatus; label: string; variant: "lime" | "primary" | "secondary" }
 > = {
-  received: { status: "preparing", label: "Start preparing", variant: "lime" },
+  received: { status: "preparing", label: "Start preparing", variant: "primary" },
   preparing: { status: "ready", label: "Mark ready", variant: "primary" },
   ready: { status: "served", label: "Mark served", variant: "secondary" },
 };
@@ -235,16 +235,16 @@ export function KitchenBoard({
   }
 
   return (
-    <main className="container-page animate-rise py-7 sm:py-9">
+    <main className="container-page py-7 sm:py-9">
       <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <Link
             href="/venue"
-            className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-coral transition hover:text-coral-deep"
+            className="text-[0.7rem] font-semibold text-coral transition hover:text-coral-deep"
           >
             ← Back to orders
           </Link>
-          <h1 className="mt-2 font-display text-4xl leading-none text-ink sm:text-5xl">
+          <h1 className="mt-2 text-2xl leading-tight text-ink sm:text-3xl">
             Kitchen
           </h1>
           <p className="mt-2 text-sm text-ink/45">
@@ -253,7 +253,7 @@ export function KitchenBoard({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full border border-ink/10 bg-white/60 px-3 py-1.5 text-[0.62rem] font-bold uppercase tracking-[0.12em] text-ink/45">
+          <span className="rounded-full border border-ink/10 bg-white/60 px-3 py-1.5 text-[0.7rem] font-semibold text-ink/45">
             {orders.length} active
           </span>
           <button
@@ -280,20 +280,20 @@ export function KitchenBoard({
             <section
               key={lane.status}
               className={cn(
-                "rounded-[1.6rem] border p-3.5",
+                "rounded-lg border p-3.5",
                 lane.accent,
               )}
             >
               <div className="flex items-end justify-between gap-3 px-1">
                 <div>
-                  <p className="text-[0.6rem] font-bold uppercase tracking-[0.16em] text-ink/40">
+                  <p className="text-[0.7rem] font-semibold text-ink/40">
                     {lane.label}
                   </p>
-                  <p className="mt-0.5 text-[0.65rem] text-ink/35">
+                  <p className="mt-0.5 text-[0.72rem] text-ink/35">
                     {lane.hint}
                   </p>
                 </div>
-                <span className="rounded-full bg-white/70 px-2.5 py-1 text-xs font-bold text-ink/50">
+                <span className="rounded-full bg-white/70 px-2.5 py-1 text-xs font-semibold text-ink/50">
                   {counts[lane.status]}
                 </span>
               </div>
@@ -314,25 +314,25 @@ export function KitchenBoard({
                   return (
                     <article
                       key={order.id}
-                      className="rounded-2xl border border-ink/10 bg-paper p-4 shadow-[0_14px_34px_-30px_rgba(24,36,28,0.5)]"
+                      className="rounded-lg border border-ink/10 bg-paper p-4"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="rounded-full bg-forest-deep px-2.5 py-1 text-[0.6rem] font-bold uppercase tracking-[0.1em] text-cream">
+                            <span className="rounded-md bg-forest-deep px-2 py-0.5 text-[0.7rem] font-medium text-cream">
                               {order.table_name ?? "Table"}
                             </span>
-                            <span className="text-[0.6rem] font-bold uppercase tracking-[0.1em] text-ink/35">
+                            <span className="text-[0.7rem] font-semibold text-ink/35">
                               KOT #{order.order_no}
                             </span>
                             {source && (
-                              <span className="rounded-full border border-ink/10 bg-white/70 px-2 py-0.5 text-[0.55rem] font-bold uppercase tracking-[0.08em] text-ink/45">
+                              <span className="rounded-md border border-ink/10 px-2 py-0.5 text-[0.68rem] font-medium text-ink/45">
                                 {source}
                               </span>
                             )}
                           </div>
                           {order.customer_name && order.source !== "dine_in" && (
-                            <p className="mt-1.5 truncate text-[0.65rem] text-ink/40">
+                            <p className="mt-1.5 truncate text-[0.72rem] text-ink/40">
                               {order.customer_name}
                               {order.customer_phone
                                 ? ` · ${order.customer_phone}`
@@ -342,7 +342,7 @@ export function KitchenBoard({
                         </div>
                         <span
                           className={cn(
-                            "shrink-0 rounded-full px-2.5 py-1 text-[0.6rem] font-bold tabular-nums",
+                            "shrink-0 rounded-md px-2 py-0.5 text-[0.7rem] font-medium tabular-nums",
                             elapsedTone(order.created_at, now),
                           )}
                           title="Time since the order was placed"
@@ -361,21 +361,21 @@ export function KitchenBoard({
                               {item.name}
                             </p>
                             {item.notes && (
-                              <p className="mt-0.5 pl-5 text-[0.65rem] font-semibold italic text-coral-deep/75">
+                              <p className="mt-0.5 pl-5 text-[0.72rem] font-semibold italic text-coral-deep/75">
                                 {item.notes}
                               </p>
                             )}
                           </div>
                         ))}
                         {order.notes && (
-                          <p className="mt-1 rounded-xl bg-ink/[0.04] px-2.5 py-1.5 text-[0.65rem] leading-relaxed text-ink/50">
+                          <p className="mt-1 rounded-md bg-ink/[0.04] px-2.5 py-1.5 text-[0.72rem] leading-relaxed text-ink/50">
                             Note: {order.notes}
                           </p>
                         )}
                       </div>
 
                       <div className="mt-3 flex items-center justify-between gap-2">
-                        <span className="text-[0.65rem] font-semibold text-ink/40">
+                        <span className="text-[0.72rem] font-semibold text-ink/40">
                           {formatMoney(order.total, currency)}
                         </span>
                         <div className="flex items-center gap-2">
