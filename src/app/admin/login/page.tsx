@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Logo } from "@/components/logo";
 import { LoginForm } from "@/components/auth/login-form";
+import { isEmailDeliveryConfigured } from "@/lib/notifications";
 import { LockIcon, ShieldIcon } from "@/components/icons";
 import { buttonClass } from "@/components/ui/styles";
 import { getCurrentProfile } from "@/lib/auth";
@@ -82,6 +83,7 @@ export default async function AdminLoginPage({
                 next="/admin"
                 initialError={initialError}
                 admin
+                emailEnabled={isEmailDeliveryConfigured()}
                 passwordEnabled={
                   process.env.NEXT_PUBLIC_ENABLE_PASSWORD_LOGIN === "true"
                 }

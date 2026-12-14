@@ -5,6 +5,7 @@ import { Logo } from "@/components/logo";
 import { SiteFooter } from "@/components/site-footer";
 import { TapCardVisual } from "@/components/tap-card";
 import { LoginForm } from "@/components/auth/login-form";
+import { isEmailDeliveryConfigured } from "@/lib/notifications";
 import { CheckIcon, ShieldIcon } from "@/components/icons";
 import { getAuthUser } from "@/lib/auth";
 import { sanitizeNextPath } from "@/lib/safe-next";
@@ -60,6 +61,7 @@ export default async function LoginPage({
                 <LoginForm
                   next={next}
                   initialError={initialError}
+                  emailEnabled={isEmailDeliveryConfigured()}
                   passwordEnabled={
                     process.env.NEXT_PUBLIC_ENABLE_PASSWORD_LOGIN === "true"
                   }

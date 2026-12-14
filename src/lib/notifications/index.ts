@@ -30,6 +30,22 @@ function smtpConfigured() {
   );
 }
 
+/**
+ * True when the deployment can actually deliver email. With EMAIL_PROVIDER=log
+ * (or no SMTP/Resend credentials) the auth UI should not offer magic links,
+ * otherwise guests are told to check an inbox that will never receive mail.
+ */
+export function isEmailDeliveryConfigured() {
+  const provider =
+    process.env.EMAIL_PROVIDER?.trim().toLowerCase() ||
+    (process.env.RESEND_API_KEY
+      ? "resend"
+      : smtpConfigured()
+        ? "smtp"
+        : "log");
+  return provider !== "log";
+}
+
 async function logNotification(input: LogInput) {
   try {
     await prisma.notificationLog.create({

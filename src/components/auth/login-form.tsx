@@ -57,13 +57,17 @@ export function LoginForm({
   initialError,
   admin = false,
   passwordEnabled = false,
+  emailEnabled = true,
 }: {
   next: string;
   initialError?: string | null;
   admin?: boolean;
   passwordEnabled?: boolean;
+  emailEnabled?: boolean;
 }) {
-  const [mode, setMode] = useState<"magic" | "password">("magic");
+  const [mode, setMode] = useState<"magic" | "password">(
+    emailEnabled || !passwordEnabled ? "magic" : "password",
+  );
   const [magicState, magicAction] = useActionState(
     sendMagicLink,
     initialState,
@@ -81,7 +85,7 @@ export function LoginForm({
         ? initialError || null
         : null;
 
-  const methodToggle = passwordEnabled ? (
+  const methodToggle = passwordEnabled && emailEnabled ? (
     <div
       role="group"
       aria-label="Sign-in method"
@@ -155,6 +159,13 @@ export function LoginForm({
     <div>
       {methodToggle}
 
+      {!emailEnabled && passwordEnabled && (
+        <p className="mb-4 rounded-lg border border-ink/10 bg-cream/60 px-3 py-2 text-xs leading-relaxed text-ink/50">
+          Email sign-in isn&apos;t configured on this deployment. Use your
+          password to continue.
+        </p>
+      )}
+
       {mode === "password" ? (
         <form action={passwordAction} className="space-y-5">
           <input type="hidden" name="next" value={next} />
@@ -193,8 +204,7 @@ export function LoginForm({
           </SubmitButton>
 
           <p className="text-center text-xs leading-relaxed text-ink/35">
-            Password sign-in is enabled for local testing. It uses the same
-            account as the magic link.
+            Use the password for your TapLink account.
           </p>
         </form>
       ) : (

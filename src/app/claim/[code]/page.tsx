@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Logo } from "@/components/logo";
 import { TapCardVisual } from "@/components/tap-card";
 import { LoginForm } from "@/components/auth/login-form";
+import { isEmailDeliveryConfigured } from "@/lib/notifications";
 import { ClaimForm } from "@/app/claim/[code]/claim-form";
 import {
   ArrowRightIcon,
@@ -33,6 +34,7 @@ export default async function ClaimPage({
   const { code: rawCode } = await params;
   const code = rawCode.toLowerCase();
   const query = await searchParams;
+  const emailEnabled = isEmailDeliveryConfigured();
 
   if (!/^(?:\d{1,12}|[a-z0-9]{6,8})$/.test(code)) {
     redirect("/unavailable?reason=unknown");
@@ -197,13 +199,19 @@ export default async function ClaimPage({
                       Claim with a magic link.
                     </h2>
                     <p className="mt-1.5 text-sm text-ink/45">
-                      No password. We&apos;ll email you a link that signs you in
-                      and brings you straight back here.
+                      {emailEnabled
+                        ? "No password. We'll email you a link that signs you in and brings you straight back here."
+                        : "Sign in with your account password to claim this card."}
                     </p>
                     <div className="mt-5">
                       <LoginForm
                         next={`/claim/${code}`}
                         initialError={query.error?.slice(0, 240)}
+                        emailEnabled={emailEnabled}
+                        passwordEnabled={
+                          process.env.NEXT_PUBLIC_ENABLE_PASSWORD_LOGIN ===
+                          "true"
+                        }
                       />
                     </div>
                   </div>
