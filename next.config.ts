@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import path from "node:path";
 
 const isDev = process.env.NODE_ENV !== "production";
 
@@ -43,6 +44,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   devIndicators: false,
+  outputFileTracingRoot: path.resolve(process.cwd()),
   async headers() {
     return [
       {
@@ -56,6 +58,7 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
+    qualities: [70],
     remotePatterns: [
       {
         protocol: "https",
