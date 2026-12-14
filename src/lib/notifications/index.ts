@@ -378,15 +378,8 @@ export async function notifyOrderPlaced(input: {
     );
   }
   if (input.customerPhone) {
-    tasks.push(
-      sendSms({
-        to: input.customerPhone,
-        body: `Order #${input.orderNo} received (${money}). We'll keep you posted.`,
-        template: "order_placed_guest",
-        venueId: input.venueId,
-        metadata: { orderNo: input.orderNo },
-      }),
-    );
+    // v1 keeps diner updates dashboard-first: do not send paid SMS here.
+    // The order status page handles preparing/ready alerts in the browser.
   }
 
   await Promise.allSettled(tasks);
@@ -420,17 +413,7 @@ export async function notifyBillSettled(input: {
     );
   }
   if (input.customerPhone) {
-    tasks.push(
-      sendSms({
-        to: input.customerPhone,
-        body: `Thanks for dining with us. Bill #${input.billNumber} · ${money} paid via ${input.paymentMethod}.${
-          input.receiptUrl ? ` Receipt: ${input.receiptUrl}` : ""
-        }`,
-        template: "bill_settled_guest",
-        venueId: input.venueId,
-        metadata: { billNumber: input.billNumber },
-      }),
-    );
+    // v1 keeps diner updates dashboard-first: do not send paid SMS here.
   }
 
   await Promise.allSettled(tasks);

@@ -445,12 +445,17 @@ model Order {
   total           Decimal       @default(0) @db.Decimal(10, 2)
   createdAt       DateTime      @default(now()) @map("created_at")
   updatedAt       DateTime      @default(now()) @updatedAt @map("updated_at")
+  acceptedAt      DateTime?     @map("accepted_at")
+  readyAt         DateTime?     @map("ready_at")
+  servedAt        DateTime?     @map("served_at")
+  trackToken      String?       @unique @map("track_token")
 
   venue           Venue            @relation(fields: [venueId], references: [id], onDelete: Cascade)
   branch          Branch?          @relation(fields: [branchId], references: [id], onDelete: SetNull)
   table           VenueTable       @relation(fields: [tableId], references: [id], onDelete: Cascade)
   session         GuestSession     @relation(fields: [sessionId], references: [id], onDelete: Cascade)
   items           OrderItem[]
+  statusEvents    OrderStatusEvent[]
   aggregatorOrder AggregatorOrder?
 
   @@index([venueId, createdAt(sort: Desc)])
@@ -458,6 +463,21 @@ model Order {
   @@index([tableId, createdAt(sort: Desc)])
   @@index([branchId, createdAt(sort: Desc)])
   @@map("orders")
+}
+
+model OrderStatusEvent {
+  id         String      @id @default(uuid()) @db.Uuid
+  orderId    String      @map("order_id") @db.Uuid
+  fromStatus OrderStatus? @map("from_status")
+  toStatus   OrderStatus @map("to_status")
+  actorId    String?     @map("actor_id") @db.Uuid
+  actorRole  String?     @map("actor_role")
+  createdAt  DateTime    @default(now()) @map("created_at")
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId, createdAt])
+  @@map("order_status_events")
 }
 
 model OrderItem {

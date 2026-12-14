@@ -136,10 +136,13 @@ export async function updateOrderStatus(
   ]);
   if (!access.ok) return access;
 
+  const profile = await getCurrentProfile();
+
   try {
     const result = await dineService.staffUpdateOrder(
       parsedOrder.data,
       parsedStatus.data,
+      profile ? { id: profile.id, role: profile.role } : undefined,
     );
 
     if (!result.ok) {
@@ -149,7 +152,6 @@ export async function updateOrderStatus(
     return failure(error, "That order could not be updated.");
   }
 
-  const profile = await getCurrentProfile();
   if (profile) {
     await recordAuditEvent({
       actor: profile,

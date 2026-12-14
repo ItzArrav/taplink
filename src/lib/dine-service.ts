@@ -132,6 +132,7 @@ const guestOrderSelect = {
   total: true,
   notes: true,
   createdAt: true,
+  trackToken: true,
   items: {
     select: {
       id: true,
@@ -157,6 +158,7 @@ function orderToGuestOrder(order: GuestOrderPayload): GuestOrder {
     total: toNumber(order.total),
     notes: order.notes,
     created_at: order.createdAt.toISOString(),
+    track_token: order.trackToken,
     items: orderItemsToGuestItems(order.items),
   };
 }
@@ -507,6 +509,7 @@ export async function placeGuestOrder(
       status: "received",
       source: "dine_in",
       paymentStatus: "unpaid",
+      trackToken: token(),
     },
   });
 
@@ -553,6 +556,14 @@ export async function placeGuestOrder(
   await prisma.guestSession.update({
     where: { id: session.id },
     data: { name, phone },
+  });
+
+  await prisma.orderStatusEvent.create({
+    data: {
+      orderId: order.id,
+      toStatus: "received",
+      actorRole: "guest",
+    },
   });
 
   await notifyOrderPlaced({
@@ -634,6 +645,7 @@ export async function createPlatformOrder(
           customerName: input.customerName,
           customerPhone: input.customerPhone,
           notes: input.notes,
+          trackToken: token(),
         },
       });
 
@@ -671,6 +683,14 @@ export async function createPlatformOrder(
           subtotal,
           tax: 0,
           total: subtotal,
+        },
+      });
+
+      await tx.orderStatusEvent.create({
+        data: {
+          orderId: created.id,
+          toStatus: "received",
+          actorRole: input.source,
         },
       });
 
@@ -769,16 +789,38 @@ export async function sendGuestMessage(
 export async function staffUpdateOrder(
   orderId: string,
   status: OrderStatus,
+  actor?: { id: string; role: string },
 ) {
   const order = await prisma.order.findUnique({
     where: { id: orderId },
   });
 
   if (!order) return { ok: false, error: "order_not_found" };
+  if (order.status === status) return { ok: true, status };
 
-  await prisma.order.update({
-    where: { id: orderId },
-    data: { status },
+  const now = new Date();
+  const data: Prisma.OrderUpdateInput = { status };
+  if (status === "preparing" && !order.acceptedAt) {
+    data.acceptedAt = now;
+  }
+  if (status === "ready" && !order.readyAt) {
+    data.readyAt = now;
+  }
+  if (status === "served" && !order.servedAt) {
+    data.servedAt = now;
+  }
+
+  await prisma.$transaction(async (tx) => {
+    await tx.order.update({ where: { id: orderId }, data });
+    await tx.orderStatusEvent.create({
+      data: {
+        orderId,
+        fromStatus: order.status,
+        toStatus: status,
+        actorId: actor?.id ?? null,
+        actorRole: actor?.role ?? null,
+      },
+    });
   });
 
   if (order.externalOrderId) {

@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type {
   GuestContext,
@@ -328,7 +329,7 @@ export function GuestMenu({ context }: { context: GuestContext }) {
     }
   }
 
-  useLivePoll(refreshGuestState, { intervalMs: 5000, enabled: !bill });
+  useLivePoll(refreshGuestState, { intervalMs: 4000, enabled: !bill });
 
   useLivePoll(
     async () => {
@@ -560,6 +561,16 @@ export function GuestMenu({ context }: { context: GuestContext }) {
               <div className="mt-4 rounded-2xl bg-cream/70 px-3 py-3">
                 <OrderProgress status={latestOrder.status} />
               </div>
+
+              {latestOrder.track_token && (
+                <Link
+                  href={`/order/${latestOrder.track_token}`}
+                  className="mt-3 flex items-center justify-between rounded-2xl border border-forest/15 bg-forest/[0.04] px-4 py-3 text-sm font-bold text-forest transition hover:bg-forest/[0.08]"
+                >
+                  <span>Track live status</span>
+                  <span aria-hidden>→</span>
+                </Link>
+              )}
 
               <p className="mt-3 line-clamp-2 text-xs leading-relaxed text-ink/55">
                 {latestOrder.items

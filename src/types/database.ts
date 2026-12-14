@@ -214,6 +214,7 @@ export type GuestOrder = {
   total: number;
   notes: string | null;
   created_at: string;
+  track_token: string | null;
   items: GuestOrderItem[];
 };
 
