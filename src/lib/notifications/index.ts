@@ -444,15 +444,7 @@ export async function notifyAggregatorOrder(input: {
     );
   }
   if (input.customerPhone) {
-    tasks.push(
-      sendSms({
-        to: input.customerPhone,
-        body: `Your ${input.provider} order #${input.orderNo} has reached the kitchen (${money}).`,
-        template: "aggregator_order_guest",
-        venueId: input.venueId,
-        metadata: { provider: input.provider, orderNo: input.orderNo },
-      }),
-    );
+    // Aggregator guests are notified by Zomato/Swiggy/ONDC; do not send paid SMS.
   }
   await Promise.allSettled(tasks);
 }
