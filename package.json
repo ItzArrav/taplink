@@ -21,7 +21,7 @@
     "test:billing": "tsx --test scripts/billing-demo.test.ts"
   },
   "dependencies": {
-    "@fontsource-variable/fraunces": "^5.3.0",
+    "@fontsource-variable/fraunces": "^5.3.1",
     "@fontsource-variable/manrope": "^5.3.0",
     "@neon/config": "^1.14.18",
     "@neon/env": "^2.1.21",
