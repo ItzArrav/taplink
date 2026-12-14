@@ -241,7 +241,10 @@ export async function deleteAccountAction(
       }),
       prisma.card.updateMany({
         where: {
-          OR: [{ ownerId: profile.id }, { resellerId: profile.id }],
+          OR: [
+            { ownerId: profile.id },
+            { resellerId: profile.id, ownerId: null },
+          ],
         },
         data: { status: "disabled", ownerId: null },
       }),
