@@ -3,6 +3,7 @@ import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { DemoPlayground } from "@/components/demo/demo-playground";
+import { isEmailDeliveryConfigured } from "@/lib/notifications";
 import { buttonClass } from "@/components/ui/styles";
 import {
   ArrowRightIcon,
@@ -60,7 +61,7 @@ export default function DemoPage() {
             </div>
 
             <div className="mt-8">
-              <DemoPlayground />
+              <DemoPlayground emailEnabled={isEmailDeliveryConfigured()} />
             </div>
 
             <div className="mt-12">

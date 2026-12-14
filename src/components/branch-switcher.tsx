@@ -30,7 +30,7 @@ export function BranchSwitcher({
 
   if (branches.length === 1) {
     return (
-      <span className="hidden max-w-[9rem] truncate rounded-full border border-ink/10 bg-white/55 px-3 py-1.5 text-[0.7rem] font-semibold text-ink/45 lg:inline-flex">
+      <span className="hidden h-10 max-w-[9rem] items-center truncate rounded-lg border border-ink/10 bg-paper px-3 text-[0.7rem] font-semibold text-ink/45 lg:inline-flex">
         {branches[0].name}
       </span>
     );
@@ -43,7 +43,7 @@ export function BranchSwitcher({
         value={active}
         disabled={busy}
         onChange={(event) => void onChange(event.target.value)}
-        className="h-9 w-[7.5rem] appearance-none truncate rounded-full border border-ink/15 bg-white/65 py-1.5 pl-3 pr-8 text-xs font-semibold text-ink/65 outline-none transition focus:border-forest/45 disabled:opacity-60 sm:w-[9rem] lg:w-[10.5rem]"
+        className="h-10 w-[8.5rem] appearance-none truncate rounded-lg border border-ink/15 bg-paper py-1.5 pl-3 pr-8 text-xs font-semibold text-ink/65 outline-none transition focus:border-forest/45 disabled:opacity-60 sm:w-[9.5rem] lg:w-[10.5rem]"
       >
         {branches.map((branch) => (
           <option key={branch.id} value={branch.id}>

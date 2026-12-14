@@ -162,7 +162,11 @@ function DestinationIcon({ url, className }: { url: string; className?: string }
   return <LinkIcon className={className} />;
 }
 
-export function DemoPlayground() {
+export function DemoPlayground({
+  emailEnabled = true,
+}: {
+  emailEnabled?: boolean;
+} = {}) {
   const router = useRouter();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [presetId, setPresetId] = useState<DemoPresetId>("cafe");
@@ -620,7 +624,9 @@ export function DemoPlayground() {
           <p className="text-center text-[0.7rem] leading-relaxed text-ink/30">
             {isAuthenticated
               ? "Your setup is attached to your workspace and provisioned after payment."
-              : "Sign in with a magic link, pay via Razorpay, and your first link is created automatically."}
+              : emailEnabled
+                ? "Sign in with a magic link, pay via Razorpay, and your first link is created automatically."
+                : "Sign in with your password, pay via Razorpay, and your first link is created automatically."}
           </p>
         </div>
       </section>

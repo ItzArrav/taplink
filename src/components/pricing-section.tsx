@@ -52,7 +52,7 @@ export function PricingSection() {
                     onClick={() => setCycle(option)}
                     aria-pressed={cycle === option}
                     className={cn(
-                      "rounded-md px-4 py-1.5 text-xs font-medium capitalize transition",
+                      "inline-flex min-h-10 items-center justify-center rounded-md px-4 py-1.5 text-xs font-medium capitalize transition",
                       cycle === option
                         ? "bg-forest-deep text-cream"
                         : "text-ink/60 hover:text-ink",

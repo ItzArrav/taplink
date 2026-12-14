@@ -86,7 +86,8 @@ export function KitchenBoard({
   const [busyId, setBusyId] = useState<string | null>(null);
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => setNow(Date.now()), []);
   const audioContextRef = useRef<AudioContext | null>(null);
   const seenReceivedRef = useRef(
     new Set(
@@ -343,11 +344,14 @@ export function KitchenBoard({
                         <span
                           className={cn(
                             "shrink-0 rounded-md px-2 py-0.5 text-[0.7rem] font-medium tabular-nums",
-                            elapsedTone(order.created_at, now),
+                            now === null
+                              ? "bg-ink/[0.06] text-ink/50"
+                              : elapsedTone(order.created_at, now),
                           )}
                           title="Time since the order was placed"
+                          suppressHydrationWarning
                         >
-                          {elapsedLabel(order.created_at, now)}
+                          {now === null ? "—" : elapsedLabel(order.created_at, now)}
                         </span>
                       </div>
 

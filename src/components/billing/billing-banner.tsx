@@ -127,7 +127,7 @@ export function BillingBanner({
                       ? "Claim & go live"
                       : "Choose a plan"
                 }
-                triggerVariant="primary"
+                triggerVariant="lime"
                 autoOpen={autoOpen}
                 customerEmail={customerEmail}
                 currentTier={

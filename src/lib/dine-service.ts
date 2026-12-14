@@ -6,6 +6,7 @@ import { prisma } from "@/lib/db";
 import { normalizeHttpUrl } from "@/lib/urls";
 import { notifyBillSettled, notifyOrderPlaced } from "@/lib/notifications";
 import { dispatchAggregatorStatus } from "@/lib/aggregators";
+import { isReusableGuestSession } from "@/lib/guest-session-reuse";
 import type {
   BillItemSnapshot,
   GuestContext,
@@ -56,7 +57,7 @@ export async function cleanupStaleGuestSessions(olderThanHours = 12) {
   return result.count;
 }
 
-export async function startGuestSession(code: string) {
+export async function startGuestSession(code: string, existingToken?: string | null) {
   const table = await prisma.venueTable.findFirst({
     where: {
       code: code.toLowerCase(),
@@ -66,6 +67,23 @@ export async function startGuestSession(code: string) {
   });
 
   if (!table) return null;
+
+  if (existingToken) {
+    const existing = await prisma.guestSession.findUnique({
+      where: { token: existingToken },
+      select: { id: true, token: true, status: true, tableId: true },
+    });
+
+    if (isReusableGuestSession(existing, table.id) && existing) {
+      return {
+        token: existing.token,
+        table: table.name,
+        venue: table.venue.name,
+        sessionId: existing.id,
+        reused: true,
+      };
+    }
+  }
 
   await prisma.guestSession.updateMany({
     where: {
@@ -92,6 +110,7 @@ export async function startGuestSession(code: string) {
     table: table.name,
     venue: table.venue.name,
     sessionId: session.id,
+    reused: false,
   };
 }
 

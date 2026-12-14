@@ -8,7 +8,7 @@ export function SiteHeader() {
       <div className="container-page flex h-[4.5rem] items-center justify-between">
         <Logo />
         <nav
-          className="hidden items-center gap-7 text-sm font-semibold text-ink/60 md:flex"
+          className="hidden items-center gap-3 whitespace-nowrap text-[13px] font-semibold text-ink/60 md:flex lg:gap-6 lg:text-sm"
           aria-label="Main navigation"
         >
           <Link className="transition hover:text-ink" href="/demo">
@@ -33,7 +33,7 @@ export function SiteHeader() {
         <div className="flex items-center gap-2">
           <Link
             href="/login"
-            className={buttonClass("ghost", "sm", "hidden sm:inline-flex")}
+            className={buttonClass("ghost", "sm", "hidden lg:inline-flex")}
           >
             Sign in
           </Link>

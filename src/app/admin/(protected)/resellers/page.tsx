@@ -4,6 +4,7 @@ import { requireAdminProfile } from "@/lib/auth";
 import { buttonClass, inputClass, labelClass } from "@/components/ui/styles";
 import { formatDate } from "@/lib/format";
 import { createReseller, generateResellerCards } from "./actions";
+import { isEmailDeliveryConfigured } from "@/lib/notifications";
 
 export const metadata: Metadata = {
   title: "Resellers",
@@ -39,7 +40,10 @@ export default async function AdminResellersPage() {
       </h1>
       <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-ink/45">
         Create a partner account, generate stock cards under it, and let them
-        hand cards to their own customers. Resellers sign in with a magic link.
+        hand cards to their own customers.{" "}
+        {isEmailDeliveryConfigured()
+          ? "Resellers sign in with a magic link."
+          : "Resellers sign in with their email and password."}
       </p>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">

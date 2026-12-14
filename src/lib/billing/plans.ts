@@ -64,7 +64,7 @@ export const PLAN_DEFINITIONS: Record<PlanTier, PlanDefinition> = {
 export const PLAN_LIST = Object.values(PLAN_DEFINITIONS);
 
 export function isPlanTier(value: unknown): value is PlanTier {
-  return value === "starter" || value === "business";
+  return value === "starter" || value === "restaurant" || value === "business";
 }
 
 export function isBillingCycle(value: unknown): value is BillingCycle {

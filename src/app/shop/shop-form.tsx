@@ -128,7 +128,7 @@ export function ShopForm({
                     onClick={() => setQuantity(product.id, quantity - 1)}
                     disabled={quantity <= 0}
                     aria-label={`Remove one ${product.name}`}
-                    className="grid h-9 w-9 place-items-center rounded-full text-lg text-ink/50 disabled:opacity-30"
+                    className="grid h-10 w-10 place-items-center rounded-md text-lg text-ink/50 disabled:opacity-30"
                   >
                     −
                   </button>
@@ -139,7 +139,7 @@ export function ShopForm({
                     type="button"
                     onClick={() => setQuantity(product.id, quantity + 1)}
                     aria-label={`Add one ${product.name}`}
-                    className="grid h-9 w-9 place-items-center rounded-full text-ink/60 hover:bg-ink/5"
+                    className="grid h-10 w-10 place-items-center rounded-md text-ink/60 hover:bg-ink/5"
                   >
                     <PlusIcon className="h-4 w-4" />
                   </button>

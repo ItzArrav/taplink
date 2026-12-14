@@ -34,6 +34,7 @@ function formatTime(value: string | null): string {
   return new Intl.DateTimeFormat("en-IN", {
     hour: "numeric",
     minute: "2-digit",
+    timeZone: "Asia/Kolkata",
   }).format(new Date(value));
 }
 
@@ -115,7 +116,10 @@ export function OrderTracker({
         }
       }
     },
-    { intervalMs: 4000 },
+    {
+      intervalMs: 4000,
+      enabled: data.status !== "completed" && data.status !== "cancelled",
+    },
   );
 
   useEffect(() => {
@@ -232,7 +236,8 @@ export function OrderTracker({
         {tableCode ? (
           <Link
             href={`/t/${tableCode}`}
-            className="text-[13px] font-medium text-ink/55 transition hover:text-ink"
+            prefetch={false}
+            className="-mx-1 inline-flex min-h-10 items-center px-1 text-[13px] font-medium text-ink/55 transition hover:text-ink"
           >
             ← Menu
           </Link>

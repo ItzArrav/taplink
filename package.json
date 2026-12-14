@@ -12,7 +12,7 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
-    "test:security": "tsx --test scripts/security.test.ts",
+    "test:security": "tsx --test scripts/security.test.ts scripts/qa.test.ts",
     "test:authz": "tsx --test scripts/authz.test.ts",
     "security:audit": "npm audit --omit=dev --audit-level=high",
     "db:status": "prisma migrate status",

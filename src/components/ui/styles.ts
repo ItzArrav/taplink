@@ -27,10 +27,10 @@ const variants: Record<Variant, string> = {
 };
 
 const sizes: Record<Size, string> = {
-  sm: "h-8 px-3.5 text-[13px]",
+  sm: "h-10 px-4 text-[13px]",
   md: "h-10 px-4 text-sm",
   lg: "h-12 px-6 text-[15px]",
-  icon: "h-9 w-9",
+  icon: "h-10 w-10",
 };
 
 export function buttonClass(

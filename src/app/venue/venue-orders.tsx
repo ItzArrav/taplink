@@ -93,6 +93,7 @@ function timeLabel(value: string) {
   return new Date(value).toLocaleTimeString("en-IN", {
     hour: "numeric",
     minute: "2-digit",
+    timeZone: "Asia/Kolkata",
   });
 }
 
@@ -848,6 +849,7 @@ export function VenueOrders({
           {demoTableCode && (
             <Link
               href={`/t/${demoTableCode}`}
+              prefetch={false}
               target="_blank"
               className={buttonClass("secondary", "sm")}
             >
@@ -987,7 +989,7 @@ export function VenueOrders({
             type="button"
             onClick={() => setTab(entry.key)}
             className={cn(
-              "flex min-h-9 shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition",
+              "flex min-h-10 shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition",
               tab === entry.key
                 ? "bg-forest-deep text-cream"
                 : "text-ink/45 hover:bg-white/60 hover:text-ink",

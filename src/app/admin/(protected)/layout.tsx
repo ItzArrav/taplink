@@ -50,7 +50,7 @@ export default async function AdminLayout({
                 className={buttonClass(
                   "dark-outline",
                   "sm",
-                  "h-9 border-cream/15 px-3 text-cream/70",
+                  "h-10 border-cream/15 px-3 text-cream/70",
                 )}
               >
                 <LogOutIcon className="h-3.5 w-3.5" />

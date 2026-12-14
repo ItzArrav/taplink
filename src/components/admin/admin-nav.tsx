@@ -33,7 +33,7 @@ export function AdminNav() {
 
   return (
     <nav
-      className="flex items-center gap-1 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      className="flex flex-wrap items-center gap-1 pb-1"
       aria-label="Admin navigation"
     >
       {LINKS.map((link) => {
@@ -49,6 +49,7 @@ export function AdminNav() {
           <Link
             key={link.href}
             href={link.href}
+            prefetch={false}
             className={cn(
               "inline-flex shrink-0 items-center gap-2 rounded-full px-3.5 py-2 text-xs font-semibold transition",
               active

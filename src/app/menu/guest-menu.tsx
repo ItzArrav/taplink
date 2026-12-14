@@ -182,6 +182,10 @@ export function GuestMenu({ context }: { context: GuestContext }) {
   const [utr, setUtr] = useState("");
   const [toast, setToast] = useState<Toast | null>(null);
   const [servicePending, setServicePending] = useState<string | null>(null);
+  const [serviceSent, setServiceSent] = useState<string | null>(null);
+  const [qrStatus, setQrStatus] = useState<"loading" | "ready" | "error">(
+    "loading",
+  );
   const [submitting, setSubmitting] = useState(false);
   const [paying, setPaying] = useState(false);
 
@@ -282,6 +286,10 @@ export function GuestMenu({ context }: { context: GuestContext }) {
   }, [toast]);
 
   useEffect(() => {
+    if (payment) setQrStatus("loading");
+  }, [payment]);
+
+  useEffect(() => {
     if (!cartOpen && !payment) return;
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -346,8 +354,15 @@ export function GuestMenu({ context }: { context: GuestContext }) {
 
   async function handleService(type: ServiceRequestType) {
     setServicePending(type);
+    setServiceSent(null);
     const result = await requestGuestService(type);
     setServicePending(null);
+    if (result.ok) {
+      setServiceSent(type);
+      window.setTimeout(() => {
+        setServiceSent((current) => (current === type ? null : current));
+      }, 2500);
+    }
     setToast(
       result.ok
         ? {
@@ -500,7 +515,9 @@ export function GuestMenu({ context }: { context: GuestContext }) {
                 >
                   {servicePending === action.type
                     ? "Sending…"
-                    : action.label}
+                    : serviceSent === action.type
+                      ? "Sent ✓"
+                      : action.label}
                 </button>
               ))}
             </div>
@@ -742,13 +759,13 @@ export function GuestMenu({ context }: { context: GuestContext }) {
                             {item.available && (
                               <div className="absolute inset-x-2 bottom-2">
                                 {quantity > 0 ? (
-                                  <div className="flex h-9 items-center justify-between rounded-md border border-ink/10 bg-white px-1.5">
+                                  <div className="flex h-11 items-center justify-between rounded-md border border-ink/10 bg-white px-1">
                                     <button
                                       type="button"
                                       onClick={() =>
                                         changeQuantity(item.id, -1)
                                       }
-                                      className="grid h-8 w-8 place-items-center rounded-full text-lg leading-none text-forest transition hover:bg-forest/10"
+                                      className="grid h-10 w-10 place-items-center rounded-md text-lg leading-none text-forest transition hover:bg-forest/10"
                                       aria-label={`Remove one ${item.name}`}
                                     >
                                       −
@@ -761,7 +778,7 @@ export function GuestMenu({ context }: { context: GuestContext }) {
                                       onClick={() =>
                                         changeQuantity(item.id, 1)
                                       }
-                                      className="grid h-8 w-8 place-items-center rounded-full text-forest transition hover:bg-forest/10"
+                                      className="grid h-10 w-10 place-items-center rounded-md text-forest transition hover:bg-forest/10"
                                       aria-label={`Add one ${item.name}`}
                                     >
                                       <PlusIcon className="h-3.5 w-3.5" />
@@ -771,7 +788,7 @@ export function GuestMenu({ context }: { context: GuestContext }) {
                                   <button
                                     type="button"
                                     onClick={() => changeQuantity(item.id, 1)}
-                                    className="h-9 w-full rounded-md bg-forest text-[0.7rem] font-medium text-cream transition hover:bg-forest-deep"
+                                    className="h-10 w-full rounded-md bg-forest text-[0.7rem] font-medium text-cream transition hover:bg-forest-deep"
                                     aria-label={`Add ${item.name} to order`}
                                   >
                                     Add
@@ -897,11 +914,11 @@ export function GuestMenu({ context }: { context: GuestContext }) {
                             {money(item.price * quantity, currency)}
                           </p>
                         </div>
-                        <div className="flex h-9 items-center gap-1 rounded-md border border-ink/10 bg-white px-1">
+                        <div className="flex h-11 items-center gap-1 rounded-md border border-ink/10 bg-white px-1">
                           <button
                             type="button"
                             onClick={() => changeQuantity(item.id, -1)}
-                            className="grid h-8 w-8 place-items-center rounded-full text-lg text-forest"
+                            className="grid h-10 w-10 place-items-center rounded-md text-lg text-forest"
                             aria-label={`Remove one ${item.name}`}
                           >
                             −
@@ -912,7 +929,7 @@ export function GuestMenu({ context }: { context: GuestContext }) {
                           <button
                             type="button"
                             onClick={() => changeQuantity(item.id, 1)}
-                            className="grid h-8 w-8 place-items-center rounded-full text-forest"
+                            className="grid h-10 w-10 place-items-center rounded-md text-forest"
                             aria-label={`Add one ${item.name}`}
                           >
                             <PlusIcon className="h-3 w-3" />
@@ -928,7 +945,7 @@ export function GuestMenu({ context }: { context: GuestContext }) {
                           }))
                         }
                         placeholder="Add a note (less spicy, no onion…)"
-                        className="mt-2 w-full rounded-xl border border-ink/10 bg-white/60 px-3 py-2 text-[0.7rem] text-ink outline-none placeholder:text-ink/30 focus:border-forest/40"
+                        className="mt-2 min-h-10 w-full rounded-lg border border-ink/10 bg-white/60 px-3 py-2 text-[0.7rem] text-ink outline-none placeholder:text-ink/30 focus:border-forest/40"
                       />
                     </div>
                   ))}
@@ -1034,7 +1051,7 @@ export function GuestMenu({ context }: { context: GuestContext }) {
               <button
                 type="button"
                 onClick={() => setPayment(null)}
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-ink/10 bg-paper text-lg text-ink/45"
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-ink/10 bg-paper text-lg text-ink/45"
                 aria-label="Close payment"
               >
                 ×
@@ -1043,14 +1060,30 @@ export function GuestMenu({ context }: { context: GuestContext }) {
 
             {upiUri ? (
               <>
-                <div className="mx-auto mt-5 w-fit rounded-2xl border border-ink/10 bg-white p-3">
-                  <Image
-                    src={`/api/qr?value=${encodeURIComponent(upiUri)}`}
-                    alt={`UPI QR code for ${money(payment.total, currency)}`}
-                    width={190}
-                    height={190}
-                    unoptimized
-                  />
+                <div className="relative mx-auto mt-5 grid h-[214px] w-[214px] place-items-center rounded-lg border border-ink/10 bg-white p-3">
+                  {qrStatus === "loading" && (
+                    <span className="absolute inset-0 grid place-items-center text-xs text-ink/40">
+                      Loading QR…
+                    </span>
+                  )}
+                  {qrStatus === "error" ? (
+                    <span className="px-3 text-center text-xs leading-relaxed text-coral-deep">
+                      Couldn&apos;t load the QR code. Use “Open UPI app” below
+                      or ask staff.
+                    </span>
+                  ) : (
+                    <Image
+                      key={payment.id}
+                      src={`/api/qr?value=${encodeURIComponent(upiUri)}&format=svg`}
+                      alt={`UPI QR code for ${money(payment.total, currency)}`}
+                      width={190}
+                      height={190}
+                      unoptimized
+                      className={qrStatus === "loading" ? "opacity-0" : "opacity-100"}
+                      onLoad={() => setQrStatus("ready")}
+                      onError={() => setQrStatus("error")}
+                    />
+                  )}
                 </div>
                 <a
                   href={upiUri}

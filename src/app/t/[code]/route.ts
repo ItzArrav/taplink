@@ -46,8 +46,9 @@ export async function GET(
   }
 
   let session: Awaited<ReturnType<typeof startGuestSession>>;
+  const existingToken = request.cookies.get(GUEST_COOKIE)?.value ?? null;
   try {
-    session = await startGuestSession(code);
+    session = await startGuestSession(code, existingToken);
   } catch (error) {
     console.error("Could not start guest session", error);
     session = null;
@@ -65,13 +66,15 @@ export async function GET(
     headers: { "Cache-Control": "no-store" },
   });
 
-  response.cookies.set(GUEST_COOKIE, session.token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: await secureCookies(request),
-    path: "/",
-    maxAge: GUEST_COOKIE_MAX_AGE,
-  });
+  if (!session.reused) {
+    response.cookies.set(GUEST_COOKIE, session.token, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: await secureCookies(request),
+      path: "/",
+      maxAge: GUEST_COOKIE_MAX_AGE,
+    });
+  }
 
   return response;
 }
