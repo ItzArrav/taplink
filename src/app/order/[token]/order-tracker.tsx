@@ -179,6 +179,35 @@ export function OrderTracker({
     return () => window.clearTimeout(timer);
   }, [readyBanner]);
 
+  async function disableAlerts() {
+    try {
+      if (
+        "serviceWorker" in navigator &&
+        "PushManager" in window
+      ) {
+        const registration = await navigator.serviceWorker.getRegistration();
+        const subscription = await registration?.pushManager.getSubscription();
+        if (subscription) {
+          await fetch(`/api/order/${token}/push`, {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ endpoint: subscription.endpoint }),
+          }).catch(() => {});
+          await subscription.unsubscribe().catch(() => {});
+        }
+      }
+    } catch {
+      // Fall through to clearing local state.
+    }
+    setPushSubscribed(false);
+    setAlertsEnabled(false);
+    try {
+      localStorage.removeItem("tl_order_alerts");
+    } catch {
+      // Ignore storage failures.
+    }
+  }
+
   async function enableAlerts() {
     if (
       pushEnabled &&
@@ -445,7 +474,13 @@ export function OrderTracker({
                   : "This browser will notify you while the page is open."}
               </p>
             </div>
-            <span className="text-[13px] text-forest">✓</span>
+            <button
+              type="button"
+              onClick={() => void disableAlerts()}
+              className="shrink-0 text-[13px] font-medium text-ink/45 transition hover:text-ink"
+            >
+              Turn off
+            </button>
           </div>
         ) : (
           <button
