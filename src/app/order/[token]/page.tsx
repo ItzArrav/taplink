@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { OrderTracker, type OrderTrackData } from "./order-tracker";
 
@@ -71,16 +70,12 @@ export default async function OrderTrackingPage({
   };
 
   return (
-    <main className="container-page flex min-h-[100dvh] max-w-lg flex-col justify-center py-8">
-      {order.table.code && (
-        <Link
-          href={`/t/${order.table.code}`}
-          className="mb-3 inline-flex items-center gap-1 text-xs font-semibold text-ink/40 transition hover:text-ink"
-        >
-          ← Back to menu
-        </Link>
-      )}
-      <OrderTracker token={token} initial={data} />
+    <main className="min-h-[100dvh] bg-white">
+      <OrderTracker
+        token={token}
+        initial={data}
+        tableCode={order.table.code}
+      />
     </main>
   );
 }

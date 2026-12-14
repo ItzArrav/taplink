@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useLivePoll } from "@/hooks/use-live-poll";
-import { buttonClass } from "@/components/ui/styles";
 import { cn } from "@/lib/cn";
 import type { OrderStatus } from "@/types/database";
 
@@ -23,16 +23,16 @@ export type OrderTrackData = {
 };
 
 const STEPS: Array<{ key: OrderStatus; label: string }> = [
-  { key: "received", label: "Order received" },
+  { key: "received", label: "Received" },
   { key: "preparing", label: "Preparing" },
-  { key: "ready", label: "Ready to serve" },
+  { key: "ready", label: "Ready" },
   { key: "served", label: "Served" },
 ];
 
 function formatTime(value: string | null): string {
   if (!value) return "";
   return new Intl.DateTimeFormat("en-IN", {
-    hour: "2-digit",
+    hour: "numeric",
     minute: "2-digit",
   }).format(new Date(value));
 }
@@ -48,9 +48,11 @@ function money(value: number, currency: string): string {
 export function OrderTracker({
   token,
   initial,
+  tableCode,
 }: {
   token: string;
   initial: OrderTrackData;
+  tableCode: string | null;
 }) {
   const [data, setData] = useState(initial);
   const [alertsEnabled, setAlertsEnabled] = useState(false);
@@ -144,7 +146,16 @@ export function OrderTracker({
     }
   }
 
-  const currentIndex = STEPS.findIndex((step) => step.key === data.status);
+  const cancelled = data.status === "cancelled";
+  const currentIndex = cancelled
+    ? -1
+    : data.status === "completed"
+      ? STEPS.length - 1
+      : Math.max(
+          0,
+          STEPS.findIndex((step) => step.key === data.status),
+        );
+
   const stepTimes: Record<string, string | null> = {
     received:
       data.events.find((event) => event.status === "received")?.at ??
@@ -158,177 +169,197 @@ export function OrderTracker({
       data.events.find((event) => event.status === "served")?.at ??
       data.servedAt,
   };
-  const cancelled = data.status === "cancelled";
+
+  const statusCopy: Record<
+    OrderStatus,
+    { title: string; detail: string }
+  > = {
+    received: {
+      title: "Order received",
+      detail: `Sent to the kitchen at ${formatTime(stepTimes.received)}.`,
+    },
+    preparing: {
+      title: "Preparing your order",
+      detail: `Started at ${formatTime(stepTimes.preparing)}.`,
+    },
+    ready: {
+      title: "Ready to serve",
+      detail: `A waiter is bringing order #${data.orderNo} to your table.`,
+    },
+    served: {
+      title: "Served",
+      detail: "Enjoy your meal.",
+    },
+    completed: {
+      title: "Completed",
+      detail: "This order is closed.",
+    },
+    cancelled: {
+      title: "Order cancelled",
+      detail: "Please speak to staff if you were charged.",
+    },
+  };
+  const copy = statusCopy[data.status];
 
   return (
-    <div className="relative">
+    <div className="mx-auto w-full max-w-md px-5">
       {readyBanner && (
         <div
           role="status"
           aria-live="assertive"
-          className="sticky top-3 z-20 mb-4 flex items-start gap-3 rounded-2xl border border-forest/25 bg-lime px-4 py-3 text-forest-deep shadow-lift"
+          className="sticky top-0 z-20 -mx-5 border-b border-forest/20 bg-forest px-5 py-3 text-cream"
         >
-          <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-forest-deep text-lime">
-            ✓
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-bold">Your food is ready.</p>
-            <p className="mt-0.5 text-xs leading-relaxed text-forest-deep/70">
-              Order #{data.orderNo} · {data.venue.name} · {data.table}.
-              Your waiter is bringing it over.
-            </p>
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <p className="text-sm font-semibold">Your food is ready</p>
+              <p className="mt-0.5 text-[13px] leading-snug text-cream/70">
+                A waiter is bringing order #{data.orderNo} to {data.table}.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setReadyBanner(false)}
+              aria-label="Dismiss ready alert"
+              className="-mr-1 -mt-1 grid h-8 w-8 shrink-0 place-items-center text-lg leading-none text-cream/60 transition hover:text-cream"
+            >
+              ×
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => setReadyBanner(false)}
-            aria-label="Dismiss ready alert"
-            className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-forest-deep/50 hover:bg-forest-deep/10 hover:text-forest-deep"
-          >
-            ×
-          </button>
         </div>
       )}
 
-      <div className="overflow-hidden rounded-[2rem] border border-ink/10 bg-paper shadow-lift">
-        <div className="relative overflow-hidden bg-forest-deep px-5 pb-8 pt-6 text-cream sm:px-6">
-          <div className="pointer-events-none absolute inset-0 bg-dot-grid-light opacity-20" />
-          <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-lime/15 blur-3xl" />
-          <div className="relative flex items-start justify-between gap-4">
-            <div>
-              <p className="text-[0.6rem] font-bold uppercase tracking-[0.18em] text-lime/70">
-                Order tracking
-              </p>
-              <h1 className="mt-1 font-display text-3xl leading-tight">
-                {data.venue.name}
-              </h1>
-              <p className="mt-1 text-xs text-cream/55">
-                Order #{data.orderNo} · {data.table}
-              </p>
-            </div>
-            <span className="rounded-full border border-cream/15 px-2.5 py-1 text-[0.58rem] font-bold uppercase tracking-[0.1em] text-cream/60">
-              {cancelled ? "Cancelled" : STEPS[currentIndex]?.label ?? data.status}
-            </span>
-          </div>
-        </div>
+      <header className="flex h-12 items-center justify-between border-b border-ink/10">
+        {tableCode ? (
+          <Link
+            href={`/t/${tableCode}`}
+            className="text-[13px] font-medium text-ink/55 transition hover:text-ink"
+          >
+            ← Menu
+          </Link>
+        ) : (
+          <span />
+        )}
+        <span className="font-mono text-[11px] text-ink/40">
+          Order #{data.orderNo}
+        </span>
+      </header>
 
-        <div className="px-5 py-5 sm:px-6">
-          <div className="flex items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-2 text-[0.65rem] font-bold uppercase tracking-[0.12em] text-ink/40">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-forest opacity-60" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-forest" />
-              </span>
-              Live
-            </span>
-            <span className="text-[0.65rem] font-semibold text-ink/40">
-              Updated {formatTime(data.updatedAt)}
-            </span>
-          </div>
+      <section className="pt-7">
+        <p className="text-[13px] text-ink/50">
+          {data.venue.name} · {data.table}
+        </p>
+        <h1 className="mt-1.5 font-sans text-[27px] font-semibold leading-tight tracking-[-0.02em] text-ink">
+          {copy.title}
+        </h1>
+        <p className="mt-1 text-sm leading-relaxed text-ink/55">{copy.detail}</p>
+      </section>
 
-          <ol className="mt-5 space-y-0">
-            {STEPS.map((step, index) => {
-              const done = currentIndex >= index && !cancelled;
-              const current = currentIndex === index && !cancelled;
-              return (
-                <li key={step.key} className="flex gap-3">
-                  <div className="flex flex-col items-center">
-                    <span
-                      className={cn(
-                        "grid h-7 w-7 shrink-0 place-items-center rounded-full border text-[0.65rem] font-bold",
-                        done
-                          ? "border-forest bg-forest text-cream"
-                          : "border-ink/15 bg-white text-ink/30",
-                        current && "ring-4 ring-forest/15",
-                      )}
-                    >
-                      {done ? "✓" : index + 1}
-                    </span>
-                    {index < STEPS.length - 1 && (
-                      <span
-                        className={cn(
-                          "my-1 h-8 w-px",
-                          currentIndex > index ? "bg-forest" : "bg-ink/10",
-                        )}
-                      />
-                    )}
-                  </div>
-                  <div className="pb-4">
-                    <p
-                      className={cn(
-                        "text-sm font-semibold",
-                        done ? "text-ink" : "text-ink/40",
-                      )}
-                    >
-                      {step.label}
-                    </p>
-                    <p className="mt-0.5 text-[0.68rem] text-ink/35">
-                      {stepTimes[step.key]
-                        ? formatTime(stepTimes[step.key])
-                        : done
-                          ? "Done"
-                          : "Waiting"}
-                    </p>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-
-          {cancelled && (
-            <p className="mt-2 rounded-2xl border border-coral/20 bg-coral/[0.06] px-4 py-3 text-xs leading-relaxed text-coral-deep">
-              This order was cancelled by the restaurant. Please speak to the
-              staff if you were charged.
-            </p>
-          )}
-
-          <div className="mt-4 rounded-2xl border border-ink/10 bg-cream/40 p-4">
-            <ul className="space-y-1.5">
-              {data.items.map((item, index) => (
-                <li
-                  key={`${item.name}-${index}`}
-                  className="flex justify-between gap-3 text-sm text-ink/70"
+      {!cancelled && (
+        <ol className="mt-8 grid grid-cols-4 gap-1.5">
+          {STEPS.map((step, index) => {
+            const done = index < currentIndex;
+            const current = index === currentIndex;
+            return (
+              <li key={step.key}>
+                <div
+                  className={cn(
+                    "h-[3px] rounded-full",
+                    current
+                      ? "bg-forest"
+                      : done
+                        ? "bg-forest/35"
+                        : "bg-ink/10",
+                  )}
+                />
+                <p
+                  className={cn(
+                    "mt-2 text-[11px] font-medium leading-tight",
+                    current
+                      ? "text-ink"
+                      : done
+                        ? "text-ink/60"
+                        : "text-ink/35",
+                  )}
                 >
-                  <span>
-                    {item.quantity}× {item.name}
-                  </span>
-                  <span className="tabular-nums text-ink/50">
-                    {money(item.price * item.quantity, data.currency)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-3 flex justify-between border-t border-ink/10 pt-2 text-sm font-bold text-ink">
-              <span>Total</span>
-              <span className="tabular-nums">
-                {money(data.total, data.currency)}
-              </span>
-            </div>
-          </div>
+                  {step.label}
+                </p>
+                <p className="mt-0.5 font-mono text-[10px] leading-tight text-ink/35">
+                  {stepTimes[step.key]
+                    ? formatTime(stepTimes[step.key])
+                    : "—"}
+                </p>
+              </li>
+            );
+          })}
+        </ol>
+      )}
 
-          <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-[0.68rem] leading-relaxed text-ink/40">
-              Keep this page open for live updates, or save the link to reopen.
-            </p>
-            {alertsEnabled ? (
-              <span className="inline-flex items-center gap-1.5 text-[0.68rem] font-semibold text-forest">
-                ✓ Alerts on
+      {cancelled && (
+        <p className="mt-6 border-l-2 border-coral/50 pl-3 text-[13px] leading-relaxed text-ink/60">
+          This order was cancelled by the restaurant before it was served.
+        </p>
+      )}
+
+      <p className="mt-4 text-[11px] text-ink/45">
+        Updated {formatTime(data.updatedAt)} · refreshes automatically
+      </p>
+
+      <section className="mt-9">
+        <h2 className="font-sans text-xs font-medium text-ink/40">Order</h2>
+        <ul className="mt-2">
+          {data.items.map((item, index) => (
+            <li
+              key={`${item.name}-${index}`}
+              className="flex justify-between gap-4 border-b border-ink/[0.07] py-2.5 text-sm text-ink/75 last:border-0"
+            >
+              <span className="min-w-0">
+                {item.quantity} × {item.name}
               </span>
-            ) : (
-              <button
-                type="button"
-                onClick={enableAlerts}
-                className={buttonClass("secondary", "sm")}
-              >
-                Enable ready alerts
-              </button>
-            )}
-          </div>
+              <span className="shrink-0 font-mono text-[13px] tabular-nums text-ink/55">
+                {money(item.price * item.quantity, data.currency)}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-1 flex justify-between gap-4 border-t border-ink/10 pt-3 text-sm font-semibold text-ink">
+          <span>Total</span>
+          <span className="font-mono text-[13px] tabular-nums">
+            {money(data.total, data.currency)}
+          </span>
         </div>
+      </section>
+
+      <div className="mt-8">
+        {alertsEnabled ? (
+          <div className="flex items-center justify-between border border-ink/10 px-4 py-3">
+            <div>
+              <p className="text-sm font-medium text-ink">Ready alerts on</p>
+              <p className="mt-0.5 text-xs text-ink/45">
+                This browser will notify you when the order is ready.
+              </p>
+            </div>
+            <span className="text-[13px] text-forest">✓</span>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={enableAlerts}
+            className="flex w-full items-center justify-between gap-4 border border-ink/15 px-4 py-3 text-left transition hover:border-ink/25"
+          >
+            <span>
+              <span className="block text-sm font-medium text-ink">
+                Notify me when it&rsquo;s ready
+              </span>
+              <span className="mt-0.5 block text-xs text-ink/45">
+                Works while this page is open.
+              </span>
+            </span>
+            <span className="shrink-0 text-[13px] text-forest">Turn on</span>
+          </button>
+        )}
       </div>
 
-      <p className="mt-4 text-center text-[0.65rem] font-semibold text-ink/35">
-        TapLink · one permanent tap
-      </p>
+      <p className="mt-10 text-[11px] text-ink/35">TapLink</p>
     </div>
   );
 }
