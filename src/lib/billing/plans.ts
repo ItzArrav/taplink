@@ -15,9 +15,9 @@ export const PLAN_DEFINITIONS: Record<PlanTier, PlanDefinition> = {
     tier: "starter",
     name: "Starter",
     tagline: "For one counter, one card, one clean first impression.",
-    monthlyPrice: 499,
-    annualPrice: 4499,
-    monthlyEquivalent: Math.round(4499 / 12),
+    monthlyPrice: 59,
+    annualPrice: 599,
+    monthlyEquivalent: Math.round(599 / 12),
     linkLimit: PLAN_LINK_LIMITS.starter,
     features: [
       "3 dynamic links",

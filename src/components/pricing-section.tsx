@@ -30,7 +30,7 @@ export function PricingSection() {
               <p className="text-xs font-semibold text-coral">
                 Simple pricing
               </p>
-              <h2 className="mt-3 max-w-xl text-balance text-4xl leading-[1.02] text-ink">
+              <h2 className="mt-3 max-w-xl text-balance text-3xl leading-tight text-ink sm:text-4xl">
                 One small price for every tap.
               </h2>
               <p className="mt-4 max-w-md text-pretty text-sm leading-relaxed text-ink/60">
@@ -41,7 +41,7 @@ export function PricingSection() {
 
             <div className="flex flex-col items-start gap-3 sm:items-end">
               <div
-                className="flex rounded-full border border-ink/10 bg-white/70 p-1"
+                className="flex rounded-lg border border-ink/10 bg-paper p-1"
                 role="group"
                 aria-label="Billing cycle"
               >
@@ -52,9 +52,9 @@ export function PricingSection() {
                     onClick={() => setCycle(option)}
                     aria-pressed={cycle === option}
                     className={cn(
-                      "rounded-full px-4 py-1.5 text-xs font-semibold capitalize transition",
+                      "rounded-md px-4 py-1.5 text-xs font-medium capitalize transition",
                       cycle === option
-                        ? "bg-ink text-cream shadow-sm"
+                        ? "bg-forest-deep text-cream"
                         : "text-ink/60 hover:text-ink",
                     )}
                   >
@@ -183,6 +183,75 @@ export function PricingSection() {
               </Reveal>
             );
           })}
+        </div>
+
+        <div className="mt-10">
+          <p className="text-xs font-medium text-ink/40">Also part of TapLink</p>
+          <h3 className="mt-1 text-xl font-semibold text-ink">
+            Hardware, renewals, resellers and enterprise.
+          </h3>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              {
+                label: "Hardware",
+                price: "From ₹149",
+                detail:
+                  "NFC cards, table standees and keychains, programmed before dispatch.",
+                cta: "Shop hardware",
+                href: "/shop",
+              },
+              {
+                label: "Card renewal",
+                price: "₹50 / year",
+                detail:
+                  "Per card after the two-year license included with every TapLink card.",
+                cta: "Included with every card",
+              },
+              {
+                label: "Reseller portal",
+                price: "Monthly fee",
+                detail:
+                  "For print shops and agencies issuing cards for their own clients.",
+                cta: "Reseller program",
+                href: "/reseller",
+              },
+              {
+                label: "Enterprise white-label",
+                price: "One-time + AMC",
+                detail:
+                  "Branded deployment with your domain, plus annual support.",
+                cta: "Available on request",
+              },
+            ].map((item) => (
+              <div
+                key={item.label}
+                className="flex flex-col rounded-xl border border-ink/10 bg-paper p-5"
+              >
+                <p className="text-[13px] font-medium text-ink/45">
+                  {item.label}
+                </p>
+                <p className="mt-2 text-lg font-semibold text-ink">
+                  {item.price}
+                </p>
+                <p className="mt-1 flex-1 text-xs leading-relaxed text-ink/50">
+                  {item.detail}
+                </p>
+                {item.href ? (
+                  <Link
+                    href={item.href}
+                    className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-medium text-forest transition hover:text-forest-deep"
+                  >
+                    {item.cta}
+                    <ArrowRightIcon className="h-3.5 w-3.5" />
+                  </Link>
+                ) : (
+                  <p className="mt-3 text-[13px] font-medium text-ink/45">
+                    {item.cta}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
         </div>
 
         <Reveal delay={120}>
