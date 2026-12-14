@@ -16,6 +16,8 @@ import {
   checkMagicLinkCooldown,
 } from "@/lib/rate-limit";
 import { sendMagicLinkEmail } from "@/lib/email";
+import { setPending2faCookie } from "@/lib/two-factor";
+import { isTotpConfigured } from "@/lib/totp";
 import { getBaseUrl } from "@/lib/app-url";
 import { sanitizeNextPath } from "@/lib/safe-next";
 import {
@@ -156,12 +158,14 @@ export async function signInWithPassword(
     };
   }
 
+  let pending2fa = false;
+
   try {
     const user = await prisma.user.findUnique({
       where: { email },
     });
 
-    if (!user || !user.passwordHash) {
+    if (!user || !user.passwordHash || user.deletedAt) {
       return {
         status: "error",
         message: "Email or password is incorrect.",
@@ -176,12 +180,28 @@ export async function signInWithPassword(
       };
     }
 
-    await createSession(user.id);
     if (user.role === "superadmin") {
-      await notifyOps("admin_login", {
+      if (!isTotpConfigured()) {
+        return {
+          status: "error",
+          message:
+            "Two-factor authentication is not configured for this deployment. Set TOTP_ENCRYPTION_KEY before signing in as a superadmin.",
+        };
+      }
+      const pendingSet = await setPending2faCookie(user.id, next);
+      if (!pendingSet) {
+        return {
+          status: "error",
+          message: "Could not start two-factor verification. Please try again.",
+        };
+      }
+      await notifyOps("admin_2fa_pending", {
         email: user.email,
         method: "password",
       });
+      pending2fa = true;
+    } else {
+      await createSession(user.id);
     }
   } catch (error) {
     console.error("Password sign-in exception", error);
@@ -191,5 +211,5 @@ export async function signInWithPassword(
     };
   }
 
-  redirect(next);
+  redirect(pending2fa ? "/login/2fa" : next);
 }

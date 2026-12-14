@@ -46,6 +46,17 @@ function money(value: number, currency: string): string {
   }).format(value);
 }
 
+function urlBase64ToUint8Array(base64String: string) {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const rawData = window.atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+  for (let index = 0; index < rawData.length; index += 1) {
+    outputArray[index] = rawData.charCodeAt(index);
+  }
+  return outputArray;
+}
+
 export function OrderTracker({
   token,
   initial,
@@ -57,13 +68,52 @@ export function OrderTracker({
 }) {
   const [data, setData] = useState(initial);
   const [alertsEnabled, setAlertsEnabled] = useState(false);
+  const [pushEnabled, setPushEnabled] = useState(false);
+  const [pushKey, setPushKey] = useState<string | null>(null);
+  const [pushSubscribed, setPushSubscribed] = useState(false);
   const [readyBanner, setReadyBanner] = useState(false);
   const statusRef = useRef(initial.status);
   const alertsRef = useRef(false);
+  const pushSubscribedRef = useRef(false);
 
   useEffect(() => {
     alertsRef.current = alertsEnabled;
   }, [alertsEnabled]);
+
+  useEffect(() => {
+    pushSubscribedRef.current = pushSubscribed;
+  }, [pushSubscribed]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`/api/order/${token}/push`, { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then(async (config: { configured?: boolean; publicKey?: string } | null) => {
+        if (cancelled || !config?.configured || !config.publicKey) return;
+        setPushEnabled(true);
+        setPushKey(config.publicKey);
+        if (
+          typeof Notification !== "undefined" &&
+          Notification.permission === "granted" &&
+          "serviceWorker" in navigator
+        ) {
+          try {
+            const registration = await navigator.serviceWorker.getRegistration();
+            const existing = await registration?.pushManager.getSubscription();
+            if (existing) {
+              setPushSubscribed(true);
+              setAlertsEnabled(true);
+            }
+          } catch {
+            // Push support is optional.
+          }
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [token]);
 
   useEffect(() => {
     try {
@@ -97,6 +147,7 @@ export function OrderTracker({
 
         if (
           alertsRef.current &&
+          !pushSubscribedRef.current &&
           typeof Notification !== "undefined" &&
           Notification.permission === "granted"
         ) {
@@ -129,6 +180,55 @@ export function OrderTracker({
   }, [readyBanner]);
 
   async function enableAlerts() {
+    if (
+      pushEnabled &&
+      pushKey &&
+      typeof Notification !== "undefined" &&
+      "serviceWorker" in navigator &&
+      "PushManager" in window
+    ) {
+      try {
+        const permission = await Notification.requestPermission();
+        if (permission !== "granted") return;
+
+        await navigator.serviceWorker.register("/sw.js");
+        const registration = await navigator.serviceWorker.ready;
+        let subscription = await registration.pushManager.getSubscription();
+        if (!subscription) {
+          subscription = await registration.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(pushKey),
+          });
+        }
+        const json = subscription.toJSON();
+        const response = await fetch(`/api/order/${token}/push`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            subscription: {
+              endpoint: subscription.endpoint,
+              keys: {
+                p256dh: json.keys?.p256dh ?? "",
+                auth: json.keys?.auth ?? "",
+              },
+            },
+          }),
+        });
+        if (!response.ok) throw new Error("push subscription failed");
+
+        setPushSubscribed(true);
+        setAlertsEnabled(true);
+        try {
+          localStorage.setItem("tl_order_alerts", "1");
+        } catch {
+          // Ignore storage failures.
+        }
+        return;
+      } catch (error) {
+        console.warn("Push setup failed, using foreground alerts", error);
+      }
+    }
+
     if (typeof Notification === "undefined") {
       setAlertsEnabled(true);
       try {
@@ -340,7 +440,9 @@ export function OrderTracker({
             <div>
               <p className="text-sm font-medium text-ink">Ready alerts on</p>
               <p className="mt-0.5 text-xs text-ink/45">
-                This browser will notify you when the order is ready.
+                {pushSubscribed
+                  ? "Push alerts will reach this browser even when this page is closed."
+                  : "This browser will notify you while the page is open."}
               </p>
             </div>
             <span className="text-[13px] text-forest">✓</span>
@@ -356,7 +458,9 @@ export function OrderTracker({
                 Notify me when it&rsquo;s ready
               </span>
               <span className="mt-0.5 block text-xs text-ink/45">
-                Works while this page is open.
+                {pushEnabled
+                  ? "Works even when this page is closed."
+                  : "Works while this page is open."}
               </span>
             </span>
             <span className="shrink-0 text-[13px] text-forest">Turn on</span>

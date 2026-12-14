@@ -14,6 +14,10 @@ model User {
   email        String   @unique
   passwordHash String?
   role         String   @default("owner")
+  totpSecret   String?  @map("totp_secret")
+  totpEnabledAt DateTime? @map("totp_enabled_at")
+  totpRecoveryCodes Json? @map("totp_recovery_codes") @db.JsonB
+  deletedAt    DateTime? @map("deleted_at")
   createdAt    DateTime @default(now()) @map("created_at")
 
   sessions      Session[]
@@ -46,6 +50,7 @@ enum SubscriptionStatus {
   active
   past_due
   paused
+  cancelled
 
   @@map("subscription_status")
 }
@@ -217,6 +222,7 @@ model Card {
 
   owner User?  @relation(fields: [ownerId], references: [id], onDelete: SetNull)
   scans Scan[]
+  renewalReminders CardRenewalReminder[]
 
   @@index([ownerId])
   @@index([status])
@@ -456,6 +462,7 @@ model Order {
   session         GuestSession     @relation(fields: [sessionId], references: [id], onDelete: Cascade)
   items           OrderItem[]
   statusEvents    OrderStatusEvent[]
+  pushSubscriptions PushSubscription[]
   aggregatorOrder AggregatorOrder?
 
   @@index([venueId, createdAt(sort: Desc)])
@@ -715,4 +722,59 @@ model AbuseReport {
 
   @@index([status, createdAt(sort: Desc)])
   @@map("abuse_reports")
+}
+
+model PushSubscription {
+  id         String    @id @default(uuid()) @db.Uuid
+  orderId    String    @map("order_id") @db.Uuid
+  endpoint   String    @unique
+  p256dh     String
+  auth       String
+  userAgent  String?   @map("user_agent")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  lastUsedAt DateTime? @map("last_used_at")
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@map("push_subscriptions")
+}
+
+model CardRenewalReminder {
+  id       String   @id @default(uuid()) @db.Uuid
+  cardId   String   @map("card_id") @db.Uuid
+  kind     String
+  cycleKey String   @map("cycle_key")
+  recipient String
+  sentAt   DateTime @default(now()) @map("sent_at")
+
+  card Card @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  @@unique([cardId, kind, cycleKey])
+  @@index([sentAt])
+  @@map("card_renewal_reminders")
+}
+
+model PaymentReconciliationCursor {
+  key      String   @id
+  cursorAt DateTime @map("cursor_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@map("payment_reconciliation_cursors")
+}
+
+model PaymentReconciliationIssue {
+  id         String    @id @default(uuid()) @db.Uuid
+  provider   String    @default("razorpay")
+  entityType String    @map("entity_type")
+  entityId   String    @map("entity_id")
+  issue      String
+  details    Json?     @db.JsonB
+  resolvedAt DateTime? @map("resolved_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  @@unique([provider, entityType, entityId, issue])
+  @@index([createdAt(sort: Desc)])
+  @@map("payment_reconciliation_issues")
 }

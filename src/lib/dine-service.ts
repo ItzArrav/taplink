@@ -7,6 +7,7 @@ import { normalizeHttpUrl } from "@/lib/urls";
 import { notifyBillSettled, notifyOrderPlaced } from "@/lib/notifications";
 import { dispatchAggregatorStatus } from "@/lib/aggregators";
 import { isReusableGuestSession } from "@/lib/guest-session-reuse";
+import { pushOrderStatus } from "@/lib/push";
 import type {
   BillItemSnapshot,
   GuestContext,
@@ -847,6 +848,10 @@ export async function staffUpdateOrder(
       console.error("Aggregator callback failed", error);
     });
   }
+
+  await pushOrderStatus(order.id, status).catch((error) => {
+    console.error("Order push failed", error);
+  });
 
   return { ok: true, status };
 }

@@ -5,6 +5,7 @@ export const SUBSCRIPTION_STATUSES = [
   "active",
   "past_due",
   "paused",
+  "cancelled",
 ] as const;
 
 export type PlanTier = (typeof PLAN_TIERS)[number];

@@ -8,7 +8,6 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/db";
 import { secureCookies } from "@/lib/cookie-security";
 import { clientIpFromHeaders } from "@/lib/device";
-import { notifyOps } from "@/lib/ops-alerts";
 import { getRequestContext } from "@/lib/request-context";
 import {
   hasProfileVenuePermission,
@@ -71,6 +70,11 @@ export async function getAuthUser(): Promise<AuthUser | null> {
 
   const now = new Date();
   if (!session || session.expiresAt < now) return null;
+
+  if (session.user.deletedAt) {
+    await prisma.session.delete({ where: { id: session.id } }).catch(() => {});
+    return null;
+  }
 
   const idleCutoff = new Date(
     now.getTime() - SESSION_IDLE_DAYS * 24 * 60 * 60 * 1000,
@@ -455,11 +459,11 @@ export async function consumeMagicLink(token: string) {
     data: { usedAt: new Date() },
   });
 
-  await createSession(user.id);
-
+  // Superadmin sign-in must pass a second factor before a session exists.
   if (user.role === "superadmin") {
-    await notifyOps("admin_login", { email: user.email, method: "magic_link" });
+    return user;
   }
 
+  await createSession(user.id);
   return user;
 }
