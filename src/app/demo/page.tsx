@@ -14,7 +14,7 @@ import {
 export const metadata: Metadata = {
   title: "Interactive demo — build a tap that follows the business",
   description:
-    "Try TapLink without signing up. Switch between café, clinic and retail presets, change redirect rules, and simulate an NFC/QR tap live.",
+    "Try TapLink without signing up. Switch between cafe, clinic and retail presets, change redirect rules, and simulate an NFC/QR tap live.",
 };
 
 export default function DemoPage() {

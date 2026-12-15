@@ -8,7 +8,7 @@ import {
   serializeDemoConfigToQuery,
 } from "../src/lib/demo/state";
 
-test("café time windows resolve breakfast, all-day and after-hours fallback", () => {
+test("cafe time windows resolve breakfast, all-day and after-hours fallback", () => {
   const config = createDemoConfig("cafe");
 
   assert.equal(

@@ -43,18 +43,16 @@ export default async function LoginPage({
       </div>
 
       <main id="main" className="container-page flex flex-1 items-center py-8 sm:py-12">
-        <div className="grid w-full overflow-hidden rounded-xl border border-ink/10 bg-paper/80 shadow-sm lg:grid-cols-[1fr_0.92fr]">
-          <div className="flex flex-col justify-center p-6 sm:p-10 lg:p-14">
+        <div className="mx-auto grid w-full max-w-5xl overflow-hidden rounded-2xl border border-ink/10 bg-paper lg:grid-cols-[1fr_0.92fr]">
+          <div className="flex flex-col justify-center p-6 sm:p-10 lg:p-12">
             <div className="mx-auto w-full max-w-md">
-              <p className="text-xs font-semibold text-coral">
-                Owner access
-              </p>
+              <p className="font-mono text-xs text-ink/40">Owner sign in</p>
               <h1 className="mt-3 text-balance text-3xl leading-tight text-ink sm:text-4xl">
-                Welcome back.
+                Sign in to TapLink.
               </h1>
-              <p className="mt-3 text-sm leading-relaxed text-ink/50">
-                Sign in to change your destination, check your scans, or claim a
-                card that&apos;s waiting for you.
+              <p className="mt-3 text-sm leading-relaxed text-ink/55">
+                Change your destination, check your scans, or claim a card
+                that&apos;s waiting for you.
               </p>
 
               <div className="mt-8">
@@ -68,19 +66,19 @@ export default async function LoginPage({
                 />
               </div>
 
-              <p className="mt-5 text-center text-xs text-ink/40">
+              <p className="mt-5 text-center text-xs text-ink/45">
                 Restaurant staff?{" "}
                 <Link
                   href="/staff/login"
-                  className="font-semibold text-coral transition hover:text-coral-deep"
+                  className="font-medium text-forest transition hover:text-forest-deep"
                 >
                   Sign in with password or PIN
                 </Link>
               </p>
 
-              <div className="mt-7 flex items-start gap-3 rounded-lg border border-ink/10 bg-cream/50 p-4">
+              <div className="mt-7 flex items-start gap-3 border-t border-ink/10 pt-5">
                 <ShieldIcon className="mt-0.5 h-4 w-4 shrink-0 text-forest" />
-                <p className="text-xs leading-relaxed text-ink/45">
+                <p className="text-xs leading-relaxed text-ink/50">
                   Only you can see your cards and scan data. Access is tied to
                   your private sign-in session.
                 </p>
@@ -88,18 +86,15 @@ export default async function LoginPage({
             </div>
           </div>
 
-          <aside className="relative hidden overflow-hidden bg-forest-deep p-10 text-cream lg:flex lg:flex-col lg:justify-between xl:p-12">
-
-            <div className="relative">
-              <p className="text-[0.72rem] font-semibold text-lime/70">
-                Built for the counter
-              </p>
-              <p className="mt-4 max-w-sm text-[2.2rem] leading-[1.05] text-cream">
+          <aside className="relative hidden border-l border-ink/10 bg-cream/60 p-10 lg:flex lg:flex-col lg:justify-between xl:p-12">
+            <div>
+              <p className="font-mono text-xs text-ink/40">Built for the counter</p>
+              <p className="mt-4 max-w-sm text-[1.9rem] font-medium leading-[1.1] tracking-[-0.025em] text-ink">
                 Print the card once. Point it anywhere.
               </p>
             </div>
 
-            <div className="relative my-8 max-w-sm">
+            <div className="my-8 max-w-sm">
               <TapCardVisual
                 code="lumen"
                 qrValue="https://taplink.app/c/lumen"
@@ -107,7 +102,7 @@ export default async function LoginPage({
               />
             </div>
 
-            <div className="relative space-y-3">
+            <div className="space-y-2.5">
               {[
                 "Google Review flow ready on day one",
                 "Live scans without slowing the redirect",
@@ -115,11 +110,9 @@ export default async function LoginPage({
               ].map((item) => (
                 <div
                   key={item}
-                  className="flex items-center gap-2.5 text-sm text-cream/60"
+                  className="flex items-center gap-2.5 text-sm text-ink/60"
                 >
-                  <span className="grid h-5 w-5 place-items-center text-lime/80">
-                    <CheckIcon className="h-3 w-3" />
-                  </span>
+                  <CheckIcon className="h-3.5 w-3.5 shrink-0 text-forest" />
                   {item}
                 </div>
               ))}

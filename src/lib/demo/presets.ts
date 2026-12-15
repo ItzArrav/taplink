@@ -6,7 +6,7 @@ const CAMPAIGN_END = "2030-01-31T23:59:59+05:30";
 const cafeConfig: DemoConfig = {
   version: 1,
   preset: "cafe",
-  businessName: "Brew & Bite Café",
+  businessName: "Brew & Bite Cafe",
   slug: "brew-bite-demo",
   targetUrl: "https://brewandbite.example.com/menu",
   ruleMode: "time",
@@ -91,9 +91,9 @@ const retailConfig: DemoConfig = {
 export const DEMO_PRESETS: Record<DemoPresetId, DemoPreset> = {
   cafe: {
     id: "cafe",
-    name: "Café & Restaurant",
+    name: "Cafe & Restaurant",
     category: "Hospitality",
-    audience: "Cafés, restaurants, bakeries",
+    audience: "Cafes, restaurants, bakeries",
     tagline: "The right menu at the right hour — and a review ask after the bill.",
     accent: "bg-coral/10 text-coral",
     config: cafeConfig,

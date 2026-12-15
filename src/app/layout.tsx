@@ -1,22 +1,25 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/manrope";
-import "@fontsource-variable/fraunces";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "TapLink — one tap to what matters now",
+    default: "TapLink — NFC and QR cards for cafes and restaurants",
     template: "%s · TapLink",
   },
+  other: {
+    "page-type": "software",
+    "site-kind": "software",
+  },
   description:
-    "Dynamic NFC + QR cards for cafés, restaurants and local businesses. One permanent short link, a destination you can change anytime.",
+    "Dynamic NFC + QR cards for cafes, restaurants and local businesses. One permanent short link, a destination you can change anytime.",
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3001",
   ),
   openGraph: {
-    title: "TapLink — one tap to what matters now",
+    title: "TapLink — NFC and QR cards for cafes and restaurants",
     description:
-      "Turn a tap into a Google review, a WhatsApp chat, your menu, or anywhere else. Change the link anytime — the card never changes.",
+      "Turn a tap into a Google review, a WhatsApp chat, your menu, or anywhere else. Change the link anytime; the card never changes.",
     type: "website",
   },
   twitter: {
@@ -35,7 +38,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f6f0e4",
+  themeColor: "#f2efe8",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

@@ -20,76 +20,58 @@ export async function TapCardVisual({
   className?: string;
 }) {
   return (
-    <div
-      className={cn(
-        "relative overflow-hidden rounded-lg border border-ink/10 bg-paper p-5 sm:p-6",
-        className,
-      )}
-    >
-
-      <div className="relative flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <span className="grid h-8 w-8 place-items-center rounded-xl bg-forest-deep text-lime">
+    <div className={cn("ticket relative rounded-xl p-4 sm:p-6", className)}>
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <span className="grid h-8 w-8 place-items-center rounded-md bg-forest-deep text-cream">
             <NfcIcon className="h-4 w-4" strokeWidth={2.1} />
           </span>
           <div>
-            <p className="text-[0.7rem] font-semibold text-ink/40">
-              TapLink
-            </p>
-            <p className="text-xs font-semibold text-ink/80">NFC + QR card</p>
+            <p className="text-[0.7rem] text-ink/45">TapLink</p>
+            <p className="text-xs font-medium text-ink/80">NFC + QR card</p>
           </div>
         </div>
+        <span className="font-mono text-[0.66rem] text-ink/35">/c/{code}</span>
       </div>
 
-      <div className="relative mt-5 flex items-center gap-4">
-        <div className="w-[6.9rem] shrink-0 rounded-2xl border border-ink/10 bg-white p-2.5 sm:w-32">
+      <div className="mt-4 flex items-center gap-4 sm:mt-5">
+        <div className="w-[6.9rem] shrink-0 rounded-lg border border-ink/10 bg-white p-2.5 sm:w-32">
           <GeneratedQr
             value={qrValue}
             className="aspect-square w-full"
             light="#ffffff"
+            dark="#16382b"
           />
         </div>
         <div className="min-w-0">
-          <p className=" text-[1.35rem] leading-[1.05] text-ink sm:text-2xl">
+          <p className="text-[1.3rem] font-medium leading-[1.1] text-ink sm:text-[1.4rem]">
             {label}
           </p>
-          <p className="mt-2 text-[0.7rem] leading-relaxed text-ink/45">
+          <p className="mt-2 text-xs leading-relaxed text-ink/50">
             Scan or tap. No app needed.
           </p>
           {showStatus && (
-            <div
+            <span
               className={cn(
-                "mt-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.7rem] font-semibold",
-                status === "live"
-                  ? "bg-forest/10 text-forest"
-                  : "bg-coral/10 text-coral-deep",
+                "stamp mt-3",
+                status === "live" ? "text-forest" : "text-coral-deep",
               )}
             >
-              <span
-                className={cn(
-                  "h-1.5 w-1.5 rounded-full",
-                  status === "live"
-                    ? "animate-pulse bg-forest"
-                    : "bg-coral",
-                )}
-              />
               {statusLabel}
-            </div>
+            </span>
           )}
         </div>
       </div>
 
-      <div className="relative mt-5 flex items-end justify-between border-t border-dashed border-ink/15 pt-4">
+      <div className="tear-line mt-4 flex items-end justify-between pt-3 sm:mt-5 sm:pt-4">
         <div>
-          <p className="text-[0.68rem] font-semibold text-ink/35">
-            Permanent short link
-          </p>
-          <p className="mt-1 font-mono text-[0.7rem] font-semibold text-ink/60">
+          <p className="text-[0.68rem] text-ink/40">Permanent short link</p>
+          <p className="mt-1 font-mono text-[0.72rem] text-ink/65">
             /c/{code}
           </p>
         </div>
         <NfcIcon
-          className="h-5 w-5 text-ink/20"
+          className="h-5 w-5 text-ink/25"
           strokeWidth={2}
           aria-hidden="true"
         />

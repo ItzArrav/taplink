@@ -14,7 +14,6 @@ import { getBaseUrl } from "@/lib/app-url";
 import {
   AlertIcon,
   ArrowRightIcon,
-  ChartIcon,
   NfcIcon,
   PlusIcon,
   QrCodeIcon,
@@ -78,13 +77,11 @@ export default async function DashboardPage({
     <div className="container-page pb-16 pt-8 sm:pt-10">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="text-xs font-semibold text-coral">
-            Owner dashboard
-          </p>
-          <h1 className="mt-2 text-2xl leading-tight text-ink sm:text-3xl">
-            Your cards, at a glance.
+          <p className="font-mono text-xs text-ink/40">Owner dashboard</p>
+          <h1 className="mt-2 text-3xl leading-tight text-ink sm:text-4xl">
+            Your cards
           </h1>
-          <p className="mt-2.5 text-sm text-ink/45">
+          <p className="mt-2.5 text-sm text-ink/50">
             Signed in as {profile.email}. Every tap lands here.
           </p>
         </div>
@@ -114,26 +111,12 @@ export default async function DashboardPage({
       <PaymentConfirmationRefresh active={params.welcome === "true"} />
 
       <div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard
-          label="Total scans"
-          value={totalScans}
-          detail="All time, all cards"
-          icon={<ChartIcon className="h-4 w-4" />}
-          accent="forest"
-        />
-        <StatCard
-          label="Last 30 days"
-          value={last30}
-          detail="Recent tap activity"
-          icon={<ChartIcon className="h-4 w-4" />}
-          accent="coral"
-        />
+        <StatCard label="Total scans" value={totalScans} detail="All time, all cards" />
+        <StatCard label="Last 30 days" value={last30} detail="Recent tap activity" />
         <StatCard
           label="Active cards"
           value={activeCards}
           detail={`${cards.length} ${cards.length === 1 ? "card" : "cards"} total`}
-          icon={<NfcIcon className="h-4 w-4" />}
-          accent="lime"
         />
         <StatCard
           label="Mobile share"
@@ -143,7 +126,6 @@ export default async function DashboardPage({
               : "—"
           }
           detail="Most taps happen on phones"
-          icon={<QrCodeIcon className="h-4 w-4" />}
         />
       </div>
 
@@ -232,17 +214,15 @@ export default async function DashboardPage({
         <>
           <div className="mt-8 grid gap-4 lg:grid-cols-[1.25fr_0.75fr]">
             <div className={cardClass + " p-5 sm:p-6"}>
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex items-end justify-between gap-3 border-b border-ink/10 pb-4">
                 <div>
-                  <h2 className=" text-2xl text-ink">
-                    Scan activity
-                  </h2>
-                  <p className="mt-0.5 text-xs text-ink/40">
+                  <h2 className="text-xl font-medium text-ink">Scan activity</h2>
+                  <p className="mt-1 text-xs text-ink/45">
                     {formatNumber(last30)} scans in the last 30 days
                   </p>
                 </div>
-                <span className="grid h-9 w-9 place-items-center rounded-lg bg-forest/10 text-forest">
-                  <ChartIcon className="h-4 w-4" />
+                <span className="font-mono text-[0.7rem] text-ink/35">
+                  30d
                 </span>
               </div>
               <div className="mt-5">
@@ -251,15 +231,13 @@ export default async function DashboardPage({
             </div>
 
             <div className={cardClass + " p-5 sm:p-6"}>
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <h2 className=" text-2xl text-ink">Devices</h2>
-                  <p className="mt-0.5 text-xs text-ink/40">
-                    Where your taps happen
-                  </p>
-                </div>
+              <div className="border-b border-ink/10 pb-4">
+                <h2 className="text-xl font-medium text-ink">Devices</h2>
+                <p className="mt-1 text-xs text-ink/45">
+                  Where your taps happen
+                </p>
               </div>
-              <div className="mt-6">
+              <div className="mt-5">
                 <DeviceBreakdown counts={devices} />
               </div>
             </div>
@@ -268,8 +246,8 @@ export default async function DashboardPage({
           <div className="mt-8">
             <div className="mb-3 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
               <div>
-                <h2 className=" text-3xl text-ink">Your cards</h2>
-                <p className="mt-0.5 text-xs text-ink/40">
+                <h2 className="text-2xl font-medium text-ink">Card list</h2>
+                <p className="mt-1 text-xs text-ink/45">
                   {cards.length} {cards.length === 1 ? "card" : "cards"} · click
                   one to change its destination
                 </p>

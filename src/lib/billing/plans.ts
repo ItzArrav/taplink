@@ -39,7 +39,6 @@ export const PLAN_DEFINITIONS: Record<PlanTier, PlanDefinition> = {
       "Live orders + kitchen board",
       "UPI, bills and receipts",
       "Staff roles + PINs",
-      "Zomato, Swiggy and ONDC orders",
     ],
   },
   business: {

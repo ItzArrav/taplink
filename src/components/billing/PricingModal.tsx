@@ -244,20 +244,18 @@ export function PricingModal({
             role="dialog"
             aria-modal="true"
             aria-labelledby="pricing-title"
-            className="max-h-[92dvh] w-full max-w-4xl overflow-y-auto overscroll-contain rounded-t-[2rem] border border-ink/10 bg-paper p-5 shadow-sm sm:rounded-xl sm:p-7"
+            className="max-h-[92dvh] w-full max-w-4xl overflow-y-auto overscroll-contain rounded-t-2xl border border-ink/10 bg-paper p-5 shadow-sm sm:rounded-2xl sm:p-7"
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-[0.72rem] font-semibold text-coral">
-                  Simple pricing
-                </p>
+                <p className="font-mono text-xs text-ink/40">Pricing</p>
                 <h2
                   id="pricing-title"
-                  className="mt-1.5 text-3xl leading-none text-ink sm:text-4xl"
+                  className="mt-2 text-3xl leading-none text-ink sm:text-4xl"
                 >
                   Go live in one checkout.
                 </h2>
-                <p className="mt-2 max-w-md text-sm leading-relaxed text-ink/50">
+                <p className="mt-2 max-w-md text-sm leading-relaxed text-ink/55">
                   UPI AutoPay and cards supported. Your demo setup is carried into
                   the workspace automatically after payment.
                 </p>
@@ -266,38 +264,39 @@ export function PricingModal({
                 type="button"
                 onClick={() => setOpen(false)}
                 disabled={Boolean(pendingTier)}
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-ink/10 text-lg text-ink/45 transition hover:bg-ink/5 hover:text-ink disabled:opacity-40"
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-ink/10 text-lg text-ink/45 transition hover:bg-ink/5 hover:text-ink disabled:opacity-40"
                 aria-label="Close pricing"
               >
                 ×
               </button>
             </div>
 
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-ink/10 bg-cream/50 p-2">
-              <div className="flex rounded-full bg-white/70 p-1">
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex rounded-lg border border-ink/10 bg-cream/50 p-1" role="group" aria-label="Billing cycle">
                 {(["monthly", "annual"] as const).map((option) => (
                   <button
                     key={option}
                     type="button"
                     onClick={() => setCycle(option)}
+                    aria-pressed={cycle === option}
                     className={cn(
-                      "rounded-full px-4 py-1.5 text-xs font-semibold capitalize transition",
+                      "min-h-10 rounded-md px-4 py-1.5 text-[13px] font-medium capitalize transition",
                       cycle === option
-                        ? "bg-ink text-cream shadow-sm"
-                        : "text-ink/45 hover:text-ink",
+                        ? "bg-forest-deep text-cream"
+                        : "text-ink/55 hover:text-ink",
                     )}
                   >
                     {option}
                   </button>
                 ))}
               </div>
-              <span className="inline-flex items-center gap-1.5 text-[0.72rem] font-medium text-forest">
-                <CheckIcon className="h-3 w-3" />
+              <span className="inline-flex items-center gap-1.5 text-[0.72rem] text-ink/50">
+                <CheckIcon className="h-3 w-3 text-forest" />
                 Save up to {maxAnnualSaving}% on annual
               </span>
             </div>
 
-            <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            <div className="mt-4 grid gap-px overflow-hidden rounded-xl border border-ink/10 bg-ink/10 sm:grid-cols-3">
               {PLAN_LIST.map((plan) => {
                 const price =
                   cycle === "annual" ? plan.annualPrice : plan.monthlyPrice;
@@ -306,75 +305,47 @@ export function PricingModal({
                   <div
                     key={plan.tier}
                     className={cn(
-                      "relative flex flex-col rounded-lg border p-4 sm:p-5",
-                      plan.highlight
-                        ? "border-forest-deep bg-forest-deep text-cream"
-                        : "border-ink/10 bg-white/55 text-ink",
+                      "relative flex flex-col bg-paper p-4 text-ink sm:p-5",
+                      plan.highlight && "bg-cream/60",
                     )}
                   >
                     {plan.highlight && (
-                      <span className="absolute right-4 top-4 rounded-md border border-cream/20 px-2 py-0.5 text-[0.68rem] font-medium text-cream/70">
-                        Most popular
-                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-x-0 top-0 h-1 bg-brass"
+                      />
                     )}
-                    <p
-                      className={cn(
-                        "text-[0.7rem] font-semibold",
-                        plan.highlight ? "text-lime/70" : "text-coral",
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="text-[0.95rem] font-medium text-ink">
+                        {plan.name}
+                      </p>
+                      {plan.highlight && (
+                        <span className="stamp text-forest">Most popular</span>
                       )}
-                    >
-                      {plan.name}
-                    </p>
-                    <div className="mt-2 flex items-end gap-1.5">
-                      <span className=" text-4xl leading-none">
+                    </div>
+                    <div className="mt-4 flex items-baseline gap-1.5">
+                      <span className="text-[2.1rem] font-medium leading-none tracking-[-0.04em] tabular-nums">
                         {formatInr(price)}
                       </span>
-                      <span
-                        className={cn(
-                          "pb-0.5 text-xs font-semibold",
-                          plan.highlight ? "text-cream/45" : "text-ink/35",
-                        )}
-                      >
+                      <span className="text-xs text-ink/45">
                         /{cycle === "annual" ? "year" : "month"}
                       </span>
                     </div>
                     {cycle === "annual" && (
-                      <p
-                        className={cn(
-                          "mt-1 text-xs",
-                          plan.highlight ? "text-cream/45" : "text-ink/35",
-                        )}
-                      >
+                      <p className="mt-1 text-xs text-ink/45">
                         ≈ {formatInr(plan.monthlyEquivalent)}/month, billed yearly
                       </p>
                     )}
-                    <p
-                      className={cn(
-                        "mt-2 text-xs leading-relaxed",
-                        plan.highlight ? "text-cream/55" : "text-ink/45",
-                      )}
-                    >
+                    <p className="mt-2 text-xs leading-relaxed text-ink/50">
                       {plan.tagline}
                     </p>
-                    <ul className="mt-4 space-y-2">
+                    <ul className="mt-4 flex-1 space-y-2">
                       {plan.features.map((feature) => (
                         <li
                           key={feature}
-                          className={cn(
-                            "flex items-start gap-2 text-xs",
-                            plan.highlight ? "text-cream/70" : "text-ink/60",
-                          )}
+                          className="flex items-start gap-2 text-xs leading-relaxed text-ink/65"
                         >
-                          <span
-                            className={cn(
-                              "mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full",
-                              plan.highlight
-                                ? "text-lime"
-                                : "bg-forest/10 text-forest",
-                            )}
-                          >
-                            <CheckIcon className="h-2.5 w-2.5" />
-                          </span>
+                          <CheckIcon className="mt-0.5 h-3 w-3 shrink-0 text-forest" />
                           {feature}
                         </li>
                       ))}
@@ -384,7 +355,7 @@ export function PricingModal({
                       onClick={() => startCheckout(plan.tier)}
                       disabled={Boolean(pendingTier) || isCurrent}
                       className={buttonClass(
-                        plan.highlight ? "lime" : "primary",
+                        plan.highlight ? "primary" : "secondary",
                         "md",
                         "mt-5 w-full",
                       )}

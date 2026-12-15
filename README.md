@@ -1,6 +1,6 @@
 # TapLink
 
-Dynamic NFC + QR cards for cafés, restaurants, and other offline businesses. A guest taps a card or scans its QR code, and a permanent short link sends them to the destination you choose today — a Google review form, WhatsApp chat, Instagram profile, menu, or any safe URL. Change the destination in seconds without reprinting the card.
+Dynamic NFC + QR cards for cafes, restaurants, and other offline businesses. A guest taps a card or scans its QR code, and a permanent short link sends them to the destination you choose today — a Google review form, WhatsApp chat, Instagram profile, menu, or any safe URL. Change the destination in seconds without reprinting the card.
 
 Built with **Next.js App Router**, **TypeScript**, **PostgreSQL**, **Prisma**, **Tailwind CSS**, and **Upstash Redis**.
 

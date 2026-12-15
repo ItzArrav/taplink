@@ -1,10 +1,5 @@
 import Link from "next/link";
-import {
-  AlertIcon,
-  CheckCircleIcon,
-  ChartIcon,
-  LinkIcon,
-} from "@/components/icons";
+import { CheckCircleIcon } from "@/components/icons";
 import { PricingModal } from "@/components/billing/PricingModal";
 import { buttonClass } from "@/components/ui/styles";
 import { PLAN_DEFINITIONS, formatInr } from "@/lib/billing/plans";
@@ -13,15 +8,15 @@ import type { BillingSnapshot } from "@/types/billing";
 function statusStyles(status: string | undefined) {
   switch (status) {
     case "active":
-      return "bg-forest/10 text-forest";
+      return "text-forest";
     case "trialing":
-      return "bg-amber-400/15 text-amber-700";
+      return "text-[#8a6100]";
     case "past_due":
-      return "bg-coral/10 text-coral-deep";
+      return "text-coral-deep";
     case "paused":
-      return "bg-coral/10 text-coral-deep";
+      return "text-coral-deep";
     default:
-      return "bg-sand/70 text-ink/55";
+      return "text-ink/50";
   }
 }
 
@@ -68,10 +63,10 @@ export function BillingBanner({
   return (
     <section className="mt-6 space-y-3">
       {welcome && (
-        <div className="flex items-start gap-3 rounded-2xl border border-forest/20 bg-forest/[0.06] px-4 py-3">
+        <div className="flex items-start gap-3 rounded-lg border border-forest/20 bg-forest/[0.05] px-4 py-3">
           <CheckCircleIcon className="mt-0.5 h-5 w-5 shrink-0 text-forest" />
           <div>
-            <p className="text-sm font-semibold text-forest">
+            <p className="text-sm font-medium text-forest">
               Payment received — your workspace is live.
             </p>
             <p className="mt-0.5 text-xs leading-relaxed text-forest/70">
@@ -83,24 +78,23 @@ export function BillingBanner({
         </div>
       )}
 
-      <div className="relative overflow-hidden rounded-xl border border-ink/10 bg-forest-deep text-cream shadow-sm">
-
-        <div className="relative grid gap-5 p-5 sm:p-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
+      <div className="ticket rounded-2xl">
+        <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
           <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[0.7rem] font-semibold text-lime/70">
-                Billing & workspace
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="font-mono text-xs text-ink/40">
+                Billing &amp; workspace
               </span>
               <span
-                className={`rounded-md px-2 py-0.5 text-[0.68rem] font-medium ${statusStyles(status)}`}
+                className={`stamp ${statusStyles(status)}`}
               >
                 {status.replace("_", " ")}
               </span>
             </div>
 
-            <h2 className="mt-2.5 text-2xl leading-tight sm:text-3xl">
+            <h2 className="mt-3 text-2xl leading-tight text-ink sm:text-[1.75rem]">
               {plan.name} plan
-              <span className="ml-2 text-base font-normal text-cream/45">
+              <span className="ml-2 text-base font-normal text-ink/45">
                 {formatInr(
                   subscription?.billing_cycle === "monthly"
                     ? plan.monthlyPrice
@@ -110,7 +104,7 @@ export function BillingBanner({
               </span>
             </h2>
 
-            <p className="mt-1.5 max-w-md text-xs leading-relaxed text-cream/50">
+            <p className="mt-2 max-w-md text-xs leading-relaxed text-ink/55">
               {prefillReady
                 ? "Your customized demo is ready. Choose a plan and it will become your first live dynamic link after payment."
                 : subscription?.status === "active"
@@ -118,7 +112,7 @@ export function BillingBanner({
                   : "Start your subscription to keep links live. Paused plans show a branded fallback, never a broken page."}
             </p>
 
-            <div className="mt-4 flex flex-wrap items-center gap-3">
+            <div className="mt-5 flex flex-wrap items-center gap-3">
               <PricingModal
                 triggerLabel={
                   subscription?.status === "active"
@@ -137,64 +131,46 @@ export function BillingBanner({
                 }
                 queryPrefill={queryPrefill}
               />
-              <Link
-                href="/demo"
-                className={buttonClass(
-                  "dark-outline",
-                  "sm",
-                  "border-cream/20 text-cream/70 hover:bg-cream/10",
-                )}
-              >
+              <Link href="/demo" className={buttonClass("secondary", "sm")}>
                 Open demo
               </Link>
             </div>
           </div>
 
-          <div className="grid gap-2.5 sm:grid-cols-3 lg:grid-cols-1">
-            <div className="rounded-2xl border border-cream/10 bg-cream/[0.06] p-3.5">
-              <div className="flex items-center justify-between text-cream/45">
-                <span className="text-[0.68rem] font-semibold">
-                  Dynamic links
+          <div className="grid gap-px overflow-hidden rounded-lg border border-ink/10 bg-ink/10 sm:grid-cols-3 lg:grid-cols-1">
+            <div className="bg-paper px-4 py-3.5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-ink/45">Dynamic links</span>
+                <span className="font-mono text-[0.7rem] tabular-nums text-ink/55">
+                  {used} / {linkLimit}
                 </span>
-                <LinkIcon className="h-3.5 w-3.5" />
               </div>
-              <p className="mt-1.5 text-lg font-semibold text-cream">
-                {used} <span className="text-sm font-normal text-cream/35">/ {linkLimit}</span>
-              </p>
-              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-cream/10">
+              <div className="mt-2.5 h-1 overflow-hidden rounded-sm bg-ink/10">
                 <div
-                  className="h-full rounded-full bg-lime"
+                  className="h-full bg-forest"
                   style={{ width: `${percent}%` }}
                 />
               </div>
             </div>
 
-            <div className="rounded-2xl border border-cream/10 bg-cream/[0.06] p-3.5">
-              <div className="flex items-center justify-between text-cream/45">
-                <span className="text-[0.68rem] font-semibold">
-                  Total taps
-                </span>
-                <ChartIcon className="h-3.5 w-3.5" />
-              </div>
-              <p className="mt-1.5 text-lg font-semibold text-cream">
+            <div className="flex items-baseline justify-between bg-paper px-4 py-3.5">
+              <span className="text-xs text-ink/45">Total taps</span>
+              <span className="font-mono text-sm tabular-nums text-ink">
                 {billing.links.reduce((sum, link) => sum + link.tap_count, 0)}
-              </p>
+              </span>
             </div>
 
-            <div className="rounded-2xl border border-cream/10 bg-cream/[0.06] p-3.5">
-              <div className="flex items-center justify-between text-cream/45">
-                <span className="text-[0.68rem] font-semibold">
-                  {subscription?.status === "active" ? "Renews" : "Plan status"}
-                </span>
-                <AlertIcon className="h-3.5 w-3.5" />
-              </div>
-              <p className="mt-1.5 truncate text-sm font-semibold text-cream">
+            <div className="flex items-center justify-between gap-3 bg-paper px-4 py-3.5">
+              <span className="text-xs text-ink/45">
+                {subscription?.status === "active" ? "Renews" : "Plan status"}
+              </span>
+              <span className="truncate text-xs font-medium text-ink">
                 {subscription?.status === "active"
                   ? (periodEnd ?? "Active")
                   : subscription?.status === "paused"
                     ? "Paused"
                     : "Not charged yet"}
-              </p>
+              </span>
             </div>
           </div>
         </div>

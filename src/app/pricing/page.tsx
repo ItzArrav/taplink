@@ -13,7 +13,7 @@ export default function PricingPage() {
   return (
     <div className="overflow-x-clip">
       <SiteHeader />
-      <main id="main" className="pt-10 sm:pt-14">
+      <main id="main">
         <PricingSection />
       </main>
       <SiteFooter />

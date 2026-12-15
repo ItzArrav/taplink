@@ -4,41 +4,40 @@ import { Logo } from "@/components/logo";
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b border-ink/[0.06] bg-cream">
+    <header className="sticky top-0 z-40 border-b border-ink/[0.07] bg-cream/90 backdrop-blur-md">
       <div className="container-page flex h-[4.5rem] items-center justify-between">
         <Logo />
         <nav
-          className="hidden items-center gap-3 whitespace-nowrap text-[13px] font-semibold text-ink/60 md:flex lg:gap-6 lg:text-sm"
+          className="hidden items-center gap-4 whitespace-nowrap text-[13px] font-medium text-ink/60 lg:flex lg:gap-6 xl:gap-7 lg:text-sm"
           aria-label="Main navigation"
         >
-          <Link className="transition hover:text-ink" href="/demo">
+          <Link className="nav-link transition-colors duration-150 hover:text-ink" href="/demo">
             Live demo
           </Link>
-          <Link className="transition hover:text-ink" href="/#how-it-works">
+          <Link className="nav-link transition-colors duration-150 hover:text-ink" href="/#how-it-works">
             How it works
           </Link>
-          <Link className="transition hover:text-ink" href="/#links">
+          <Link className="nav-link transition-colors duration-150 hover:text-ink" href="/#links">
             Link types
           </Link>
-          <Link className="transition hover:text-ink" href="/shop">
+          <Link className="nav-link transition-colors duration-150 hover:text-ink" href="/shop">
             Hardware
           </Link>
-          <Link className="transition hover:text-ink" href="/#analytics">
+          <Link className="nav-link transition-colors duration-150 hover:text-ink" href="/#analytics">
             Analytics
           </Link>
-          <Link className="transition hover:text-ink" href="/#pricing">
+          <Link className="nav-link transition-colors duration-150 hover:text-ink" href="/#pricing">
             Pricing
           </Link>
         </nav>
         <div className="flex items-center gap-2">
-          <Link
-            href="/login"
-            className={buttonClass("ghost", "sm", "hidden lg:inline-flex")}
-          >
-            Sign in
-          </Link>
+          <span className="hidden lg:block">
+            <Link href="/login" className={buttonClass("ghost", "sm")}>
+              Sign in
+            </Link>
+          </span>
           <Link href="/login" className={buttonClass("primary", "sm")}>
-            Get started
+            Open dashboard
           </Link>
         </div>
       </div>

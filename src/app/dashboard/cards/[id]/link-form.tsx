@@ -469,7 +469,7 @@ export function LinkForm({ card }: { card: MyCardRow }) {
                     onChange={(event) =>
                       updateField("vcardCompany", event.target.value)
                     }
-                    placeholder="Café Lumen"
+                    placeholder="Cafe Lumen"
                     className={inputClass}
                     maxLength={120}
                     autoComplete="organization"
@@ -583,7 +583,7 @@ export function LinkForm({ card }: { card: MyCardRow }) {
                   onChange={(event) =>
                     updateField("hubTitle", event.target.value)
                   }
-                  placeholder="Café Lumen"
+                  placeholder="Cafe Lumen"
                   className={inputClass}
                   maxLength={80}
                 />
@@ -676,7 +676,7 @@ export function LinkForm({ card }: { card: MyCardRow }) {
           name="label"
           value={label}
           onChange={(event) => setLabel(event.target.value)}
-          placeholder="Google review — Café Lumen"
+          placeholder="Google review — Cafe Lumen"
           className={inputClass}
           maxLength={80}
         />

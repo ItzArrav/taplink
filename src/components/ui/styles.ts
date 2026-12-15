@@ -11,7 +11,7 @@ type Variant =
 type Size = "sm" | "md" | "lg" | "icon";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition duration-150 disabled:pointer-events-none disabled:opacity-55 [-webkit-tap-highlight-color:transparent]";
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-[0.925rem] font-medium transition duration-150 ease-out hover:-translate-y-px active:translate-y-0 active:scale-[0.985] disabled:pointer-events-none disabled:opacity-55 motion-reduce:transform-none [-webkit-tap-highlight-color:transparent]";
 
 const variants: Record<Variant, string> = {
   primary: "bg-forest-deep text-cream hover:bg-forest",
@@ -19,7 +19,7 @@ const variants: Record<Variant, string> = {
   secondary:
     "border border-ink/15 bg-paper text-ink hover:border-ink/30 hover:bg-white",
   ghost: "text-ink/65 hover:bg-ink/5 hover:text-ink",
-  lime: "bg-lime text-forest-deep hover:bg-[#d6e774]",
+  lime: "bg-lime text-forest-deep hover:bg-[#dcc07e]",
   danger:
     "border border-coral/25 bg-coral/5 text-coral-deep hover:border-coral/40 hover:bg-coral/10",
   "dark-outline":

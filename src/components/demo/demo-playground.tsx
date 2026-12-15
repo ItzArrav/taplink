@@ -800,7 +800,7 @@ export function DemoPlayground({
           <QrCodeIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-forest" />
           <p>
             <span className="font-semibold text-ink/60">Try it:</span> flip the
-            campaign off, switch the café to 08:30, or turn on review mode — the
+            campaign off, switch the cafe to 08:30, or turn on review mode — the
             phone and rule trace update before the tap.
           </p>
         </div>

@@ -42,10 +42,10 @@ export async function AppHeader({ profile }: { profile: ProfileRow }) {
   ];
 
   const linkClass =
-    "shrink-0 whitespace-nowrap text-sm font-semibold text-ink/55 transition hover:text-ink";
+    "shrink-0 whitespace-nowrap text-sm font-medium text-ink/55 transition hover:text-ink";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-ink/[0.07] bg-cream">
+    <header className="sticky top-0 z-40 border-b border-ink/[0.07] bg-cream/95 backdrop-blur-md">
       <div className="container-page flex h-[4.5rem] min-w-0 items-center justify-between gap-2 sm:gap-3">
         <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-5">
           <Logo className="shrink-0" />
@@ -133,7 +133,7 @@ export async function AppHeader({ profile }: { profile: ProfileRow }) {
                   key={item.href}
                   href={item.href}
                   prefetch={false}
-                  className="inline-flex min-h-10 shrink-0 items-center whitespace-nowrap text-xs font-semibold text-ink/50 transition hover:text-ink"
+                  className="inline-flex min-h-10 shrink-0 items-center whitespace-nowrap text-xs font-medium text-ink/55 transition hover:text-ink"
                 >
                   {item.label}
                 </Link>

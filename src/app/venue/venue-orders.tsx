@@ -13,6 +13,11 @@ import {
   type PlatformMenuItem,
 } from "@/components/dine/platform-order-modal";
 import { buttonClass } from "@/components/ui/styles";
+import {
+  StatusStamp,
+  TableMark,
+  tableMarkLabel,
+} from "@/components/ui/table-mark";
 import { formatMoney } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { useLivePoll } from "@/hooks/use-live-poll";
@@ -58,13 +63,13 @@ const PAYMENT_META: Record<
   PaymentStatus,
   { label: string; className: string }
 > = {
-  unpaid: { label: "Unpaid", className: "bg-coral/[0.08] text-coral-deep" },
+  unpaid: { label: "Unpaid", className: "text-coral-deep" },
   pending_verification: {
     label: "UPI · verify",
-    className: "bg-[#fff4d6] text-[#8a6100]",
+    className: "text-[#8a6100]",
   },
-  paid: { label: "Paid", className: "bg-forest/10 text-forest" },
-  refunded: { label: "Refunded", className: "bg-ink/[0.06] text-ink/45" },
+  paid: { label: "Paid", className: "text-forest" },
+  refunded: { label: "Refunded", className: "text-ink/45" },
 };
 
 const REQUEST_META: Record<
@@ -124,79 +129,79 @@ function OrderCard({
   const canReprint =
     order.status !== "received" && order.status !== "cancelled";
 
+  const tableLabel =
+    order.source === "dine_in" ? (order.table_name ?? "Table") : "Platform";
+  const guestLine = [order.customer_name, order.customer_phone]
+    .filter(Boolean)
+    .join(" · ");
+
   return (
     <article
       className={cn(
-        "flex h-full flex-col rounded-lg border border-ink/10 bg-paper p-4 transition",
-        order.status === "received" && "ring-1 ring-coral/20",
+        "ticket flex h-full flex-col rounded-xl p-4 transition",
+        order.status === "received" && "border-coral/30",
       )}
     >
       <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-md bg-forest-deep px-2 py-0.5 text-[0.7rem] font-medium text-cream">
-              {order.source === "dine_in"
-                ? (order.table_name ?? "Table")
-                : "Platform"}
-            </span>
-            <span className="text-[0.7rem] font-semibold text-ink/35">
-              Order #{order.order_no}
-            </span>
-            {platform && (
-              <span className="rounded-md border border-ink/10 px-2 py-0.5 text-[0.68rem] font-medium text-ink/45">
-                {platform}
-              </span>
+        <div className="flex min-w-0 items-center gap-3">
+          <TableMark
+            label={tableMarkLabel(
+              order.source === "dine_in" ? order.table_name : "Platform",
             )}
+          />
+          <div className="min-w-0">
+            <p className="truncate text-[0.95rem] font-medium leading-tight text-ink">
+              {tableLabel}
+            </p>
+            <p className="mt-1 truncate font-mono text-[0.68rem] text-ink/45">
+              #{order.order_no} · {timeLabel(order.created_at)}
+              {platform ? ` · ${platform}` : ""}
+            </p>
           </div>
-          <p className="mt-2 text-xs text-ink/35">
-            {timeLabel(order.created_at)}
-            {order.customer_name ? ` · ${order.customer_name}` : ""}
-            {order.customer_phone ? ` · ${order.customer_phone}` : ""}
-          </p>
         </div>
+        <StatusStamp status={order.status} />
       </div>
 
-      <div className="mt-3 flex-1 space-y-1.5 border-y border-ink/[0.07] py-3">
+      {guestLine && (
+        <p className="mt-2.5 truncate text-xs text-ink/50">{guestLine}</p>
+      )}
+
+      <div className="tear-line mt-3 flex-1 space-y-1.5 py-3">
         {order.order_items.map((item) => (
           <div key={item.id} className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-ink">
-                <span className="mr-1.5 text-ink/40">{item.quantity}×</span>
+              <p className="text-[0.92rem] font-medium leading-snug text-ink">
+                <span className="mr-1.5 font-mono text-[0.82rem] text-ink/45">
+                  {item.quantity}×
+                </span>
                 {item.name}
               </p>
               {item.notes && (
-                <p className="mt-0.5 pl-5 text-[0.72rem] italic leading-relaxed text-coral-deep/70">
+                <p className="mt-0.5 pl-5 text-[0.72rem] leading-relaxed text-coral-deep/80">
                   {item.notes}
                 </p>
               )}
             </div>
-            <span className="shrink-0 text-xs font-semibold text-ink/45">
+            <span className="shrink-0 pt-0.5 font-mono text-[0.72rem] text-ink/50">
               {formatMoney(item.price * item.quantity, currency)}
             </span>
           </div>
         ))}
         {order.notes && (
-          <p className="mt-1 rounded-md bg-ink/[0.04] px-2.5 py-1.5 text-[0.72rem] leading-relaxed text-ink/50">
+          <p className="mt-1 border-l-2 border-ink/15 pl-2.5 text-[0.72rem] leading-relaxed text-ink/55">
             Note: {order.notes}
           </p>
         )}
       </div>
 
-      <div className="mt-3 flex items-center justify-between gap-3">
-        <div>
-          <p className="text-[0.68rem] font-semibold text-ink/30">
-            Total
-          </p>
-          <p className=" text-xl leading-none text-ink">
+      <div className="mt-1 flex items-center justify-between gap-3">
+        <div className="flex items-baseline gap-2">
+          <span className="text-[0.68rem] text-ink/45">Total</span>
+          <span className="font-mono text-[1.05rem] tabular-nums text-ink">
             {formatMoney(order.total, currency)}
-          </p>
+          </span>
         </div>
-        <span
-          className={cn(
-            "rounded-md px-2 py-0.5 text-[0.68rem] font-medium",
-            payment.className,
-          )}
-        >
+        <span className={cn("stamp", payment.className)}>
           {payment.label}
         </span>
       </div>
@@ -758,10 +763,11 @@ export function VenueOrders({
     <main className="container-page py-7 sm:py-9">
       <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h1 className=" text-2xl leading-tight text-ink sm:text-3xl">
+          <p className="font-mono text-xs text-ink/40">Service floor</p>
+          <h1 className="mt-2 text-3xl leading-tight text-ink sm:text-4xl">
             Orders
           </h1>
-          <p className="mt-2 text-sm text-ink/45">
+          <p className="mt-2 text-sm text-ink/50">
             Tables, platform orders, and bills in one place.
           </p>
         </div>
@@ -861,13 +867,11 @@ export function VenueOrders({
       </div>
 
       {requests.length > 0 && (
-        <section className="mt-6 rounded-lg border border-coral/20 bg-coral/[0.045] p-4">
+        <section className="mt-6 rounded-xl border border-coral/25 bg-coral/[0.04] p-4">
           <div className="flex items-center justify-between gap-3">
-            <div>
-              <p className="text-[0.7rem] font-semibold text-coral">
-                Guest requests
-              </p>
-              <h2 className="mt-0.5 text-xl text-ink">
+            <div className="flex items-baseline gap-3">
+              <p className="font-mono text-xs text-ink/40">Guest requests</p>
+              <h2 className="text-xl font-medium text-ink">
                 {requests.length} pending
               </h2>
             </div>
@@ -912,15 +916,11 @@ export function VenueOrders({
       )}
 
       {sessionGroups.length > 0 && (
-        <section className="mt-6 rounded-lg border border-ink/10 bg-paper/70 p-4">
+        <section className="mt-6 rounded-xl border border-ink/10 bg-paper p-4">
           <div className="flex items-center justify-between gap-3">
-            <div>
-              <p className="text-[0.7rem] font-semibold text-coral">
-                Table bills
-              </p>
-              <h2 className="mt-0.5 text-xl text-ink">
-                Open tables
-              </h2>
+            <div className="flex items-baseline gap-3">
+              <p className="font-mono text-xs text-ink/40">Table bills</p>
+              <h2 className="text-xl font-medium text-ink">Open tables</h2>
             </div>
           </div>
 
@@ -934,7 +934,7 @@ export function VenueOrders({
                   <p className="truncate text-xs font-semibold text-ink">
                     {group.tableName}
                   </p>
-                  <p className="text-[0.7rem] text-ink/35">
+                  <p className="whitespace-nowrap text-[0.7rem] text-ink/45">
                     {group.orders.length}{" "}
                     {group.orders.length === 1 ? "order" : "orders"} ·{" "}
                     {formatMoney(group.total, venue.currency || "INR")}
@@ -982,26 +982,24 @@ export function VenueOrders({
         </section>
       )}
 
-      <div className="mt-6 flex flex-wrap gap-1 rounded-lg border border-ink/10 bg-paper p-1 sm:flex-nowrap sm:overflow-x-auto">
+      <div className="mt-6 -mb-px flex gap-1 overflow-x-auto border-b border-ink/10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {TABS.map((entry) => (
           <button
             key={entry.key}
             type="button"
             onClick={() => setTab(entry.key)}
             className={cn(
-              "flex min-h-10 shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition",
+              "flex min-h-10 shrink-0 items-center gap-1.5 border-b-2 px-3 pb-2 pt-1 text-[13px] transition",
               tab === entry.key
-                ? "bg-forest-deep text-cream"
-                : "text-ink/45 hover:bg-white/60 hover:text-ink",
+                ? "border-forest font-medium text-ink"
+                : "border-transparent text-ink/50 hover:text-ink",
             )}
           >
             {entry.label}
             <span
               className={cn(
-                "rounded-full px-1.5 py-0.5 text-[0.68rem]",
-                tab === entry.key
-                  ? "text-cream/60"
-                  : "bg-ink/5 text-ink/35",
+                "font-mono text-[0.68rem] tabular-nums",
+                tab === entry.key ? "text-forest" : "text-ink/35",
               )}
             >
               {counts[entry.key]}
@@ -1011,11 +1009,12 @@ export function VenueOrders({
       </div>
 
       {visibleOrders.length === 0 ? (
-        <div className="mt-6 rounded-xl border border-dashed border-ink/15 bg-paper/50 py-16 text-center">
-          <h2 className="mt-3 text-2xl text-ink/65">
+        <div className="mt-6 rounded-xl border border-ink/10 bg-paper px-6 py-16 text-center">
+          <TableMark label="—" size="sm" className="mx-auto opacity-70" />
+          <h2 className="mt-4 text-xl font-medium text-ink/75">
             All caught up.
           </h2>
-          <p className="mt-1 text-sm text-ink/40">
+          <p className="mt-1 text-sm text-ink/45">
             New guest orders will appear here the moment they&apos;re placed.
           </p>
         </div>

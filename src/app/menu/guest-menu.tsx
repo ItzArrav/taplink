@@ -21,6 +21,7 @@ import {
 import { ReceiptModal } from "@/components/dine/receipt-modal";
 import { ChatModal } from "@/components/dine/chat-modal";
 import { buttonClass, inputClass, labelClass } from "@/components/ui/styles";
+import { TableMark, tableMarkLabel } from "@/components/ui/table-mark";
 import { cn } from "@/lib/cn";
 import { useLivePoll } from "@/hooks/use-live-poll";
 import {
@@ -79,18 +80,18 @@ function paymentBadge(order: GuestOrder) {
   if (order.payment_status === "paid") {
     return {
       label: "Paid",
-      className: "bg-forest/10 text-forest",
+      className: "text-forest",
     };
   }
   if (order.payment_status === "pending_verification") {
     return {
       label: "UPI paid · staff checking",
-      className: "bg-[#fff4d6] text-[#8a6100]",
+      className: "text-[#8a6100]",
     };
   }
   return {
     label: "Payment pending",
-    className: "bg-coral/[0.08] text-coral-deep",
+    className: "text-coral-deep",
   };
 }
 
@@ -131,17 +132,17 @@ function OrderProgress({ status }: { status: OrderStatus }) {
           <div key={state} className="flex flex-col items-center gap-1.5">
             <span
               className={cn(
-                "grid h-7 w-7 place-items-center rounded-full text-[0.7rem] font-semibold",
+                "grid h-7 w-7 place-items-center rounded-md font-mono text-[0.7rem] font-semibold",
                 done || active
                   ? "bg-forest text-cream"
-                  : "bg-ink/[0.07] text-ink/35",
+                  : "bg-ink/[0.07] text-ink/40",
               )}
             >
               {done ? <CheckIcon className="h-3.5 w-3.5" /> : index + 1}
             </span>
             <span
               className={cn(
-                "text-center text-[0.68rem] font-semibold",
+                "text-center text-[0.68rem] font-medium",
                 active
                   ? "text-forest"
                   : done
@@ -450,7 +451,7 @@ export function GuestMenu({ context }: { context: GuestContext }) {
     <div className=" min-h-screen bg-cream pb-32">
       <div className="mx-auto w-full max-w-3xl">
         {/* Banner */}
-        <div className="relative h-52 overflow-hidden sm:h-64">
+        <div className="relative h-52 overflow-hidden bg-forest-deep sm:h-64">
           {venue.banner_url ? (
             <Image
               src={venue.banner_url}
@@ -462,29 +463,30 @@ export function GuestMenu({ context }: { context: GuestContext }) {
               className="object-cover"
             />
           ) : (
-            <div className="h-full w-full bg-gradient-to-br from-forest-deep via-forest to-forest-deep" />
+            <div className="h-full w-full bg-forest-deep" />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/20 to-ink/5" />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/20 to-transparent" />
 
           <div className="absolute inset-x-0 top-0 flex items-center justify-between p-4 sm:p-5">
-            <span className="rounded-md border border-cream/25 bg-ink/40 px-2.5 py-1 text-[0.7rem] font-medium text-cream">
+            <span className="inline-flex items-center gap-2 rounded-md border border-cream/20 bg-ink/30 py-1 pl-1 pr-2.5 text-[0.72rem] font-medium text-cream">
+              <TableMark label={tableMarkLabel(table.name)} size="sm" />
               {table.name}
             </span>
-            <span className="text-[0.68rem] font-semibold text-cream/60">
+            <span className="font-mono text-[0.66rem] text-cream/70">
               TapLink Dine
             </span>
           </div>
 
           <div className="absolute inset-x-0 bottom-0 flex items-end gap-3 p-4 sm:p-6">
-            <div className="grid h-16 w-16 shrink-0 place-items-center rounded-lg border border-cream/30 bg-cream text-xl font-semibold text-forest-deep sm:h-20 sm:w-20 sm:text-2xl">
+            <div className="grid h-16 w-16 shrink-0 place-items-center rounded-lg border border-cream/25 bg-cream font-mono text-xl font-semibold text-forest-deep sm:h-20 sm:w-20 sm:text-2xl">
               {initials}
             </div>
             <div className="min-w-0 pb-0.5">
               <div className="flex items-center gap-1.5">
-                <h1 className="truncate text-2xl leading-tight text-cream sm:text-4xl">
+                <h1 className="truncate text-2xl font-medium leading-tight text-cream sm:text-4xl">
                   {venue.name}
                 </h1>
-                <CheckCircleIcon className="h-5 w-5 shrink-0 text-lime sm:h-6 sm:w-6" />
+                <CheckCircleIcon className="h-5 w-5 shrink-0 text-cream sm:h-6 sm:w-6" />
               </div>
               <p className="mt-1 line-clamp-1 text-xs font-semibold text-cream/60 sm:text-xs">
                 {venue.tagline ?? `${table.name} · Dine-in menu`}
@@ -513,11 +515,16 @@ export function GuestMenu({ context }: { context: GuestContext }) {
                   disabled={servicePending !== null}
                   className="flex h-10 items-center justify-center gap-2 rounded-lg border border-ink/10 bg-paper px-3 text-[13px] font-medium text-ink/75 transition hover:border-ink/25 hover:text-ink disabled:opacity-50"
                 >
-                  {servicePending === action.type
-                    ? "Sending…"
-                    : serviceSent === action.type
-                      ? "Sent ✓"
-                      : action.label}
+                  {servicePending === action.type ? (
+                    "Sending…"
+                  ) : serviceSent === action.type ? (
+                    <>
+                      Sent
+                      <CheckIcon className="h-3.5 w-3.5 text-forest" />
+                    </>
+                  ) : (
+                    action.label
+                  )}
                 </button>
               ))}
             </div>
@@ -526,20 +533,20 @@ export function GuestMenu({ context }: { context: GuestContext }) {
 
           {/* Current order */}
           {latestOrder && (
-            <section className="mt-5 rounded-xl border border-ink/10 bg-paper p-4 sm:p-5">
+            <section className="ticket mt-5 rounded-xl p-4 sm:p-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-[0.7rem] font-semibold text-coral">
+                  <p className="font-mono text-[0.68rem] text-ink/40">
                     Current order
                   </p>
-                  <h2 className="mt-1 text-xl leading-tight text-ink">
+                  <h2 className="mt-1 text-xl font-medium leading-tight text-ink">
                     Order #{latestOrder.order_no} ·{" "}
                     {STATUS_LABEL[latestOrder.status]}
                   </h2>
                 </div>
                 <span
                   className={cn(
-                    "shrink-0 rounded-md px-2 py-0.5 text-[0.68rem] font-medium",
+                    "stamp shrink-0",
                     latestBadge?.className,
                   )}
                 >
@@ -547,14 +554,14 @@ export function GuestMenu({ context }: { context: GuestContext }) {
                 </span>
               </div>
 
-              <div className="mt-4 rounded-2xl bg-cream/70 px-3 py-3">
+              <div className="mt-4 rounded-lg bg-cream/70 px-3 py-3">
                 <OrderProgress status={latestOrder.status} />
               </div>
 
               {latestOrder.track_token && (
                 <Link
                   href={`/order/${latestOrder.track_token}`}
-                  className="mt-3 flex items-center justify-between rounded-lg border border-forest/15 bg-forest/[0.04] px-4 py-3 text-sm font-medium text-forest transition hover:bg-forest/[0.08]"
+                  className="mt-3 flex items-center justify-between rounded-lg border border-forest/20 px-4 py-3 text-sm font-medium text-forest transition hover:bg-forest/[0.05]"
                 >
                   <span>Track live status</span>
                   <span aria-hidden>→</span>
@@ -692,11 +699,11 @@ export function GuestMenu({ context }: { context: GuestContext }) {
           {/* Menu */}
           <section className="mt-4 space-y-7 pb-4">
             {visibleGroups.length === 0 ? (
-              <div className="rounded-lg border border-dashed border-ink/15 bg-paper/50 p-8 text-center">
-                <p className=" text-xl text-ink/70">
+              <div className="rounded-xl border border-ink/10 bg-paper p-8 text-center">
+                <p className="text-xl font-medium text-ink/75">
                   Nothing matches that search.
                 </p>
-                <p className="mt-1 text-xs text-ink/40">
+                <p className="mt-1 text-xs text-ink/45">
                   Try a different dish, or clear the search.
                 </p>
               </div>
@@ -704,10 +711,10 @@ export function GuestMenu({ context }: { context: GuestContext }) {
               visibleGroups.map((group) => (
                 <div key={group.category.id}>
                   <div className="mb-3 flex items-end justify-between">
-                    <h2 className=" text-2xl text-ink">
+                    <h2 className="text-xl font-medium text-ink">
                       {group.category.name}
                     </h2>
-                    <span className="text-[0.7rem] font-semibold text-ink/30">
+                    <span className="font-mono text-[0.68rem] text-ink/40">
                       {group.items.length} items
                     </span>
                   </div>
@@ -719,7 +726,7 @@ export function GuestMenu({ context }: { context: GuestContext }) {
                         <article
                           key={item.id}
                           className={cn(
-                            "flex gap-3 rounded-lg border border-ink/10 bg-paper p-3.5 sm:gap-4",
+                            "flex gap-3 rounded-xl border border-ink/10 bg-paper p-3.5 sm:gap-4",
                             !item.available && "opacity-60",
                           )}
                         >
@@ -818,22 +825,22 @@ export function GuestMenu({ context }: { context: GuestContext }) {
           <button
             type="button"
             onClick={() => setCartOpen(true)}
-            className="flex w-full items-center justify-between gap-4 rounded-lg bg-forest-deep px-4 py-3 text-left text-cream transition hover:bg-ink sm:px-5"
+            className="flex w-full items-center justify-between gap-4 rounded-xl bg-forest-deep px-4 py-3 text-left text-cream shadow-lift transition hover:bg-forest sm:px-5"
           >
             <span className="flex items-center gap-3">
-              <span className="grid h-9 w-9 place-items-center rounded-full bg-cream/10 text-sm font-semibold text-lime">
+              <span className="grid h-9 w-9 place-items-center rounded-md border border-cream/20 font-mono text-sm text-cream">
                 {cartCount}
               </span>
               <span>
-                <span className="block text-[0.68rem] font-semibold text-cream/45">
+                <span className="block text-[0.68rem] text-cream/55">
                   Your order
                 </span>
-                <span className="block text-sm font-semibold">
+                <span className="block font-mono text-sm">
                   {money(cartTotal, currency)}
                 </span>
               </span>
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-lime px-4 py-2 text-xs font-semibold text-forest-deep">
+            <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-cream">
               View cart
               <ArrowRightIcon className="h-3.5 w-3.5" />
             </span>
@@ -850,20 +857,23 @@ export function GuestMenu({ context }: { context: GuestContext }) {
             onClick={() => setCartOpen(false)}
             className="absolute inset-0 bg-ink/45"
           />
-          <div className="pb-safe-sheet absolute inset-x-0 bottom-0 max-h-[92dvh] overflow-y-auto overscroll-contain rounded-t-xl bg-cream p-5 sm:inset-y-0 sm:left-auto sm:right-0 sm:w-full sm:max-w-md sm:rounded-none sm:p-6">
+          <div className="pb-safe-sheet absolute inset-x-0 bottom-0 max-h-[92dvh] overflow-y-auto overscroll-contain rounded-t-2xl bg-cream p-5 sm:inset-y-0 sm:left-auto sm:right-0 sm:w-full sm:max-w-md sm:rounded-none sm:p-6">
             <div className="flex items-center justify-between">
-              <div>
-                <p className="text-[0.7rem] font-semibold text-coral">
-                  {table.name}
-                </p>
-                <h2 className="mt-1 text-3xl text-ink">
-                  Your order
-                </h2>
+              <div className="flex items-center gap-3">
+                <TableMark label={tableMarkLabel(table.name)} />
+                <div>
+                  <p className="font-mono text-[0.68rem] text-ink/45">
+                    {table.name}
+                  </p>
+                  <h2 className="mt-1 text-2xl font-medium text-ink">
+                    Your order
+                  </h2>
+                </div>
               </div>
               <button
                 type="button"
                 onClick={() => setCartOpen(false)}
-                className="grid h-10 w-10 place-items-center rounded-full border border-ink/10 bg-paper text-xl text-ink/50 transition hover:text-ink"
+                className="grid h-10 w-10 place-items-center rounded-lg border border-ink/10 bg-paper text-xl text-ink/50 transition hover:text-ink"
                 aria-label="Close cart"
               >
                 ×
@@ -871,8 +881,8 @@ export function GuestMenu({ context }: { context: GuestContext }) {
             </div>
 
             {cartEntries.length === 0 ? (
-              <div className="mt-8 rounded-lg border border-dashed border-ink/15 p-8 text-center">
-                <p className=" text-xl text-ink/60">
+              <div className="mt-8 rounded-xl border border-ink/10 bg-paper p-8 text-center">
+                <p className="text-xl font-medium text-ink/70">
                   Your cart is empty.
                 </p>
                 <button
@@ -999,10 +1009,10 @@ export function GuestMenu({ context }: { context: GuestContext }) {
                   </div>
                 </div>
 
-                <div className="mt-5 rounded-2xl bg-forest-deep p-4 text-cream">
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-cream/60">Total</span>
-                    <span className=" text-2xl">
+                <div className="tear-line mt-6 pt-5">
+                  <div className="flex items-baseline justify-between">
+                    <span className="text-sm text-ink/55">Total</span>
+                    <span className="font-mono text-2xl tabular-nums text-ink">
                       {money(cartTotal, currency)}
                     </span>
                   </div>
@@ -1010,7 +1020,7 @@ export function GuestMenu({ context }: { context: GuestContext }) {
                     type="button"
                     onClick={() => void handlePlaceOrder()}
                     disabled={submitting || !acceptingOrders}
-                    className={buttonClass("lime", "lg", "mt-3 w-full")}
+                    className={buttonClass("primary", "lg", "mt-3 w-full")}
                   >
                     {!acceptingOrders
                       ? "Orders are paused"
@@ -1021,7 +1031,7 @@ export function GuestMenu({ context }: { context: GuestContext }) {
                       <ArrowRightIcon className="h-4 w-4" />
                     )}
                   </button>
-                  <p className="mt-2 text-center text-[0.7rem] text-cream/40">
+                  <p className="mt-2 text-center text-xs text-ink/45">
                     UPI payment is verified by the staff.
                   </p>
                 </div>
@@ -1034,13 +1044,13 @@ export function GuestMenu({ context }: { context: GuestContext }) {
       {/* Payment modal */}
       {payment && !bill && (
         <div className="fixed inset-0 z-[60] grid place-items-center bg-ink/50 p-4 backdrop-blur-sm">
-          <div className="max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto overscroll-contain rounded-xl border border-ink/10 bg-cream p-5 shadow-2xl sm:p-6">
+          <div className="max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto overscroll-contain rounded-2xl border border-ink/10 bg-paper p-5 shadow-2xl sm:p-6">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-[0.7rem] font-semibold text-coral">
+                <p className="font-mono text-[0.68rem] text-ink/45">
                   Order #{payment.orderNo}
                 </p>
-                <h2 className="mt-1 text-3xl text-ink">
+                <h2 className="mt-1 text-3xl font-medium text-ink">
                   Pay {money(payment.total, currency)}
                 </h2>
                 <p className="mt-1 text-xs leading-relaxed text-ink/45">
@@ -1113,7 +1123,7 @@ export function GuestMenu({ context }: { context: GuestContext }) {
                   type="button"
                   onClick={() => void handlePaymentDone()}
                   disabled={paying}
-                  className={buttonClass("lime", "lg", "mt-3 w-full")}
+                  className={buttonClass("primary", "lg", "mt-3 w-full")}
                 >
                   {paying ? "Recording…" : "Payment done"}
                 </button>

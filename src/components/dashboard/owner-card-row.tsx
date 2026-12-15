@@ -25,18 +25,16 @@ export function OwnerCardRow({ card }: { card: MyCardRow }) {
   return (
     <Link
       href={`/dashboard/cards/${card.id}`}
-      className="group grid gap-4 rounded-3xl border border-ink/10 bg-paper/85 p-4 transition hover:border-forest/25 hover:shadow-sm sm:grid-cols-[auto_1fr_auto] sm:items-center sm:p-5"
+      className="ticket group grid gap-4 rounded-xl p-4 transition hover:border-forest/30 sm:grid-cols-[auto_1fr_auto] sm:items-center sm:p-5"
     >
       <LinkTypeMark linkType={card.link_type} />
 
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 className="truncate text-[0.95rem] font-semibold text-ink">{label}</h3>
+          <h3 className="truncate text-[0.95rem] font-medium text-ink">{label}</h3>
           <StatusBadge status={card.status} />
           {card.status === "active" && !isProfile && !card.destination_url && (
-            <span className="rounded-full bg-coral/10 px-2 py-0.5 text-[0.7rem] font-semibold text-coral-deep">
-              Needs destination
-            </span>
+            <span className="stamp text-coral-deep">Needs destination</span>
           )}
         </div>
         <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-ink/40">
@@ -62,23 +60,19 @@ export function OwnerCardRow({ card }: { card: MyCardRow }) {
       <div className="flex items-center justify-between gap-5 border-t border-ink/[0.07] pt-3 sm:justify-end sm:border-0 sm:pt-0">
         <div className="flex gap-5">
           <div>
-            <p className="text-[0.68rem] font-semibold text-ink/30">
-              Total
-            </p>
-            <p className="mt-0.5 text-sm font-semibold tabular-nums text-ink">
+            <p className="text-[0.68rem] text-ink/40">Total</p>
+            <p className="mt-0.5 font-mono text-[0.82rem] tabular-nums text-ink">
               {formatNumber(card.scan_total)}
             </p>
           </div>
           <div>
-            <p className="text-[0.68rem] font-semibold text-ink/30">
-              30 days
-            </p>
-            <p className="mt-0.5 text-sm font-semibold tabular-nums text-ink">
+            <p className="text-[0.68rem] text-ink/40">30 days</p>
+            <p className="mt-0.5 font-mono text-[0.82rem] tabular-nums text-ink">
               {formatNumber(card.scan_last_30_days)}
             </p>
           </div>
         </div>
-        <span className="grid h-8 w-8 place-items-center rounded-full border border-ink/10 text-ink/35 transition group-hover:border-forest/30 group-hover:bg-forest group-hover:text-cream">
+        <span className="grid h-8 w-8 place-items-center rounded-md border border-ink/10 text-ink/35 transition group-hover:border-forest group-hover:bg-forest group-hover:text-cream">
           <ArrowRightIcon className="h-3.5 w-3.5" />
         </span>
       </div>

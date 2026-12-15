@@ -263,7 +263,7 @@ export default async function AdminOverviewPage() {
               Quick action
             </p>
             <p className="mt-1 text-sm font-semibold text-cream/85">
-              Need a new batch for a café?
+              Need a new batch for a cafe?
             </p>
             <Link
               href="/admin/cards/generate"
