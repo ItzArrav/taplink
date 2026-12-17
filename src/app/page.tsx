@@ -215,7 +215,6 @@ export default function LandingPage() {
                     code="lumen"
                     qrValue={demoShortUrl}
                     label="Tap to leave a review"
-                    showStatus={false}
                   />
                 </div>
 

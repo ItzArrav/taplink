@@ -228,8 +228,6 @@ export default async function ClaimPage({
                 code={code}
                 qrValue={shortUrl}
                 label="This card. Your next link."
-                status="waiting"
-                statusLabel="Waiting to be claimed"
               />
               <div className="mt-6 rounded-2xl border border-cream/10 bg-cream/[0.06] p-4">
                 <p className="text-[0.7rem] font-semibold text-cream/35">

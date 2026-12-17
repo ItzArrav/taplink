@@ -6,17 +6,11 @@ export async function TapCardVisual({
   code,
   qrValue,
   label = "Tap to leave a review",
-  status = "live",
-  statusLabel = "Live destination",
-  showStatus = true,
   className,
 }: {
   code: string;
   qrValue: string;
   label?: string;
-  status?: "live" | "waiting";
-  statusLabel?: string;
-  showStatus?: boolean;
   className?: string;
 }) {
   return (
@@ -50,16 +44,6 @@ export async function TapCardVisual({
           <p className="mt-2 text-xs leading-relaxed text-ink/50">
             Scan or tap. No app needed.
           </p>
-          {showStatus && (
-            <span
-              className={cn(
-                "stamp mt-3",
-                status === "live" ? "text-forest" : "text-coral-deep",
-              )}
-            >
-              {statusLabel}
-            </span>
-          )}
         </div>
       </div>
 
