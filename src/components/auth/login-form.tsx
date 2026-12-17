@@ -12,6 +12,7 @@ import {
   ArrowRightIcon,
   AlertIcon,
   LockIcon,
+  GoogleIcon,
 } from "@/components/icons";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { buttonClass, inputClass, labelClass } from "@/components/ui/styles";
@@ -58,12 +59,14 @@ export function LoginForm({
   admin = false,
   passwordEnabled = false,
   emailEnabled = true,
+  googleEnabled = false,
 }: {
   next: string;
   initialError?: string | null;
   admin?: boolean;
   passwordEnabled?: boolean;
   emailEnabled?: boolean;
+  googleEnabled?: boolean;
 }) {
   const [mode, setMode] = useState<"magic" | "password">(
     emailEnabled || !passwordEnabled ? "magic" : "password",
@@ -157,6 +160,23 @@ export function LoginForm({
 
   return (
     <div>
+      {googleEnabled && (
+        <div className="mb-6">
+          <a
+            href={`/auth/google/start?next=${encodeURIComponent(next)}`}
+            className={buttonClass("secondary", "lg", "w-full")}
+          >
+            <GoogleIcon className="h-[18px] w-[18px]" />
+            Continue with Google
+          </a>
+          <div className="mt-5 flex items-center gap-3 text-[11px] text-ink/40">
+            <span className="h-px flex-1 bg-ink/10" />
+            or
+            <span className="h-px flex-1 bg-ink/10" />
+          </div>
+        </div>
+      )}
+
       {methodToggle}
 
       {!emailEnabled && passwordEnabled && (

@@ -8,6 +8,7 @@ import {
   PENDING_2FA_COOKIE,
   PENDING_2FA_TTL_SECONDS,
 } from "@/lib/two-factor";
+import { isAdminOtpConfigured, issueAdminEmailOtp } from "@/lib/admin-otp";
 
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
@@ -35,17 +36,39 @@ export async function GET(request: NextRequest) {
   }
 
   if (user.role === "superadmin") {
+    if (!isAdminOtpConfigured()) {
+      const failure = new URL(loginPath, baseUrl);
+      failure.searchParams.set(
+        "error",
+        "Admin verification is not configured for this deployment.",
+      );
+      return NextResponse.redirect(failure);
+    }
+
     const pendingToken = createPending2faToken(user.id, next);
     if (!pendingToken) {
       const failure = new URL(loginPath, baseUrl);
       failure.searchParams.set(
         "error",
-        "Two-factor authentication is not configured for this deployment.",
+        "Admin verification is not configured for this deployment.",
       );
       return NextResponse.redirect(failure);
     }
+
+    const delivery = await issueAdminEmailOtp(user.id);
+    if (!delivery.delivered) {
+      console.error("Admin verification code could not be sent", {
+        userId: user.id,
+        provider: delivery.provider,
+        error: delivery.error,
+      });
+    }
+
     const response = NextResponse.redirect(
-      new URL("/login/2fa", baseUrl),
+      new URL(
+        delivery.delivered ? "/login/2fa?sent=1" : "/login/2fa?error=send-failed",
+        baseUrl,
+      ),
       { status: 302, headers: { "Cache-Control": "no-store" } },
     );
     response.cookies.set(PENDING_2FA_COOKIE, pendingToken, {

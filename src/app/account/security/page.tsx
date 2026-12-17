@@ -9,8 +9,8 @@ import {
   listSessionsForUser,
 } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { getSuperadminOtpEmail } from "@/lib/admin-otp";
 import { SessionList } from "./session-list";
-import { TwoFactorSecurity } from "./two-factor-security";
 import { DeleteAccountForm } from "./delete-account-form";
 
 export const metadata: Metadata = {
@@ -24,13 +24,9 @@ export default async function AccountSecurityPage() {
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login?next=/account/security");
 
-  const [sessions, token, securityUser] = await Promise.all([
+  const [sessions, token] = await Promise.all([
     listSessionsForUser(profile.id),
     getCurrentSessionToken(),
-    prisma.user.findUnique({
-      where: { id: profile.id },
-      select: { totpEnabledAt: true },
-    }),
   ]);
   const current = token
     ? await prisma.session.findUnique({
@@ -65,14 +61,24 @@ export default async function AccountSecurityPage() {
           </div>
           <div className="mb-5 grid gap-4 lg:grid-cols-2">
             {profile.role === "superadmin" && (
-              <TwoFactorSecurity
-                enabled={Boolean(securityUser?.totpEnabledAt)}
-                enabledAt={
-                  securityUser?.totpEnabledAt
-                    ? securityUser.totpEnabledAt.toISOString().slice(0, 10)
-                    : null
-                }
-              />
+              <section className="rounded-xl border border-ink/10 bg-paper p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-medium text-ink/40">Superadmin</p>
+                    <h2 className="mt-1 text-lg font-semibold text-ink">
+                      Sign-in verification
+                    </h2>
+                  </div>
+                  <span className="stamp text-forest">Email code</span>
+                </div>
+                <p className="mt-3 text-xs leading-relaxed text-ink/55">
+                  Every superadmin sign-in asks for a fresh 6-digit code sent to{" "}
+                  <span className="font-medium text-ink/75">
+                    {getSuperadminOtpEmail()}
+                  </span>
+                  . Codes expire after 10 minutes and work once.
+                </p>
+              </section>
             )}
             {profile.role !== "superadmin" && profile.role !== "staff" && (
               <DeleteAccountForm />

@@ -1,56 +1,44 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState } from "react";
 import { buttonClass, inputClass, labelClass } from "@/components/ui/styles";
-import { verifyTotpLogin, type TotpState } from "./actions";
+import {
+  resendEmailOtp,
+  verifyEmailOtpLogin,
+  type OtpState,
+} from "./actions";
 
-const initialState: TotpState = { status: "idle" };
+const idleState: OtpState = { status: "idle" };
 
 export function TwoFactorForm({
-  enrolling,
-  ready,
+  initialError,
 }: {
-  enrolling: boolean;
-  ready: boolean;
+  initialError?: string | null;
 }) {
+  const initialState: OtpState = initialError
+    ? { status: "error", message: initialError }
+    : idleState;
   const [state, action, pending] = useActionState(
-    verifyTotpLogin,
+    verifyEmailOtpLogin,
     initialState,
   );
-  const [useRecovery, setUseRecovery] = useState(false);
-
-  if (!ready) return null;
+  const [resendState, resendAction, resendPending] = useActionState(
+    resendEmailOtp,
+    idleState,
+  );
 
   return (
-    <form action={action} className="mt-6 space-y-4">
-      {state.status === "error" && (
-        <p
-          role="alert"
-          className="rounded-lg border border-coral/20 bg-coral/[0.06] px-3 py-2 text-sm text-coral-deep"
-        >
-          {state.message}
-        </p>
-      )}
+    <div className="mt-6">
+      <form action={action} className="space-y-4">
+        {state.status === "error" && (
+          <p
+            role="alert"
+            className="rounded-lg border border-coral/20 bg-coral/[0.06] px-3 py-2 text-sm text-coral-deep"
+          >
+            {state.message}
+          </p>
+        )}
 
-      {useRecovery && !enrolling ? (
-        <div>
-          <label htmlFor="recovery" className={labelClass}>
-            Recovery code
-          </label>
-          <input
-            id="recovery"
-            name="recovery"
-            type="text"
-            autoComplete="one-time-code"
-            autoCapitalize="characters"
-            spellCheck={false}
-            required
-            maxLength={32}
-            placeholder="XXXXX-XXXXX"
-            className={`${inputClass} font-mono`}
-          />
-        </div>
-      ) : (
         <div>
           <label htmlFor="code" className={labelClass}>
             6-digit code
@@ -64,33 +52,45 @@ export function TwoFactorForm({
             pattern="[0-9]{6}"
             required
             maxLength={6}
-            placeholder="123456"
+            placeholder="000000"
             className={`${inputClass} font-mono tracking-[0.2em]`}
           />
         </div>
-      )}
 
-      <button
-        type="submit"
-        disabled={pending}
-        className={buttonClass("primary", "md", "w-full")}
-      >
-        {pending
-          ? "Verifying…"
-          : enrolling
-            ? "Enable 2FA and sign in"
-            : "Verify and sign in"}
-      </button>
-
-      {!enrolling && (
         <button
-          type="button"
-          onClick={() => setUseRecovery((value) => !value)}
-          className="w-full text-center text-xs font-medium text-ink/45 underline-offset-2 transition hover:text-ink hover:underline"
+          type="submit"
+          disabled={pending}
+          className={buttonClass("primary", "md", "w-full")}
         >
-          {useRecovery ? "Use authenticator code" : "Use a recovery code"}
+          {pending ? "Verifying…" : "Verify and sign in"}
         </button>
-      )}
-    </form>
+      </form>
+
+      <form action={resendAction} className="mt-4 space-y-2">
+        {resendState.status === "resent" && (
+          <p
+            role="status"
+            className="rounded-lg border border-forest/20 bg-forest/[0.05] px-3 py-2 text-xs leading-relaxed text-forest"
+          >
+            {resendState.message}
+          </p>
+        )}
+        {resendState.status === "error" && (
+          <p
+            role="alert"
+            className="rounded-lg border border-coral/20 bg-coral/[0.06] px-3 py-2 text-xs leading-relaxed text-coral-deep"
+          >
+            {resendState.message}
+          </p>
+        )}
+        <button
+          type="submit"
+          disabled={resendPending}
+          className="w-full text-center text-xs font-medium text-ink/45 underline-offset-2 transition hover:text-ink hover:underline disabled:opacity-55"
+        >
+          {resendPending ? "Sending a new code…" : "Send a new code"}
+        </button>
+      </form>
+    </div>
   );
 }

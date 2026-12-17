@@ -14,6 +14,18 @@ export type MagicLinkEmailResult = {
   error?: string;
 };
 
+type OutgoingEmail = {
+  subject: string;
+  text: string;
+  html: string;
+};
+
+type DeliveryAttempt = {
+  delivered: boolean;
+  provider: "smtp" | "resend" | "none";
+  errors: string[];
+};
+
 function smtpConfigured() {
   return Boolean(
     process.env.SMTP_HOST &&
@@ -52,7 +64,7 @@ function escapeHtml(value: string) {
     .replace(/'/g, "&#39;");
 }
 
-function emailCopy(link: string) {
+function emailCopy(link: string): OutgoingEmail {
   const safeLink = escapeHtml(link);
   return {
     subject: "Your TapLink sign-in link",
@@ -77,7 +89,28 @@ function emailCopy(link: string) {
   };
 }
 
-async function sendViaSmtp(to: string, link: string) {
+function adminOtpCopy(code: string, ttlMinutes: number): OutgoingEmail {
+  const safeCode = escapeHtml(code);
+  return {
+    subject: "Your TapLink admin verification code",
+    text: `Your TapLink superadmin verification code is:\n\n${code}\n\nIt expires in ${ttlMinutes} minutes and works once. If you did not try to sign in, change your password and review your active sessions.`,
+    html: `
+      <div style="font-family: system-ui, sans-serif; max-width: 480px;">
+        <h1 style="font-size: 20px;">TapLink admin verification</h1>
+        <p>Enter this 6-digit code to finish signing in:</p>
+        <p style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 30px; letter-spacing: 0.28em; font-weight: 600; color:#16382b; margin: 18px 0;">
+          ${safeCode}
+        </p>
+        <p>It expires in ${ttlMinutes} minutes and works once.</p>
+        <p style="color:#666;font-size:12px;">
+          If you did not try to sign in, change your password and review your active sessions.
+        </p>
+      </div>
+    `,
+  };
+}
+
+async function sendViaSmtp(to: string, message: OutgoingEmail) {
   const transporter = nodemailer.createTransport({
     host: process.env.SMTP_HOST,
     port: Number(process.env.SMTP_PORT),
@@ -88,19 +121,17 @@ async function sendViaSmtp(to: string, link: string) {
     },
   });
 
-  const copy = emailCopy(link);
   await transporter.sendMail({
     from: fromAddress(),
     to,
-    ...copy,
+    ...message,
   });
 }
 
-async function sendViaResend(to: string, link: string) {
+async function sendViaResend(to: string, message: OutgoingEmail) {
   const apiKey = process.env.RESEND_API_KEY?.trim();
   if (!apiKey) throw new Error("Resend API key is missing");
 
-  const copy = emailCopy(link);
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -110,7 +141,7 @@ async function sendViaResend(to: string, link: string) {
     body: JSON.stringify({
       from: fromAddress(),
       to: [to],
-      ...copy,
+      ...message,
     }),
   });
 
@@ -120,35 +151,48 @@ async function sendViaResend(to: string, link: string) {
   }
 }
 
+async function deliverEmail(
+  to: string,
+  message: OutgoingEmail,
+): Promise<DeliveryAttempt> {
+  const errors: string[] = [];
+
+  if (smtpConfigured()) {
+    try {
+      await sendViaSmtp(to, message);
+      return { delivered: true, provider: "smtp", errors };
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : "SMTP send failed";
+      errors.push(`smtp: ${reason}`);
+      console.error("SMTP email delivery failed", { to, error: reason });
+    }
+  }
+
+  if (resendConfigured()) {
+    try {
+      await sendViaResend(to, message);
+      return { delivered: true, provider: "resend", errors };
+    } catch (error) {
+      const reason =
+        error instanceof Error ? error.message : "Resend send failed";
+      errors.push(`resend: ${reason}`);
+      console.error("Resend email delivery failed", { to, error: reason });
+    }
+  }
+
+  return { delivered: false, provider: "none", errors };
+}
+
 export async function sendMagicLinkEmail({
   to,
   url,
   baseUrl,
 }: MagicLinkEmail): Promise<MagicLinkEmailResult> {
   const link = new URL(url, baseUrl).toString();
-  const errors: string[] = [];
+  const attempt = await deliverEmail(to, emailCopy(link));
 
-  if (smtpConfigured()) {
-    try {
-      await sendViaSmtp(to, link);
-      return { delivered: true, link, provider: "smtp" };
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "SMTP send failed";
-      errors.push(`smtp: ${message}`);
-      console.error("SMTP magic link delivery failed", { to, error: message });
-    }
-  }
-
-  if (resendConfigured()) {
-    try {
-      await sendViaResend(to, link);
-      return { delivered: true, link, provider: "resend" };
-    } catch (error) {
-      const message =
-        error instanceof Error ? error.message : "Resend send failed";
-      errors.push(`resend: ${message}`);
-      console.error("Resend magic link delivery failed", { to, error: message });
-    }
+  if (attempt.delivered && attempt.provider !== "none") {
+    return { delivered: true, link, provider: attempt.provider };
   }
 
   const reason = smtpConfigured() || resendConfigured()
@@ -167,6 +211,27 @@ export async function sendMagicLinkEmail({
     link,
     provider: "none",
     reason,
-    error: errors.join(" | ") || undefined,
+    error: attempt.errors.join(" | ") || undefined,
+  };
+}
+
+export async function sendAdminOtpEmail({
+  to,
+  code,
+  ttlMinutes,
+}: {
+  to: string;
+  code: string;
+  ttlMinutes: number;
+}): Promise<{
+  delivered: boolean;
+  provider: "smtp" | "resend" | "none";
+  error?: string;
+}> {
+  const attempt = await deliverEmail(to, adminOtpCopy(code, ttlMinutes));
+  return {
+    delivered: attempt.delivered,
+    provider: attempt.provider,
+    error: attempt.errors.join(" | ") || undefined,
   };
 }

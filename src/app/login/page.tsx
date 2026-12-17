@@ -6,6 +6,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { TapCardVisual } from "@/components/tap-card";
 import { LoginForm } from "@/components/auth/login-form";
 import { isEmailDeliveryConfigured } from "@/lib/notifications";
+import { isGoogleAuthConfigured } from "@/lib/google-auth";
 import { CheckIcon, ShieldIcon } from "@/components/icons";
 import { getAuthUser } from "@/lib/auth";
 import { sanitizeNextPath } from "@/lib/safe-next";
@@ -63,6 +64,7 @@ export default async function LoginPage({
                   passwordEnabled={
                     process.env.NEXT_PUBLIC_ENABLE_PASSWORD_LOGIN === "true"
                   }
+                  googleEnabled={isGoogleAuthConfigured()}
                 />
               </div>
 

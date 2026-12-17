@@ -21,6 +21,7 @@ model User {
   createdAt    DateTime @default(now()) @map("created_at")
 
   sessions      Session[]
+  adminEmailOtps AdminEmailOtp[]
   cards         Card[]
   venues        Venue[]
   organizations Organization[]
@@ -198,6 +199,21 @@ model MagicLink {
 
   @@index([email])
   @@map("magic_links")
+}
+
+model AdminEmailOtp {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  codeHash   String    @map("code_hash")
+  expiresAt  DateTime  @map("expires_at")
+  consumedAt DateTime? @map("consumed_at")
+  attempts   Int       @default(0)
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("admin_email_otps")
 }
 
 model Card {

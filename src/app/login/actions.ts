@@ -16,8 +16,11 @@ import {
   checkMagicLinkCooldown,
 } from "@/lib/rate-limit";
 import { sendMagicLinkEmail } from "@/lib/email";
-import { setPending2faCookie } from "@/lib/two-factor";
-import { isTotpConfigured } from "@/lib/totp";
+import {
+  clearPending2faCookie,
+  setPending2faCookie,
+} from "@/lib/two-factor";
+import { isAdminOtpConfigured, issueAdminEmailOtp } from "@/lib/admin-otp";
 import { getBaseUrl } from "@/lib/app-url";
 import { sanitizeNextPath } from "@/lib/safe-next";
 import {
@@ -181,11 +184,11 @@ export async function signInWithPassword(
     }
 
     if (user.role === "superadmin") {
-      if (!isTotpConfigured()) {
+      if (!isAdminOtpConfigured()) {
         return {
           status: "error",
           message:
-            "Two-factor authentication is not configured for this deployment. Set TOTP_ENCRYPTION_KEY before signing in as a superadmin.",
+            "Admin verification is not configured for this deployment.",
         };
       }
       const pendingSet = await setPending2faCookie(user.id, next);
@@ -195,9 +198,25 @@ export async function signInWithPassword(
           message: "Could not start two-factor verification. Please try again.",
         };
       }
+
+      const delivery = await issueAdminEmailOtp(user.id);
+      if (!delivery.delivered) {
+        await clearPending2faCookie();
+        console.error("Admin verification code could not be sent", {
+          userId: user.id,
+          provider: delivery.provider,
+          error: delivery.error,
+        });
+        return {
+          status: "error",
+          message:
+            "We couldn't send your verification code. Please try again in a moment.",
+        };
+      }
+
       await notifyOps("admin_2fa_pending", {
         email: user.email,
-        method: "password",
+        method: "email_otp",
       });
       pending2fa = true;
     } else {
@@ -211,5 +230,5 @@ export async function signInWithPassword(
     };
   }
 
-  redirect(pending2fa ? "/login/2fa" : next);
+  redirect(pending2fa ? "/login/2fa?sent=1" : next);
 }

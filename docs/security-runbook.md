@@ -4,11 +4,12 @@
 
 | Variable | Required | Notes |
 |---|---|---|
-| `TOTP_ENCRYPTION_KEY` | **Yes** (superadmin login fails closed without it) | 32 random bytes, base64. Encrypts TOTP secrets and signs pending-2FA cookies. |
+| `TOTP_ENCRYPTION_KEY` | **Yes** (superadmin login fails closed without it) | 32 random bytes, base64. Signs pending-2FA cookies and keys admin email code hashes. |
+| `SUPERADMIN_OTP_EMAIL` | Recommended | Inbox that receives superadmin sign-in codes. Defaults to `taplinkqr@gmail.com`. |
 | `CRON_SECRET` | **Yes for cron routes** | Long random string. GitHub Actions sends `Authorization: Bearer $CRON_SECRET`. |
 | `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | Optional | Enables background PWA push. Without them the tracker falls back to foreground alerts. |
 | `VAPID_SUBJECT` | Optional | `mailto:...` contact for push services. |
-| `EMAIL_PROVIDER` + SMTP/Resend | Optional (currently log) | Set `EMAIL_PROVIDER=smtp` or `resend`; otherwise `/login` hides magic links and renewal reminders skip. |
+| `EMAIL_PROVIDER` + SMTP/Resend | **Yes** | Set `EMAIL_PROVIDER=smtp` or `resend`; otherwise `/login` hides magic links, superadmin email codes cannot send, and renewal reminders skip. |
 | `RAZORPAY_*` | Optional (payments) | Reconciliation returns `skipped: razorpay_not_configured` until set. Recreate plan IDs for the ₹59 Starter price. |
 | `ERROR_WEBHOOK_URL` | Recommended | Alerts for reconciliation mismatches, deletions and ops events. |
 | `UPSTASH_*`, `BLOCKED_DOMAINS`, `GOOGLE_SAFE_BROWSING_API_KEY` | Recommended | Rate limits, link safety. |
@@ -22,35 +23,30 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))" #
 npx web-push generate-vapid-keys                                              # VAPID keys
 ```
 
-## Superadmin TOTP 2FA
+## Superadmin email verification
 
 - Every `role = superadmin` sign-in (password or magic link) stops at
   `/login/2fa` behind a signed, HttpOnly, 10-minute pending cookie. No session
-  exists until TOTP or a recovery code is verified.
-- First sign-in after deployment forces enrollment: `/login/2fa` shows the
-  `otpauth://` QR and manual secret, verifies the first 6-digit code, then
-  enables 2FA and creates the session.
-- `/account/security` shows 2FA status and lets an enrolled superadmin generate
-  and reveal a fresh set of 8 recovery codes (shown once, stored as SHA-256
-  hashes). Recovery codes are consumed on use.
+  exists until the emailed 6-digit code is verified.
+- A fresh 6-digit code is generated for each sign-in, stored only as an HMAC
+  hash in `admin_email_otps` (10-minute expiry, single use, 5 attempts) and
+  emailed through SMTP/Resend to `SUPERADMIN_OTP_EMAIL` (default
+  `taplinkqr@gmail.com`). `Resend` issues a new code and retires older ones;
+  resends are limited to one per 45 seconds.
+- `/account/security` shows where sign-in codes are sent for superadmins.
 - Verification attempts are rate-limited (`5 / 5 min / user+IP`) and audited in
-  `audit_logs` (`auth.2fa_setup_started`, `auth.2fa_enabled`,
-  `auth.2fa_success`, `auth.2fa_failed`).
+  `audit_logs` (`auth.2fa_code_resent`, `auth.2fa_success`,
+  `auth.2fa_failed`).
 
-### QA superadmin access without bypassing 2FA
+### QA superadmin access
 
-Do **not** add an environment bypass or commit a production TOTP secret.
-Instead, either:
+Email sign-in codes always go to the single configured superadmin inbox, so QA
+needs access to that inbox or a screen-share with whoever holds it. Do **not**
+add an environment bypass or a fixed code. For isolated QA environments, set
+`SUPERADMIN_OTP_EMAIL` to a QA inbox and configure SMTP for that deployment.
 
-1. Provision a dedicated `qa-superadmin@...` account, sign in once to enroll an
-   authenticator stored in the QA password manager, and store its recovery
-   codes there; or
-2. Sign in as an existing superadmin, open `/account/security`, generate
-   recovery codes, and hand one code to QA securely. Codes are one-time; generate
-   a new set after the QA run.
-
-`admin@taplink.test` is a demo superadmin; after deployment it must enroll an
-authenticator before `/admin` works.
+`admin@taplink.test` is a demo superadmin; after deployment `/admin` requires
+the emailed code sent to `SUPERADMIN_OTP_EMAIL`.
 
 ## Nonce CSP (staged)
 

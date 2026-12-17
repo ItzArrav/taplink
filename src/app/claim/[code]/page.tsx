@@ -5,6 +5,7 @@ import { Logo } from "@/components/logo";
 import { TapCardVisual } from "@/components/tap-card";
 import { LoginForm } from "@/components/auth/login-form";
 import { isEmailDeliveryConfigured } from "@/lib/notifications";
+import { isGoogleAuthConfigured } from "@/lib/google-auth";
 import { ClaimForm } from "@/app/claim/[code]/claim-form";
 import {
   ArrowRightIcon,
@@ -212,6 +213,7 @@ export default async function ClaimPage({
                           process.env.NEXT_PUBLIC_ENABLE_PASSWORD_LOGIN ===
                           "true"
                         }
+                        googleEnabled={isGoogleAuthConfigured()}
                       />
                     </div>
                   </div>
