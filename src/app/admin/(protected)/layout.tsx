@@ -26,7 +26,7 @@ export default async function AdminLayout({
       <header className="sticky top-0 z-40 bg-forest-deep text-cream">
         <div className="container-page relative flex h-[4.2rem] items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <Logo tone="light" />
+            <Logo href="/admin" tone="light" />
             <span className="hidden h-5 w-px bg-cream/15 sm:block" />
             <span className="hidden items-center gap-1.5 rounded-full border border-lime/25 bg-lime/10 px-2.5 py-1 text-[0.7rem] font-semibold text-lime sm:inline-flex">
               <ShieldIcon className="h-3 w-3" />

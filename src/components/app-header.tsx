@@ -7,6 +7,7 @@ import {
   getActiveBranchId,
   getBranchesForProfile,
 } from "@/lib/auth";
+import { staffLandingPath } from "@/lib/staff";
 import type { ProfileRow } from "@/types/database";
 
 type NavItem = { href: string; label: string };
@@ -29,6 +30,13 @@ export async function AppHeader({ profile }: { profile: ProfileRow }) {
     null;
 
   const isReseller = profile.role === "reseller";
+  const homeHref = isStaff
+    ? staffLandingPath(profile.permissions)
+    : profile.role === "superadmin"
+      ? "/admin"
+      : isReseller
+        ? "/reseller"
+        : "/dashboard";
   const navItems: NavItem[] = isReseller
     ? [
         { href: "/reseller", label: "Reseller panel" },
@@ -54,7 +62,7 @@ export async function AppHeader({ profile }: { profile: ProfileRow }) {
     <header className="sticky top-0 z-40 border-b border-ink/[0.07] bg-cream/95 backdrop-blur-md">
       <div className="container-page flex h-[4.5rem] min-w-0 items-center justify-between gap-2 sm:gap-3">
         <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-5">
-          <Logo className="shrink-0" />
+          <Logo href={homeHref} className="shrink-0" />
 
           {navItems.length > 0 && (
             <nav
