@@ -28,18 +28,24 @@ export async function AppHeader({ profile }: { profile: ProfileRow }) {
     branches[0]?.id ??
     null;
 
-  const navItems: NavItem[] = [
-    ...(!isStaff ? [{ href: "/dashboard", label: "Dashboard" }] : []),
-    ...(canOpenRestaurant ? [{ href: "/venue", label: "Restaurant" }] : []),
-    ...(can("kitchen") ? [{ href: "/venue/kitchen", label: "Kitchen" }] : []),
-    ...(can("menu") ? [{ href: "/venue/menu", label: "Menu" }] : []),
-    ...(can("team") ? [{ href: "/venue/team", label: "Team" }] : []),
-    ...(can("team") ? [{ href: "/venue/activity", label: "Activity" }] : []),
-    ...(!isStaff ? [{ href: "/venue/settings", label: "Settings" }] : []),
-    ...(profile.role === "superadmin"
-      ? [{ href: "/admin", label: "Admin" }]
-      : []),
-  ];
+  const isReseller = profile.role === "reseller";
+  const navItems: NavItem[] = isReseller
+    ? [
+        { href: "/reseller", label: "Reseller panel" },
+        { href: "/shop", label: "Hardware" },
+      ]
+    : [
+        ...(!isStaff ? [{ href: "/dashboard", label: "Dashboard" }] : []),
+        ...(canOpenRestaurant ? [{ href: "/venue", label: "Restaurant" }] : []),
+        ...(can("kitchen") ? [{ href: "/venue/kitchen", label: "Kitchen" }] : []),
+        ...(can("menu") ? [{ href: "/venue/menu", label: "Menu" }] : []),
+        ...(can("team") ? [{ href: "/venue/team", label: "Team" }] : []),
+        ...(can("team") ? [{ href: "/venue/activity", label: "Activity" }] : []),
+        ...(!isStaff ? [{ href: "/venue/settings", label: "Settings" }] : []),
+        ...(profile.role === "superadmin"
+          ? [{ href: "/admin", label: "Admin" }]
+          : []),
+      ];
 
   const linkClass =
     "shrink-0 whitespace-nowrap text-sm font-medium text-ink/55 transition hover:text-ink";
@@ -70,12 +76,14 @@ export async function AppHeader({ profile }: { profile: ProfileRow }) {
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          <div className="hidden lg:flex">
-            <BranchSwitcher
-              branches={branches}
-              activeBranchId={activeBranchId}
-            />
-          </div>
+          {!isReseller && (
+            <div className="hidden lg:flex">
+              <BranchSwitcher
+                branches={branches}
+                activeBranchId={activeBranchId}
+              />
+            </div>
+          )}
 
           <div className="hidden min-w-0 max-w-[13rem] items-center gap-2.5 rounded-lg border border-ink/10 bg-paper py-1.5 pl-1.5 pr-3 2xl:flex">
             <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-forest text-[0.72rem] font-semibold text-cream">
@@ -120,10 +128,12 @@ export async function AppHeader({ profile }: { profile: ProfileRow }) {
       {navItems.length > 0 && (
         <div className="container-page border-t border-ink/[0.05] py-2 lg:hidden">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <BranchSwitcher
-              branches={branches}
-              activeBranchId={activeBranchId}
-            />
+            {!isReseller && (
+              <BranchSwitcher
+                branches={branches}
+                activeBranchId={activeBranchId}
+              />
+            )}
             <nav
               aria-label="Primary mobile"
               className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1"

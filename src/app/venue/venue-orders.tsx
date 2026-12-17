@@ -763,7 +763,7 @@ export function VenueOrders({
     <main className="container-page py-7 sm:py-9">
       <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="font-mono text-xs text-ink/40">Service floor</p>
+          <p className="font-mono text-xs text-ink/40">Restaurant panel</p>
           <h1 className="mt-2 text-3xl leading-tight text-ink sm:text-4xl">
             Orders
           </h1>
