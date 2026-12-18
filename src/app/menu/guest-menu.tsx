@@ -35,6 +35,11 @@ import {
 const STATUS_STEPS = ["received", "preparing", "ready", "served"] as const;
 const STEP_LABELS = ["Received", "Preparing", "Ready", "Served"];
 
+/** Cached dish photos are already web-sized; load them straight from the CDN. */
+function isCachedDishPhoto(url: string | null | undefined) {
+  return Boolean(url && url.startsWith("/dish-photo/"));
+}
+
 const STATUS_LABEL: Record<OrderStatus, string> = {
   received: "New",
   preparing: "Preparing",
@@ -757,6 +762,7 @@ export function GuestMenu({ context }: { context: GuestContext }) {
                                 fill
                                 quality={70}
                                 sizes="(max-width: 640px) 115px, 128px"
+                                unoptimized={isCachedDishPhoto(item.image_url)}
                                 className="object-cover"
                               />
                             ) : (
@@ -910,6 +916,7 @@ export function GuestMenu({ context }: { context: GuestContext }) {
                               fill
                               quality={70}
                               sizes="56px"
+                              unoptimized={isCachedDishPhoto(item.image_url)}
                               className="object-cover"
                             />
                           ) : (

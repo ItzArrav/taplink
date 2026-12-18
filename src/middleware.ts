@@ -99,8 +99,9 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  // /c/* is excluded so the Edge redirect never pays for an auth round-trip.
+  // /c/* and /dish-photo/* are excluded so the Edge redirect and cached dish
+  // images never pay for an auth round-trip.
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|c/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|c/|dish-photo/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };

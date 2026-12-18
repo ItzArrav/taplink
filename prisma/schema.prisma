@@ -798,3 +798,22 @@ model PaymentReconciliationIssue {
   @@index([createdAt(sort: Desc)])
   @@map("payment_reconciliation_issues")
 }
+
+/// Shared cache of dish photos found for menu items. One row per normalised
+/// dish name; the image bytes are stored so menu pages never depend on an
+/// external host at render time.
+model DishPhoto {
+  key         String   @id
+  query       String
+  status      String   @default("missing")
+  title       String?
+  mimeType    String?  @map("mime_type")
+  data        Bytes?
+  source      String?
+  sourceUrl   String?  @map("source_url")
+  attribution String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("dish_photos")
+}

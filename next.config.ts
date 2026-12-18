@@ -45,6 +45,14 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   devIndicators: false,
   outputFileTracingRoot: path.resolve(process.cwd()),
+  experimental: {
+    // Keep recently visited pages in the client router cache so back/forward
+    // and repeat taps between panels feel instant.
+    staleTimes: {
+      dynamic: 30,
+      static: 300,
+    },
+  },
   async headers() {
     return [
       {

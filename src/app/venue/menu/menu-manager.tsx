@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { SparklesIcon } from "@/components/icons";
 import {
   buttonClass,
   inputClass,
@@ -11,6 +12,7 @@ import {
   textareaClass,
 } from "@/components/ui/styles";
 import { cn } from "@/lib/cn";
+import { requestDishPhotos } from "@/lib/dish-photos-client";
 import { formatMoney } from "@/lib/format";
 import {
   deleteMenuCategory,
@@ -466,6 +468,25 @@ function ItemModal({
   const [sortOrder, setSortOrder] = useState(String(item?.sort_order ?? 0));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoNotice, setPhotoNotice] = useState<string | null>(null);
+  const photoLookedUpRef = useRef("");
+
+  async function findPhoto(rawName?: string) {
+    const query = (rawName ?? name).replace(/\s+/g, " ").trim();
+    if (query.length < 2 || photoBusy) return;
+    setPhotoBusy(true);
+    setPhotoNotice(null);
+    const results = await requestDishPhotos([query]);
+    const url = results[query] ?? null;
+    setPhotoBusy(false);
+    if (url) {
+      setImageUrl(url);
+      setPhotoNotice("Photo added automatically. You can replace it with your own link.");
+    } else {
+      setPhotoNotice("No photo found for that name. Add your own URL or leave it blank.");
+    }
+  }
 
   async function save() {
     if (saving) return;
@@ -519,7 +540,23 @@ function ItemModal({
             <input
               id="item-name"
               value={name}
-              onChange={(event) => setName(event.target.value)}
+              onChange={(event) => {
+                const value = event.target.value;
+                setName(value);
+                setPhotoNotice(null);
+                if (imageUrl.startsWith("/dish-photo/")) setImageUrl("");
+              }}
+              onBlur={(event) => {
+                const value = event.target.value.replace(/\s+/g, " ").trim();
+                if (
+                  value.length >= 2 &&
+                  !imageUrl.trim() &&
+                  value.toLowerCase() !== photoLookedUpRef.current
+                ) {
+                  photoLookedUpRef.current = value.toLowerCase();
+                  void findPhoto(value);
+                }
+              }}
               className={inputClass}
               maxLength={100}
               autoFocus
@@ -589,18 +626,55 @@ function ItemModal({
             />
           </div>
 
-          <div>
+          <div className="sm:col-span-2">
             <label htmlFor="item-image" className={labelClass}>
-              Image URL <span className="font-normal normal-case">(optional)</span>
+              Dish photo <span className="font-normal normal-case">(optional)</span>
             </label>
-            <input
-              id="item-image"
-              value={imageUrl}
-              onChange={(event) => setImageUrl(event.target.value)}
-              className={inputClass}
-              maxLength={500}
-              placeholder="https://…"
-            />
+            <div className="mt-1 flex items-center gap-2">
+              <div className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-lg border border-ink/10 bg-paper">
+                {imageUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={imageUrl}
+                    alt=""
+                    className="h-full w-full object-cover"
+                  />
+                ) : photoBusy ? (
+                  <span
+                    className="block h-full w-full animate-shimmer"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <SparklesIcon
+                    className="h-4 w-4 text-ink/25"
+                    aria-hidden="true"
+                  />
+                )}
+              </div>
+              <input
+                id="item-image"
+                value={imageUrl}
+                onChange={(event) => {
+                  setImageUrl(event.target.value);
+                  setPhotoNotice(null);
+                }}
+                className={inputClass}
+                maxLength={500}
+                placeholder="Paste an image URL, or let TapLink find one"
+              />
+              <button
+                type="button"
+                onClick={() => void findPhoto()}
+                disabled={photoBusy || name.trim().length < 2}
+                className={buttonClass("secondary", "sm", "shrink-0 whitespace-nowrap")}
+              >
+                <SparklesIcon className="h-3.5 w-3.5" />
+                {photoBusy ? "Finding…" : "Find photo"}
+              </button>
+            </div>
+            {photoNotice && (
+              <p className="mt-1.5 text-xs text-ink/45">{photoNotice}</p>
+            )}
           </div>
 
           <label className="flex items-center gap-2.5 rounded-2xl border border-ink/10 bg-paper/70 px-4 py-3 text-sm font-semibold text-ink/60 sm:col-span-2">

@@ -38,7 +38,6 @@ export function AdminNav() {
           <Link
             key={link.href}
             href={link.href}
-            prefetch={false}
             className={cn(
               "inline-flex shrink-0 items-center gap-2 rounded-md px-3 py-2 text-xs font-medium transition",
               active

@@ -70,12 +70,7 @@ export async function AppHeader({ profile }: { profile: ProfileRow }) {
               className="hidden min-w-0 flex-1 items-center gap-3 lg:flex xl:gap-4 2xl:gap-5"
             >
               {navItems.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  prefetch={false}
-                  className={linkClass}
-                >
+                <Link key={item.href} href={item.href} className={linkClass}>
                   {item.label}
                 </Link>
               ))}
@@ -150,7 +145,6 @@ export async function AppHeader({ profile }: { profile: ProfileRow }) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  prefetch={false}
                   className="inline-flex min-h-10 shrink-0 items-center whitespace-nowrap text-xs font-medium text-ink/55 transition hover:text-ink"
                 >
                   {item.label}

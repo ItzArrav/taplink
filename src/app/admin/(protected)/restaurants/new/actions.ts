@@ -11,6 +11,14 @@ const itemSchema = z.object({
   name: z.string().trim().min(1).max(100),
   category: z.string().trim().min(1).max(60),
   price: z.coerce.number().min(0).max(100000),
+  imageUrl: z
+    .string()
+    .trim()
+    .max(200)
+    .optional()
+    .transform((value) =>
+      value && /^\/dish-photo\/[a-z0-9-]{2,80}$/.test(value) ? value : undefined,
+    ),
 });
 
 const restaurantSchema = z.object({
@@ -330,6 +338,7 @@ export async function createRestaurantAction(
             categoryId: categoryIds.get(categoryName) ?? null,
             name: item.name,
             price: item.price,
+            imageUrl: item.imageUrl ?? null,
             sortOrder,
             available: true,
           },

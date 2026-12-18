@@ -50,7 +50,67 @@ async function sessionCookieOptions(expiresAt: Date) {
   };
 }
 
-export async function getAuthUser(): Promise<AuthUser | null> {
+type SessionUserRow = {
+  id: string;
+  email: string;
+  role: string;
+  createdAt: Date;
+  deletedAt: Date | null;
+  staffProfile: {
+    id: string;
+    venueId: string | null;
+    name: string;
+    role: string;
+    permissions: unknown;
+    active: boolean;
+  } | null;
+};
+
+type SessionProfile = {
+  user: AuthUser;
+  profile: ProfileRow | null;
+};
+
+function toProfileRow(user: SessionUserRow): ProfileRow | null {
+  if (user.role === "staff") {
+    const staff = user.staffProfile;
+    if (!staff || !staff.active) return null;
+    return {
+      id: user.id,
+      role: "staff",
+      email: user.email,
+      name: staff.name,
+      staff_id: staff.id,
+      venue_id: staff.venueId,
+      staff_role: isStaffRole(staff.role) ? staff.role : null,
+      permissions: normalizeStaffPermissions(staff.permissions),
+      created_at: user.createdAt.toISOString(),
+    };
+  }
+
+  return {
+    id: user.id,
+    role:
+      user.role === "superadmin"
+        ? "superadmin"
+        : user.role === "reseller"
+          ? "reseller"
+          : "owner",
+    email: user.email,
+    name: null,
+    staff_id: null,
+    venue_id: null,
+    staff_role: null,
+    permissions: [],
+    created_at: user.createdAt.toISOString(),
+  };
+}
+
+/**
+ * One cached lookup per request loads the session, user and staff profile in
+ * a single query, so layouts and pages share one auth round-trip.
+ */
+const getSessionProfile = cache(async (): Promise<SessionProfile | null> => {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE)?.value;
   if (!token) return null;
@@ -59,9 +119,21 @@ export async function getAuthUser(): Promise<AuthUser | null> {
     where: { token },
     include: {
       user: {
-        include: {
+        select: {
+          id: true,
+          email: true,
+          role: true,
+          createdAt: true,
+          deletedAt: true,
           staffProfile: {
-            select: { active: true },
+            select: {
+              id: true,
+              venueId: true,
+              name: true,
+              role: true,
+              permissions: true,
+              active: true,
+            },
           },
         },
       },
@@ -84,10 +156,7 @@ export async function getAuthUser(): Promise<AuthUser | null> {
     return null;
   }
 
-  if (
-    session.user.role === "staff" &&
-    !session.user.staffProfile?.active
-  ) {
+  if (session.user.role === "staff" && !session.user.staffProfile?.active) {
     return null;
   }
 
@@ -101,73 +170,20 @@ export async function getAuthUser(): Promise<AuthUser | null> {
   }
 
   return {
-    id: session.user.id,
-    email: session.user.email,
+    user: { id: session.user.id, email: session.user.email },
+    profile: toProfileRow(session.user),
   };
+});
+
+export async function getAuthUser(): Promise<AuthUser | null> {
+  const session = await getSessionProfile();
+  return session?.user ?? null;
 }
 
-export const getCurrentProfile = cache(
-  async (): Promise<ProfileRow | null> => {
-    const user = await getAuthUser();
-    if (!user) return null;
-
-    const profile = await prisma.user.findUnique({
-      where: { id: user.id },
-      select: {
-        id: true,
-        role: true,
-        email: true,
-        createdAt: true,
-        staffProfile: {
-          select: {
-            id: true,
-            venueId: true,
-            name: true,
-            role: true,
-            permissions: true,
-            active: true,
-          },
-        },
-      },
-    });
-
-    if (!profile) return null;
-
-    if (profile.role === "staff") {
-      const staff = profile.staffProfile;
-      if (!staff || !staff.active) return null;
-
-      return {
-        id: profile.id,
-        role: "staff",
-        email: profile.email,
-        name: staff.name,
-        staff_id: staff.id,
-        venue_id: staff.venueId,
-        staff_role: isStaffRole(staff.role) ? staff.role : null,
-        permissions: normalizeStaffPermissions(staff.permissions),
-        created_at: profile.createdAt.toISOString(),
-      };
-    }
-
-    return {
-      id: profile.id,
-      role:
-        profile.role === "superadmin"
-          ? "superadmin"
-          : profile.role === "reseller"
-            ? "reseller"
-            : "owner",
-      email: profile.email,
-      name: null,
-      staff_id: null,
-      venue_id: null,
-      staff_role: null,
-      permissions: [],
-      created_at: profile.createdAt.toISOString(),
-    };
-  },
-);
+export async function getCurrentProfile(): Promise<ProfileRow | null> {
+  const session = await getSessionProfile();
+  return session?.profile ?? null;
+}
 
 export async function requireProfile(): Promise<{
   user: AuthUser;
@@ -225,7 +241,7 @@ export async function getActiveBranchId(): Promise<string | null> {
  * always comes from a server-verified cookie or the staff record — never from
  * an unverified client-supplied value.
  */
-export async function getVenueForProfile(profile: ProfileRow) {
+export const getVenueForProfile = cache(async (profile: ProfileRow) => {
   const requestedBranchId = await getActiveBranchId();
 
   if (profile.role === "staff") {
@@ -258,7 +274,7 @@ export async function getVenueForProfile(profile: ProfileRow) {
     where: baseWhere,
     orderBy: { createdAt: "asc" },
   });
-}
+});
 
 export type BranchOption = {
   id: string;

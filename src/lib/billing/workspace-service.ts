@@ -1,6 +1,7 @@
 import "server-only";
 
 import { randomBytes } from "node:crypto";
+import { cache } from "react";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { planLinkLimit } from "@/lib/billing/plans";
@@ -224,7 +225,7 @@ export async function getWorkspaceBilling(
   };
 }
 
-export async function getWorkspaceForUser(userId: string) {
+export const getWorkspaceForUser = cache(async (userId: string) => {
   const workspaces = await prisma.workspace.findMany({
     where: { ownerId: userId },
     orderBy: { createdAt: "asc" },
@@ -242,7 +243,7 @@ export async function getWorkspaceForUser(userId: string) {
     workspaces[0] ??
     null
   );
-}
+});
 
 export function isSubscriptionServiceable(
   status: SubscriptionStatus | null | undefined,

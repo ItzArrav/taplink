@@ -25,7 +25,7 @@ const PLAN_LABEL: Record<string, string> = {
 export default async function AdminRestaurantsPage() {
   await requireAdminProfile();
 
-  const [venues, workspaces] = await Promise.all([
+  const [venues, workspaces, openOrderRows] = await Promise.all([
     prisma.venue.findMany({
       orderBy: { createdAt: "desc" },
       select: {
@@ -63,6 +63,11 @@ export default async function AdminRestaurantsPage() {
         },
       },
     }),
+    prisma.order.groupBy({
+      by: ["venueId"],
+      where: { status: { notIn: ["completed", "cancelled"] } },
+      _count: { _all: true },
+    }),
   ]);
 
   const subscriptionByOwner = new Map<
@@ -77,17 +82,6 @@ export default async function AdminRestaurantsPage() {
   }
 
   const openOrdersByVenue = new Map<string, number>();
-  const openOrderRows =
-    venues.length > 0
-      ? await prisma.order.groupBy({
-          by: ["venueId"],
-          where: {
-            venueId: { in: venues.map((venue) => venue.id) },
-            status: { notIn: ["completed", "cancelled"] },
-          },
-          _count: { _all: true },
-        })
-      : [];
   for (const row of openOrderRows) {
     openOrdersByVenue.set(row.venueId, row._count._all);
   }

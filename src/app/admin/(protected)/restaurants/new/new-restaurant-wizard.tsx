@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertIcon,
@@ -12,6 +12,10 @@ import {
 } from "@/components/icons";
 import { buttonClass, inputClass, labelClass } from "@/components/ui/styles";
 import { cn } from "@/lib/cn";
+import {
+  requestDishPhotos,
+  type DishPhotoLookup,
+} from "@/lib/dish-photos-client";
 import { openRestaurantPanel } from "../actions";
 import {
   createRestaurantAction,
@@ -34,14 +38,33 @@ type DraftItem = {
   name: string;
   category: string;
   price: string;
+  imageUrl?: string;
+  imageStatus?: "idle" | "loading" | "done" | "none";
 };
+
+function normalizeDishName(value: string) {
+  return value.replace(/\s+/g, " ").trim();
+}
+
+function dishLookupKey(value: string) {
+  return normalizeDishName(value).toLowerCase();
+}
+
+// Deterministic ids keep the first server render and client hydration in sync.
+let draftItemSequence = 0;
+function nextDraftItemId() {
+  draftItemSequence += 1;
+  return `dish-${draftItemSequence}`;
+}
 
 function newItem(): DraftItem {
   return {
-    id: Math.random().toString(36).slice(2, 9),
+    id: nextDraftItemId(),
     name: "",
     category: "Mains",
     price: "",
+    imageUrl: "",
+    imageStatus: "idle",
   };
 }
 
@@ -69,10 +92,12 @@ function parsePastedList(text: string): DraftItem[] {
       }
     }
     items.push({
-      id: Math.random().toString(36).slice(2, 9),
+      id: nextDraftItemId(),
       name,
       category,
       price,
+      imageUrl: "",
+      imageStatus: "idle",
     });
   }
   return items;
@@ -136,6 +161,19 @@ export function NewRestaurantWizard({
   const [aiError, setAiError] = useState<string | null>(null);
   const [aiNotice, setAiNotice] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const photoCacheRef = useRef<Map<string, string | null>>(new Map());
+
+  useEffect(() => {
+    if (menuMode !== "paste") return;
+    const names = parsePastedList(pasteText).map((item) => item.name);
+    if (names.length === 0) return;
+    const timer = window.setTimeout(() => {
+      void fetchPhotosFor(names);
+    }, 700);
+    return () => window.clearTimeout(timer);
+    // fetchPhotosFor only reads refs and state setters, so it is stable.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pasteText, menuMode]);
 
   if (state.status === "success") {
     const loginText = state.initialPassword
@@ -228,6 +266,113 @@ export function NewRestaurantWizard({
     );
   }
 
+  function applyPhotoResults(results: DishPhotoLookup) {
+    const byKey = new Map<string, string | null>();
+    for (const [name, url] of Object.entries(results)) {
+      const key = dishLookupKey(name);
+      const value = url || null;
+      photoCacheRef.current.set(key, value);
+      byKey.set(key, value);
+    }
+    if (byKey.size === 0) return;
+    setItems((previous) =>
+      previous.map((item) => {
+        const key = dishLookupKey(item.name);
+        if (!byKey.has(key)) return item;
+        const url = byKey.get(key);
+        return {
+          ...item,
+          imageUrl: url || "",
+          imageStatus: url ? "done" : "none",
+        };
+      }),
+    );
+  }
+
+  /**
+   * Attach dish photos by name. Cached results apply instantly; new names are
+   * looked up in small chunks and rows fill in as each chunk returns.
+   */
+  async function fetchPhotosFor(rawNames: string[]) {
+    const names = [
+      ...new Set(
+        rawNames
+          .map(normalizeDishName)
+          .filter((name) => name.length >= 2),
+      ),
+    ];
+    if (names.length === 0) return;
+
+    const toFetch: string[] = [];
+    for (const name of names) {
+      if (photoCacheRef.current.has(dishLookupKey(name))) continue;
+      toFetch.push(name);
+    }
+
+    if (toFetch.length === 0) {
+      const cached: DishPhotoLookup = {};
+      for (const name of names) {
+        cached[name] = photoCacheRef.current.get(dishLookupKey(name)) ?? null;
+      }
+      applyPhotoResults(cached);
+      return;
+    }
+
+    const pendingKeys = new Set(toFetch.map(dishLookupKey));
+    setItems((previous) =>
+      previous.map((item) => {
+        if (!pendingKeys.has(dishLookupKey(item.name))) return item;
+        if (item.imageUrl) return item;
+        return { ...item, imageStatus: "loading" };
+      }),
+    );
+
+    await requestDishPhotos(toFetch, applyPhotoResults);
+
+    // Anything still pending either resolved without a chunk or failed
+    // transiently, so leave it ready for a retry.
+    setItems((previous) =>
+      previous.map((item) => {
+        if (item.imageStatus !== "loading") return item;
+        const key = dishLookupKey(item.name);
+        if (!photoCacheRef.current.has(key)) {
+          return { ...item, imageStatus: "idle" };
+        }
+        const url = photoCacheRef.current.get(key);
+        return {
+          ...item,
+          imageUrl: url || "",
+          imageStatus: url ? "done" : "none",
+        };
+      }),
+    );
+  }
+
+  function updateDishName(id: string, value: string) {
+    const cacheKey = dishLookupKey(value);
+    const cached = photoCacheRef.current.get(cacheKey);
+    setItems((previous) =>
+      previous.map((item) => {
+        if (item.id !== id) return item;
+        if (item.name === value) return item;
+        const autoPhoto = item.imageUrl?.startsWith("/dish-photo/") ?? false;
+        return {
+          ...item,
+          name: value,
+          imageUrl: cached ?? (autoPhoto ? "" : item.imageUrl),
+          imageStatus:
+            cached === undefined
+              ? autoPhoto
+                ? "idle"
+                : item.imageStatus
+              : cached
+                ? "done"
+                : "none",
+        };
+      }),
+    );
+  }
+
   async function handleAiFiles(fileList: FileList | null) {
     if (!fileList || fileList.length === 0) return;
     setAiError(null);
@@ -301,10 +446,12 @@ export function NewRestaurantWizard({
         return;
       }
       const detected: DraftItem[] = payload.items.map((item) => ({
-        id: Math.random().toString(36).slice(2, 9),
+        id: nextDraftItemId(),
         name: item.name,
         category: item.category || "Mains",
         price: String(item.price ?? 0),
+        imageUrl: "",
+        imageStatus: "loading",
       }));
       if (detected.length === 0) {
         setAiError(
@@ -315,8 +462,9 @@ export function NewRestaurantWizard({
       setItems(detected);
       setMenuMode("manual");
       setAiNotice(
-        `Detected ${detected.length} ${detected.length === 1 ? "dish" : "dishes"} from ${aiPhotos.length} ${aiPhotos.length === 1 ? "photo" : "photos"}. Review and adjust the rows below before continuing.`,
+        `Detected ${detected.length} ${detected.length === 1 ? "dish" : "dishes"} from ${aiPhotos.length} ${aiPhotos.length === 1 ? "photo" : "photos"}. Dish photos are being added below; review and adjust the rows before continuing.`,
       );
+      void fetchPhotosFor(detected.map((item) => item.name));
     } catch {
       setAiError("AI photo scan timed out. Check your connection and try again.");
     } finally {
@@ -330,6 +478,9 @@ export function NewRestaurantWizard({
         name: item.name.trim(),
         category: item.category.trim() || "Mains",
         price: Number(item.price),
+        imageUrl: item.imageUrl?.startsWith("/dish-photo/")
+          ? item.imageUrl
+          : undefined,
       }))
       .filter(
         (item) =>
@@ -527,79 +678,122 @@ export function NewRestaurantWizard({
               {items.map((item, index) => (
                 <div
                   key={item.id}
-                  className="grid gap-2 rounded-lg border border-ink/10 bg-cream/30 p-3 sm:grid-cols-[1.4fr_1fr_0.7fr_auto] sm:items-end"
+                  className="flex items-end gap-2 rounded-lg border border-ink/10 bg-cream/30 p-3"
                 >
-                  <div>
-                    <label htmlFor={`item-name-${item.id}`} className={labelClass}>
-                      Dish {index + 1}
-                    </label>
-                    <input
-                      id={`item-name-${item.id}`}
-                      value={item.name}
-                      onChange={(event) =>
-                        updateItem(item.id, { name: event.target.value })
-                      }
-                      maxLength={100}
-                      placeholder="Dish name"
-                      className={inputClass}
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor={`item-cat-${item.id}`} className={labelClass}>
-                      Category
-                    </label>
-                    <input
-                      id={`item-cat-${item.id}`}
-                      value={item.category}
-                      onChange={(event) =>
-                        updateItem(item.id, { category: event.target.value })
-                      }
-                      maxLength={60}
-                      placeholder="Mains"
-                      className={inputClass}
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor={`item-price-${item.id}`} className={labelClass}>
-                      Price
-                    </label>
-                    <input
-                      id={`item-price-${item.id}`}
-                      type="number"
-                      min={0}
-                      step="1"
-                      value={item.price}
-                      onChange={(event) =>
-                        updateItem(item.id, { price: event.target.value })
-                      }
-                      placeholder="280"
-                      className={inputClass}
-                    />
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setItems((previous) =>
-                        previous.length > 1
-                          ? previous.filter((row) => row.id !== item.id)
-                          : previous,
-                      )
+                  <div
+                    className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-lg border border-ink/10 bg-paper"
+                    title={
+                      item.imageUrl
+                        ? "Dish photo added automatically"
+                        : item.imageStatus === "loading"
+                          ? "Finding dish photo"
+                          : "No dish photo found"
                     }
-                    aria-label={`Remove dish ${index + 1}`}
-                    className="grid h-10 w-10 place-items-center rounded-lg border border-ink/10 text-ink/40 transition hover:border-coral/30 hover:text-coral-deep"
                   >
-                    <TrashIcon className="h-4 w-4" />
-                  </button>
+                    {item.imageUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={item.imageUrl}
+                        alt=""
+                        className="h-full w-full object-cover"
+                      />
+                    ) : item.imageStatus === "loading" ? (
+                      <span
+                        className="block h-full w-full animate-shimmer"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <SparklesIcon
+                        className="h-4 w-4 text-ink/20"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </div>
+                  <div className="grid min-w-0 flex-1 gap-2 sm:grid-cols-[1.4fr_1fr_0.7fr_auto] sm:items-end">
+                    <div>
+                      <label htmlFor={`item-name-${item.id}`} className={labelClass}>
+                        Dish {index + 1}
+                      </label>
+                      <input
+                        id={`item-name-${item.id}`}
+                        value={item.name}
+                        onChange={(event) =>
+                          updateDishName(item.id, event.target.value)
+                        }
+                        onBlur={(event) => {
+                          if (
+                            normalizeDishName(event.target.value).length >= 2
+                          ) {
+                            void fetchPhotosFor([event.target.value]);
+                          }
+                        }}
+                        maxLength={100}
+                        placeholder="Dish name"
+                        className={inputClass}
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor={`item-cat-${item.id}`} className={labelClass}>
+                        Category
+                      </label>
+                      <input
+                        id={`item-cat-${item.id}`}
+                        value={item.category}
+                        onChange={(event) =>
+                          updateItem(item.id, { category: event.target.value })
+                        }
+                        maxLength={60}
+                        placeholder="Mains"
+                        className={inputClass}
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor={`item-price-${item.id}`} className={labelClass}>
+                        Price
+                      </label>
+                      <input
+                        id={`item-price-${item.id}`}
+                        type="number"
+                        min={0}
+                        step="1"
+                        value={item.price}
+                        onChange={(event) =>
+                          updateItem(item.id, { price: event.target.value })
+                        }
+                        placeholder="280"
+                        className={inputClass}
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setItems((previous) =>
+                          previous.length > 1
+                            ? previous.filter((row) => row.id !== item.id)
+                            : previous,
+                        )
+                      }
+                      aria-label={`Remove dish ${index + 1}`}
+                      className="grid h-10 w-10 place-items-center rounded-lg border border-ink/10 text-ink/40 transition hover:border-coral/30 hover:text-coral-deep"
+                    >
+                      <TrashIcon className="h-4 w-4" />
+                    </button>
+                  </div>
                 </div>
               ))}
-              <button
-                type="button"
-                onClick={() => setItems((previous) => [...previous, newItem()])}
-                className={buttonClass("secondary", "sm")}
-              >
-                <PlusIcon className="h-3.5 w-3.5" />
-                Add dish
-              </button>
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setItems((previous) => [...previous, newItem()])}
+                  className={buttonClass("secondary", "sm")}
+                >
+                  <PlusIcon className="h-3.5 w-3.5" />
+                  Add dish
+                </button>
+                <span className="text-xs text-ink/40">
+                  Dish photos are found and attached automatically by dish name.
+                </span>
+              </div>
             </div>
           ) : menuMode === "paste" ? (
             <div className="mt-3">
@@ -619,7 +813,7 @@ export function NewRestaurantWizard({
               />
               <p className="mt-1.5 text-xs text-ink/45">
                 {itemCount} {itemCount === 1 ? "dish" : "dishes"} parsed from
-                the list.
+                the list. Dish photos are found automatically.
               </p>
             </div>
           ) : (
