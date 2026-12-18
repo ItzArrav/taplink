@@ -153,7 +153,7 @@ export async function scanMenuImages(
   }
 
   const model =
-    process.env.GEMINI_VISION_MODEL?.trim() || "gemini-2.5-flash";
+    process.env.GEMINI_VISION_MODEL?.trim() || "gemini-3.5-flash-lite";
 
   const body = {
     contents: [
