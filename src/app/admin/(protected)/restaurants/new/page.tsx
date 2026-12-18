@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireAdminProfile } from "@/lib/auth";
+import { isMenuScanConfigured } from "@/lib/menu-scan";
 import { NewRestaurantWizard } from "./new-restaurant-wizard";
 
 export const metadata: Metadata = {
@@ -29,7 +30,7 @@ export default async function NewRestaurantPage() {
         one step.
       </p>
       <div className="mt-6">
-        <NewRestaurantWizard />
+        <NewRestaurantWizard aiScanEnabled={isMenuScanConfigured()} />
       </div>
     </div>
   );

@@ -1,8 +1,15 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import Link from "next/link";
-import { AlertIcon, ArrowRightIcon, CheckCircleIcon, PlusIcon, TrashIcon } from "@/components/icons";
+import {
+  AlertIcon,
+  ArrowRightIcon,
+  CheckCircleIcon,
+  PlusIcon,
+  SparklesIcon,
+  TrashIcon,
+} from "@/components/icons";
 import { buttonClass, inputClass, labelClass } from "@/components/ui/styles";
 import { cn } from "@/lib/cn";
 import { openRestaurantPanel } from "../actions";
@@ -71,7 +78,40 @@ function parsePastedList(text: string): DraftItem[] {
   return items;
 }
 
-export function NewRestaurantWizard() {
+type AiPhoto = {
+  id: string;
+  name: string;
+  preview: string;
+  base64: string;
+};
+
+async function compressMenuPhoto(file: File): Promise<AiPhoto> {
+  const bitmap = await createImageBitmap(file);
+  const maxDim = 1280;
+  const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Canvas is not available in this browser.");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close?.();
+  const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
+  return {
+    id: Math.random().toString(36).slice(2, 9),
+    name: file.name,
+    preview: dataUrl,
+    base64: dataUrl.split(",")[1] ?? "",
+  };
+}
+
+export function NewRestaurantWizard({
+  aiScanEnabled = false,
+}: {
+  aiScanEnabled?: boolean;
+}) {
   const [state, formAction, pending] = useActionState(
     createRestaurantAction,
     initialState,
@@ -85,10 +125,17 @@ export function NewRestaurantWizard() {
   const [ownerEmail, setOwnerEmail] = useState("");
   const [ownerPassword, setOwnerPassword] = useState("");
   const [storeCategory, setStoreCategory] = useState("Restaurant");
-  const [menuMode, setMenuMode] = useState<"manual" | "paste">("manual");
+  const [menuMode, setMenuMode] = useState<"manual" | "paste" | "ai">(
+    "manual",
+  );
   const [items, setItems] = useState<DraftItem[]>([newItem()]);
   const [pasteText, setPasteText] = useState("");
   const [copied, setCopied] = useState(false);
+  const [aiPhotos, setAiPhotos] = useState<AiPhoto[]>([]);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
+  const [aiNotice, setAiNotice] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   if (state.status === "success") {
     const loginText = state.initialPassword
@@ -179,6 +226,102 @@ export function NewRestaurantWizard() {
     setItems((previous) =>
       previous.map((item) => (item.id === id ? { ...item, ...patch } : item)),
     );
+  }
+
+  async function handleAiFiles(fileList: FileList | null) {
+    if (!fileList || fileList.length === 0) return;
+    setAiError(null);
+    setAiNotice(null);
+    const files = Array.from(fileList);
+    const allowed = ["image/jpeg", "image/png", "image/webp"];
+    const remaining = Math.max(0, 4 - aiPhotos.length);
+    if (remaining === 0) {
+      setAiError("You can add up to 4 photos at a time.");
+      return;
+    }
+    const chosen = files.slice(0, remaining);
+    if (files.length > remaining) {
+      setAiError("Only the first 4 photos are kept.");
+    }
+    const bad = chosen.find((file) => !allowed.includes(file.type));
+    if (bad) {
+      setAiError("Use JPEG, PNG or WebP menu photos.");
+      return;
+    }
+    const tooBig = chosen.find((file) => file.size > 15 * 1024 * 1024);
+    if (tooBig) {
+      setAiError("One photo is over 15 MB. Choose a smaller photo.");
+      return;
+    }
+    setAiBusy(true);
+    try {
+      const compressed: AiPhoto[] = [];
+      for (const file of chosen) {
+        try {
+          compressed.push(await compressMenuPhoto(file));
+        } catch {
+          setAiError(`Couldn't read ${file.name}. Try a different photo.`);
+        }
+      }
+      if (compressed.length > 0) {
+        setAiPhotos((previous) => [...previous, ...compressed].slice(0, 4));
+      }
+    } finally {
+      setAiBusy(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  }
+
+  async function runAiScan() {
+    if (aiBusy || aiPhotos.length === 0) return;
+    setAiError(null);
+    setAiNotice(null);
+    setAiBusy(true);
+    try {
+      const response = await fetch("/api/admin/menu-scan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          images: aiPhotos.map((photo) => ({
+            mimeType: "image/jpeg",
+            data: photo.base64,
+          })),
+        }),
+      });
+      const payload = (await response.json().catch(() => null)) as {
+        ok?: boolean;
+        items?: Array<{ name: string; category: string; price: number }>;
+        error?: string;
+      } | null;
+      if (!response.ok || !payload?.ok || !Array.isArray(payload.items)) {
+        setAiError(
+          payload?.error ??
+            "AI photo scan failed. Try again or add items manually.",
+        );
+        return;
+      }
+      const detected: DraftItem[] = payload.items.map((item) => ({
+        id: Math.random().toString(36).slice(2, 9),
+        name: item.name,
+        category: item.category || "Mains",
+        price: String(item.price ?? 0),
+      }));
+      if (detected.length === 0) {
+        setAiError(
+          "No dishes were found in those photos. Try a clearer photo.",
+        );
+        return;
+      }
+      setItems(detected);
+      setMenuMode("manual");
+      setAiNotice(
+        `Detected ${detected.length} ${detected.length === 1 ? "dish" : "dishes"} from ${aiPhotos.length} ${aiPhotos.length === 1 ? "photo" : "photos"}. Review and adjust the rows below before continuing.`,
+      );
+    } catch {
+      setAiError("AI photo scan timed out. Check your connection and try again.");
+    } finally {
+      setAiBusy(false);
+    }
   }
 
   function validItems() {
@@ -343,11 +486,14 @@ export function NewRestaurantWizard() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm font-medium text-ink">Menu items</p>
             <div className="flex gap-1 rounded-lg border border-ink/10 bg-cream/50 p-1">
-              {(["manual", "paste"] as const).map((mode) => (
+              {(["manual", "paste", "ai"] as const).map((mode) => (
                 <button
                   key={mode}
                   type="button"
-                  onClick={() => setMenuMode(mode)}
+                  onClick={() => {
+                    setMenuMode(mode);
+                    setAiError(null);
+                  }}
                   aria-pressed={menuMode === mode}
                   className={cn(
                     "min-h-8 rounded-md px-3 text-xs font-medium transition",
@@ -356,11 +502,25 @@ export function NewRestaurantWizard() {
                       : "text-ink/55 hover:text-ink",
                   )}
                 >
-                  {mode === "manual" ? "Manual" : "Paste list"}
+                  {mode === "manual"
+                    ? "Manual"
+                    : mode === "paste"
+                      ? "Paste list"
+                      : "AI Photo Scan"}
                 </button>
               ))}
             </div>
           </div>
+
+          {aiNotice && (
+            <p
+              role="status"
+              className="mt-3 flex items-start gap-2 rounded-lg border border-forest/20 bg-forest/[0.05] px-3 py-2 text-xs leading-relaxed text-forest"
+            >
+              <CheckCircleIcon className="mt-0.5 h-4 w-4 shrink-0" />
+              {aiNotice}
+            </p>
+          )}
 
           {menuMode === "manual" ? (
             <div className="mt-3 space-y-2">
@@ -441,7 +601,7 @@ export function NewRestaurantWizard() {
                 Add dish
               </button>
             </div>
-          ) : (
+          ) : menuMode === "paste" ? (
             <div className="mt-3">
               <label htmlFor="paste-menu" className={labelClass}>
                 One dish per line: Name, Category, Price
@@ -461,6 +621,108 @@ export function NewRestaurantWizard() {
                 {itemCount} {itemCount === 1 ? "dish" : "dishes"} parsed from
                 the list.
               </p>
+            </div>
+          ) : (
+            <div className="mt-3 space-y-3">
+              {!aiScanEnabled ? (
+                <p className="rounded-lg border border-ink/10 bg-cream/40 px-3 py-3 text-xs leading-relaxed text-ink/55">
+                  AI photo scan is not configured on this deployment yet. Add a{" "}
+                  <span className="font-mono text-ink/70">GEMINI_API_KEY</span>{" "}
+                  environment variable to enable one-click menu import from
+                  photos. You can keep adding dishes manually or paste a list.
+                </p>
+              ) : (
+                <>
+                  <div className="rounded-xl border border-dashed border-ink/15 bg-cream/30 p-4">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <input
+                        ref={fileInputRef}
+                        id="menu-photos"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        multiple
+                        onChange={(event) =>
+                          void handleAiFiles(event.target.files)
+                        }
+                        className="sr-only"
+                      />
+                      <label
+                        htmlFor="menu-photos"
+                        className={buttonClass("secondary", "sm", "cursor-pointer")}
+                      >
+                        <PlusIcon className="h-3.5 w-3.5" />
+                        Choose menu photos
+                      </label>
+                      <span className="text-xs text-ink/45">
+                        Up to 4 photos (JPEG, PNG or WebP). Printed or
+                        handwritten menus work best.
+                      </span>
+                    </div>
+
+                    {aiPhotos.length > 0 && (
+                      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                        {aiPhotos.map((photo) => (
+                          <div
+                            key={photo.id}
+                            className="relative overflow-hidden rounded-lg border border-ink/10 bg-white"
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={photo.preview}
+                              alt={photo.name}
+                              className="h-28 w-full object-cover"
+                            />
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setAiPhotos((previous) =>
+                                  previous.filter((row) => row.id !== photo.id),
+                                )
+                              }
+                              aria-label={`Remove ${photo.name}`}
+                              className="absolute right-1.5 top-1.5 grid h-7 w-7 place-items-center rounded-md border border-ink/15 bg-paper/95 text-ink/60 transition hover:text-coral-deep"
+                            >
+                              <TrashIcon className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {aiError && (
+                      <p
+                        role="alert"
+                        className="mt-3 flex items-start gap-2 rounded-lg border border-coral/20 bg-coral/[0.06] px-3 py-2 text-xs leading-relaxed text-coral-deep"
+                      >
+                        <AlertIcon className="mt-0.5 h-4 w-4 shrink-0" />
+                        {aiError}
+                      </p>
+                    )}
+
+                    <div className="mt-4 flex flex-wrap items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => void runAiScan()}
+                        disabled={aiBusy || aiPhotos.length === 0}
+                        className={buttonClass("primary", "md")}
+                      >
+                        <SparklesIcon className="h-4 w-4" />
+                        {aiBusy
+                          ? "Reading menu photos…"
+                          : "Detect menu items with AI"}
+                      </button>
+                      <span className="text-xs text-ink/45">
+                        {aiPhotos.length} of 4 photos added
+                      </span>
+                    </div>
+                    <p className="mt-3 text-[0.7rem] leading-relaxed text-ink/40">
+                      Photos are sent to Google Gemini only to extract the dish
+                      names, categories and prices. Detected dishes are shown as
+                      editable rows so you can fix anything before saving.
+                    </p>
+                  </div>
+                </>
+              )}
             </div>
           )}
         </div>
