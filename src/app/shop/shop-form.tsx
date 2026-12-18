@@ -102,8 +102,21 @@ export function ShopForm({
               key={product.id}
               className="flex flex-col rounded-lg border border-ink/10 bg-paper p-4"
             >
-              <div className="flex h-28 items-center justify-center rounded-lg border border-ink/10 bg-mist text-ink/25">
-                <NfcIcon className="h-8 w-8" />
+              <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-ink/10 bg-mist text-ink/25">
+                {product.imageUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={product.imageUrl}
+                    alt={product.name}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover transition duration-500 hover:scale-[1.03]"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center">
+                    <NfcIcon className="h-8 w-8" />
+                  </div>
+                )}
               </div>
               <h3 className="mt-3 text-sm font-semibold text-ink">
                 {product.name}

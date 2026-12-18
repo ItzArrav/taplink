@@ -151,6 +151,7 @@ async function main() {
       price: 149,
       wholesalePrice: 89,
       unit: "card",
+      imageUrl: "/hardware/nfc-card.jpg",
       sortOrder: 1,
     },
     {
@@ -160,6 +161,7 @@ async function main() {
       price: 249,
       wholesalePrice: 159,
       unit: "standee",
+      imageUrl: "/hardware/table-standee.jpg",
       sortOrder: 2,
     },
     {
@@ -169,6 +171,7 @@ async function main() {
       price: 99,
       wholesalePrice: 59,
       unit: "tag",
+      imageUrl: "/hardware/keychain-tag.jpg",
       sortOrder: 3,
     },
     {
@@ -178,6 +181,7 @@ async function main() {
       price: 2999,
       wholesalePrice: 1999,
       unit: "pack",
+      imageUrl: "/hardware/bulk-pack-25.jpg",
       sortOrder: 4,
     },
   ];
