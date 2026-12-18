@@ -233,6 +233,8 @@ model Card {
   resellerId     String?   @map("reseller_id") @db.Uuid
   expiresAt      DateTime? @map("expires_at")
   planTier       String?   @map("plan_tier")
+  editPin        String?   @map("edit_pin")
+  qrCategory     String?   @map("qr_category")
   createdAt      DateTime  @default(now()) @map("created_at")
   updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at")
 
@@ -282,6 +284,8 @@ model Venue {
   tagline         String?
   logoUrl         String?  @map("logo_url")
   bannerUrl       String?  @map("banner_url")
+  phone           String?
+  storeCategory   String?  @map("store_category")
   currency        String   @default("INR")
   upiVpa          String?  @map("upi_vpa")
   googleReviewUrl String?  @map("google_review_url")

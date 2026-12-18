@@ -16,8 +16,9 @@ import { getRequestBaseUrl } from "@/lib/app-url";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// Legacy alphanumeric codes stay supported alongside sequential numeric cards.
-const CODE_RE = /^(?:\d{1,12}|[a-z0-9]{6,8})$/;
+// Legacy alphanumeric codes stay supported alongside sequential numeric cards
+// and prefixed dynamic-QR codes (w1, gr1, c1, vc1, sl1, bio1).
+const CODE_RE = /^(?:\d{1,12}|[a-z0-9]{6,8}|(?:w|gr|c|vc|sl|bio)\d{1,6})$/;
 
 // Three taps of the same physical card within this window open the protected
 // card editor instead of following the destination.
@@ -151,7 +152,7 @@ export async function GET(
   const cookieName = tapCookieName(code);
   const tapCount = Number(request.cookies.get(cookieName)?.value ?? 0) + 1;
 
-  if (tapCount >= EDITOR_TAP_COUNT && card.ownerId) {
+  if (tapCount >= EDITOR_TAP_COUNT && (card.ownerId || card.editPin)) {
     const response = NextResponse.redirect(
       new URL(`/c/${code}/edit`, baseUrl(request)),
       {
@@ -195,11 +196,37 @@ export async function GET(
     }
   }
 
+  if (card.status !== "active") {
+    return unavailable(request, "setup", code);
+  }
+
+  // A dynamic QR card without a destination yet: let its holder set one with
+  // the printed PIN instead of showing a dead end.
+  if (!card.destinationUrl && !card.ownerId && card.editPin) {
+    return redirectWithTap(
+      new URL(`/c/${code}/edit`, baseUrl(request)),
+      cookieName,
+      tapCount,
+      { "X-Robots-Tag": "noindex, nofollow" },
+    );
+  }
+
+  // Contact-category dynamic QRs can dial a phone number directly.
   if (
-    card.status !== "active" ||
-    !destinationValue ||
-    !isSafeHttpUrl(destinationValue)
+    card.qrCategory === "contact" &&
+    destinationValue &&
+    /^tel:\+?[0-9]{7,15}$/.test(destinationValue)
   ) {
+    scheduleScan(request, code);
+    const response = NextResponse.redirect(destinationValue, {
+      status: 302,
+      headers: { "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" },
+    });
+    response.cookies.set(cookieName, "", { path: "/", maxAge: 0 });
+    return response;
+  }
+
+  if (!destinationValue || !isSafeHttpUrl(destinationValue)) {
     return unavailable(request, "setup", code);
   }
 

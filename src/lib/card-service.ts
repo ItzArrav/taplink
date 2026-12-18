@@ -15,6 +15,8 @@ export async function resolveCard(code: string) {
       linkType: true,
       destinationUrl: true,
       renewsAt: true,
+      editPin: true,
+      qrCategory: true,
     },
   });
 }

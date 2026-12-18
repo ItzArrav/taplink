@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireAdminProfile } from "@/lib/auth";
 import { adminOverview } from "@/lib/admin-service";
+import { prisma } from "@/lib/db";
 import { ScanChart } from "@/components/scan-chart";
 import { DeviceBreakdown, emptyDeviceCounts } from "@/components/device-breakdown";
 import { StatCard } from "@/components/stat-card";
@@ -29,7 +30,13 @@ const DEVICE_KEYS: DeviceType[] = [
 export default async function AdminOverviewPage() {
   await requireAdminProfile();
 
-  const overview = await adminOverview();
+  const [overview, restaurantCount, tableCount, dynamicQrCount] =
+    await Promise.all([
+      adminOverview(),
+      prisma.venue.count(),
+      prisma.venueTable.count(),
+      prisma.card.count({ where: { qrCategory: { not: null } } }),
+    ]);
 
   const devices = emptyDeviceCounts();
   for (const key of DEVICE_KEYS) {
@@ -47,15 +54,73 @@ export default async function AdminOverviewPage() {
 
   return (
     <div>
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <p className="text-[0.66rem] font-semibold text-coral">
-            Admin overview · {formatDate(new Date())}
+      <div>
+        <p className="font-mono text-xs text-ink/40">
+          QR &amp; Menu Suite · {formatDate(new Date())}
+        </p>
+        <h1 className="mt-2 text-3xl leading-tight text-ink sm:text-4xl">
+          Main Dashboard
+        </h1>
+        <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-ink/50">
+          Select a module to manage restaurant QR menus and orders, or generate
+          bulk dynamic QR codes.
+        </p>
+      </div>
+
+      <div className="mt-6 grid gap-4 lg:grid-cols-2">
+        <div className="ticket flex flex-col rounded-2xl p-5 sm:p-6">
+          <span className="grid h-10 w-10 place-items-center rounded-lg border border-ink/10 text-forest">
+            <NfcIcon className="h-4 w-4" />
+          </span>
+          <h2 className="mt-4 text-xl font-medium text-ink">Menu Card</h2>
+          <p className="mt-2 flex-1 max-w-lg text-sm leading-relaxed text-ink/55">
+            Register restaurants, build their menu, generate table-wise QR
+            codes, provision owner panels and receive live customer orders.
           </p>
-          <h1 className="mt-2 text-2xl leading-tight text-ink sm:text-3xl">
-            Operations, at a glance.
-          </h1>
-          <p className="mt-2.5 text-sm text-ink/45">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-ink/10 pt-4">
+            <span className="font-mono text-xs text-ink/45">
+              {restaurantCount} restaurants · {tableCount} table QRs
+            </span>
+            <Link
+              href="/admin/restaurants"
+              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-forest transition hover:text-forest-deep"
+            >
+              Open Menu Card
+              <ArrowRightIcon className="arrow-step h-3.5 w-3.5" />
+            </Link>
+          </div>
+        </div>
+
+        <div className="ticket flex flex-col rounded-2xl p-5 sm:p-6">
+          <span className="grid h-10 w-10 place-items-center rounded-lg border border-ink/10 text-forest">
+            <QrCodeIcon className="h-4 w-4" />
+          </span>
+          <h2 className="mt-4 text-xl font-medium text-ink">Dynamic QR</h2>
+          <p className="mt-2 flex-1 max-w-lg text-sm leading-relaxed text-ink/55">
+            Generate bulk dynamic QR codes for WhatsApp, Google Review, Contact,
+            Virtual Card, Social Links and All-in-One Links with numbered codes
+            and end-user editing.
+          </p>
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-ink/10 pt-4">
+            <span className="font-mono text-xs text-ink/45">
+              {dynamicQrCount} dynamic QRs generated
+            </span>
+            <Link
+              href="/admin/qr"
+              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-forest transition hover:text-forest-deep"
+            >
+              Open Dynamic QR
+              <ArrowRightIcon className="arrow-step h-3.5 w-3.5" />
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-10 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+        <div>
+          <p className="font-mono text-xs text-ink/40">Fleet overview</p>
+          <h2 className="mt-1 text-2xl font-medium text-ink">Operations</h2>
+          <p className="mt-1 text-sm text-ink/45">
             {formatNumber(overview.scans_today)} scans today ·{" "}
             {formatNumber(overview.total_cards)} cards in the fleet
           </p>
@@ -78,7 +143,7 @@ export default async function AdminOverviewPage() {
         </div>
       </div>
 
-      <div className="mt-7 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard
           label="Total scans"
           value={overview.total_scans}

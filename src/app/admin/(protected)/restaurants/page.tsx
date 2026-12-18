@@ -6,10 +6,11 @@ import { StatCard } from "@/components/stat-card";
 import { buttonClass } from "@/components/ui/styles";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/cn";
+import { PlusIcon } from "@/components/icons";
 import { openRestaurantPanel } from "./actions";
 
 export const metadata: Metadata = {
-  title: "Restaurants",
+  title: "Menu Card",
   robots: { index: false, follow: false },
 };
 
@@ -24,42 +25,45 @@ const PLAN_LABEL: Record<string, string> = {
 export default async function AdminRestaurantsPage() {
   await requireAdminProfile();
 
-  const venues = await prisma.venue.findMany({
-    orderBy: { createdAt: "desc" },
-    select: {
-      id: true,
-      name: true,
-      slug: true,
-      branchId: true,
-      acceptingOrders: true,
-      createdAt: true,
-      owner: { select: { id: true, email: true } },
-      branch: { select: { name: true } },
-      _count: {
-        select: { orders: true, menuItems: true, staff: true, tables: true },
+  const [venues, workspaces] = await Promise.all([
+    prisma.venue.findMany({
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        branchId: true,
+        phone: true,
+        storeCategory: true,
+        acceptingOrders: true,
+        createdAt: true,
+        owner: { select: { id: true, email: true } },
+        branch: { select: { name: true, address: true } },
+        tables: {
+          orderBy: { name: "asc" },
+          take: 1,
+          select: { code: true },
+        },
+        _count: {
+          select: { orders: true, menuItems: true, staff: true, tables: true },
+        },
       },
-    },
-  });
-
-  const ownerIds = [...new Set(venues.map((venue) => venue.owner.id))];
-  const workspaces =
-    ownerIds.length > 0
-      ? await prisma.workspace.findMany({
-          where: { ownerId: { in: ownerIds } },
-          orderBy: { createdAt: "asc" },
+    }),
+    prisma.workspace.findMany({
+      orderBy: { createdAt: "asc" },
+      select: {
+        ownerId: true,
+        subscription: {
           select: {
-            ownerId: true,
-            subscription: {
-              select: {
-                planTier: true,
-                status: true,
-                billingCycle: true,
-                currentPeriodEnd: true,
-              },
-            },
+            planTier: true,
+            status: true,
+            billingCycle: true,
+            currentPeriodEnd: true,
           },
-        })
-      : [];
+        },
+      },
+    }),
+  ]);
 
   const subscriptionByOwner = new Map<
     string,
@@ -70,6 +74,22 @@ export default async function AdminRestaurantsPage() {
     if (!existing || (existing.status !== "active" && workspace.subscription)) {
       subscriptionByOwner.set(workspace.ownerId, workspace.subscription);
     }
+  }
+
+  const openOrdersByVenue = new Map<string, number>();
+  const openOrderRows =
+    venues.length > 0
+      ? await prisma.order.groupBy({
+          by: ["venueId"],
+          where: {
+            venueId: { in: venues.map((venue) => venue.id) },
+            status: { notIn: ["completed", "cancelled"] },
+          },
+          _count: { _all: true },
+        })
+      : [];
+  for (const row of openOrderRows) {
+    openOrdersByVenue.set(row.venueId, row._count._all);
   }
 
   const onVenuePlan = venues.filter((venue) => {
@@ -85,30 +105,48 @@ export default async function AdminRestaurantsPage() {
     (sum, venue) => sum + venue._count.orders,
     0,
   );
+  const totalTables = venues.reduce(
+    (sum, venue) => sum + venue._count.tables,
+    0,
+  );
+  const totalOpenOrders = [...openOrdersByVenue.values()].reduce(
+    (sum, count) => sum + count,
+    0,
+  );
 
   return (
     <div className="py-2">
-      <p className="font-mono text-xs text-ink/40">Platform</p>
+      <p className="font-mono text-xs text-ink/40">QR &amp; Menu Suite</p>
       <div className="mt-2 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <h1 className="text-3xl leading-tight text-ink sm:text-4xl">
-            Restaurants
+            Menu Card
           </h1>
           <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-ink/50">
-            Every venue on the platform, its owner, plan and activity. Open a
-            restaurant panel to work its orders board as superadmin.
+            Registered restaurants, table QR codes, owner order panels and
+            customer menus. Add a restaurant to provision its owner login, menu
+            and table QRs.
           </p>
         </div>
-        <Link href="/admin/resellers" className={buttonClass("secondary", "sm")}>
-          View resellers
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href="/admin/restaurants/new"
+            className={buttonClass("primary", "sm")}
+          >
+            <PlusIcon className="h-4 w-4" />
+            Add Restaurant
+          </Link>
+          <Link href="/admin/resellers" className={buttonClass("secondary", "sm")}>
+            View resellers
+          </Link>
+        </div>
       </div>
 
       <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard
           label="Restaurants"
           value={venues.length}
-          detail="Venues on the platform"
+          detail={`${totalTables} table QRs`}
         />
         <StatCard
           label="Accepting orders"
@@ -116,22 +154,21 @@ export default async function AdminRestaurantsPage() {
           detail="Ordering switched on"
         />
         <StatCard
-          label="On Restaurant or Business"
-          value={onVenuePlan}
-          detail="Active or trialing"
+          label="Open orders"
+          value={totalOpenOrders}
+          detail="Across all owner panels"
         />
         <StatCard
           label="Total orders"
           value={totalOrders}
-          detail="Across all venues"
+          detail={`${onVenuePlan} on Restaurant or Business`}
         />
       </div>
 
       <div className="mt-6 space-y-3">
         {venues.length === 0 ? (
           <div className="rounded-xl border border-ink/10 bg-paper p-8 text-center text-sm text-ink/50">
-            No restaurants yet. A venue appears here once an owner sets one up
-            on the Restaurant or Business plan.
+            No restaurants yet. Use Add Restaurant to register your first one.
           </div>
         ) : (
           venues.map((venue) => {
@@ -140,6 +177,9 @@ export default async function AdminRestaurantsPage() {
               sub?.status === "active" || sub?.status === "trialing"
                 ? "text-forest"
                 : "text-ink/45";
+            const openOrders = openOrdersByVenue.get(venue.id) ?? 0;
+            const firstTableCode = venue.tables[0]?.code ?? null;
+            const location = venue.branch?.address ?? venue.branch?.name ?? null;
             return (
               <article
                 key={venue.id}
@@ -150,8 +190,11 @@ export default async function AdminRestaurantsPage() {
                     <h2 className="text-[1.05rem] font-medium text-ink">
                       {venue.name}
                     </h2>
+                    <span className="rounded-md border border-ink/10 px-1.5 py-0.5 text-[0.66rem] text-ink/55">
+                      {venue.storeCategory ?? "Restaurant"}
+                    </span>
                     <span className="font-mono text-[0.68rem] text-ink/35">
-                      /{venue.slug}
+                      {venue._count.tables} tables
                     </span>
                     <span
                       className={cn(
@@ -163,13 +206,14 @@ export default async function AdminRestaurantsPage() {
                     </span>
                   </div>
                   <p className="mt-1 text-xs text-ink/55">
-                    {venue.owner.email}
-                    {venue.branch ? ` · ${venue.branch.name}` : ""}
+                    {[location, venue.phone].filter(Boolean).join(" · ") ||
+                      "No location or phone yet"}
                   </p>
-                  <p className="mt-0.5 text-[0.72rem] text-ink/40">
-                    {venue._count.tables} tables · {venue._count.menuItems} menu
-                    items · {venue._count.staff} staff ·{" "}
-                    {venue._count.orders} orders
+                  <p className="mt-0.5 text-[0.72rem] text-ink/45">
+                    Owner login:{" "}
+                    <span className="text-ink/70">{venue.owner.email}</span> ·{" "}
+                    {venue._count.menuItems} menu items ·{" "}
+                    {venue._count.staff} staff
                   </p>
                   <p className="mt-1 text-[0.72rem] text-ink/40">
                     <span className={cn("font-medium", planTone)}>
@@ -185,11 +229,31 @@ export default async function AdminRestaurantsPage() {
                 </div>
 
                 <div className="flex shrink-0 flex-wrap items-center gap-2">
+                  <Link
+                    href={`/admin/restaurants/${venue.id}/qrs`}
+                    className={buttonClass("secondary", "sm")}
+                  >
+                    Table QRs ({venue._count.tables})
+                  </Link>
+                  {firstTableCode ? (
+                    <a
+                      href={`/t/${firstTableCode}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={buttonClass("secondary", "sm")}
+                    >
+                      Customer Menu
+                    </a>
+                  ) : (
+                    <span className={buttonClass("secondary", "sm", "pointer-events-none opacity-50")}>
+                      Customer Menu
+                    </span>
+                  )}
                   {venue.branchId ? (
                     <form action={openRestaurantPanel}>
                       <input type="hidden" name="venueId" value={venue.id} />
-                      <button className={buttonClass("secondary", "sm")}>
-                        Open restaurant panel
+                      <button className={buttonClass("primary", "sm")}>
+                        Owner Panel ({openOrders})
                       </button>
                     </form>
                   ) : (
