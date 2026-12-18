@@ -23,6 +23,9 @@ export function SiteHeader() {
           <Link className="nav-link transition-colors duration-150 hover:text-ink" href="/shop">
             Hardware
           </Link>
+          <Link className="nav-link transition-colors duration-150 hover:text-ink" href="/reseller">
+            Resellers
+          </Link>
           <Link className="nav-link transition-colors duration-150 hover:text-ink" href="/#analytics">
             Analytics
           </Link>
@@ -36,7 +39,7 @@ export function SiteHeader() {
               Sign in
             </Link>
           </span>
-          <Link href="/login" className={buttonClass("primary", "sm")}>
+          <Link href="/dashboard" className={buttonClass("primary", "sm")}>
             Open dashboard
           </Link>
         </div>

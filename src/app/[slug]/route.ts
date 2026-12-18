@@ -7,6 +7,7 @@ import {
 } from "@/lib/billing/workspace-service";
 import { parseDemoConfig } from "@/lib/demo/schema";
 import { resolveDemoDestination } from "@/lib/demo/rules";
+import { demoPresetForSlug } from "@/lib/demo/presets";
 import {
   classifyDevice,
   clientIpFromHeaders,
@@ -73,6 +74,18 @@ export async function GET(
   }
 
   if (!link) {
+    const demoPreset = demoPresetForSlug(slug);
+    if (demoPreset) {
+      const url = new URL("/demo", baseUrl(request));
+      url.searchParams.set("preset", demoPreset);
+      return NextResponse.redirect(url, {
+        status: 302,
+        headers: {
+          "Cache-Control": "no-store",
+          "X-Robots-Tag": "noindex, nofollow",
+        },
+      });
+    }
     return redirectTo(request, "/unavailable", "link", slug);
   }
 

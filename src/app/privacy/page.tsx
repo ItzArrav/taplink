@@ -1,6 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalShell } from "@/components/legal-shell";
+import {
+  LEGAL_ADDRESS,
+  LEGAL_ENTITY,
+  SUPPORT_EMAIL,
+  SUPPORT_WHATSAPP,
+  supportWhatsAppUrl,
+} from "@/lib/contact";
 
 export const metadata: Metadata = {
   title: "Privacy — TapLink",
@@ -13,8 +20,39 @@ export default function PrivacyPage() {
       eyebrow="Trust"
       title="Privacy."
       intro="TapLink stores what a business needs to run its cards and table service. This page explains what we collect and how to get it removed."
-      updated="13 December 2026"
+      updated="18 December 2026"
     >
+      <section>
+        <h2>Who is responsible</h2>
+        <p>
+          {LEGAL_ENTITY !== "TapLink"
+            ? `${LEGAL_ENTITY} operates TapLink in India.`
+            : "TapLink is operated in India."}
+          {LEGAL_ADDRESS ? ` Registered address: ${LEGAL_ADDRESS}.` : ""} For
+          privacy requests, contact{" "}
+          <a
+            href={`mailto:${SUPPORT_EMAIL}`}
+            className="font-semibold text-forest underline"
+          >
+            {SUPPORT_EMAIL}
+          </a>
+          {supportWhatsAppUrl() && SUPPORT_WHATSAPP ? (
+            <>
+              {" "}
+              or message{" "}
+              <a
+                href={supportWhatsAppUrl() ?? undefined}
+                className="font-semibold text-forest underline"
+                target="_blank"
+                rel="noreferrer"
+              >
+                WhatsApp {SUPPORT_WHATSAPP}
+              </a>
+            </>
+          ) : null}
+          .
+        </p>
+      </section>
       <section>
         <h2 className="text-ink">What we collect</h2>
         <ul>

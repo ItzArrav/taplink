@@ -10,6 +10,7 @@ import { resolveGoogleReviewDestination } from "@/lib/links";
 import { checkRedirectRateLimit } from "@/lib/rate-limit";
 import { cardLicenseState } from "@/lib/billing/card-license";
 import { isBlockedDestination } from "@/lib/link-safety";
+import { demoPresetForCardCode } from "@/lib/demo/presets";
 import { getRequestBaseUrl } from "@/lib/app-url";
 
 // Prisma needs a real Node process; it cannot boot inside the Edge runtime.
@@ -113,6 +114,17 @@ export async function GET(
 ) {
   const { code: rawCode } = await context.params;
   const code = rawCode.toLowerCase();
+
+  // Homepage and login demo cards (/c/lumen) resolve to the live demo page.
+  const demoPreset = demoPresetForCardCode(code);
+  if (demoPreset) {
+    const url = new URL("/demo", baseUrl(request));
+    url.searchParams.set("preset", demoPreset);
+    return NextResponse.redirect(url, {
+      status: 302,
+      headers: { "Cache-Control": "no-store" },
+    });
+  }
 
   if (!CODE_RE.test(code)) {
     return unavailable(request, "unknown", rawCode);

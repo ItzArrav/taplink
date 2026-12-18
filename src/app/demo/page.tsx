@@ -3,6 +3,7 @@ import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { DemoPlayground } from "@/components/demo/demo-playground";
+import { isDemoPresetId } from "@/lib/demo/presets";
 import { isEmailDeliveryConfigured } from "@/lib/notifications";
 import { buttonClass } from "@/components/ui/styles";
 import {
@@ -17,7 +18,14 @@ export const metadata: Metadata = {
     "Try TapLink without signing up. Switch between cafe, clinic and retail presets, change redirect rules, and simulate an NFC/QR tap live.",
 };
 
-export default function DemoPage() {
+export default async function DemoPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ preset?: string }>;
+}) {
+  const params = await searchParams;
+  const initialPreset = isDemoPresetId(params.preset) ? params.preset : "cafe";
+
   return (
     <div className="overflow-x-clip">
       <SiteHeader />
@@ -61,7 +69,10 @@ export default function DemoPage() {
             </div>
 
             <div className="mt-8">
-              <DemoPlayground emailEnabled={isEmailDeliveryConfigured()} />
+              <DemoPlayground
+                emailEnabled={isEmailDeliveryConfigured()}
+                initialPreset={initialPreset}
+              />
             </div>
 
             <div className="mt-12">

@@ -40,6 +40,7 @@ export const PLAN_DEFINITIONS: Record<PlanTier, PlanDefinition> = {
       "UPI, bills and receipts",
       "Staff roles + PINs",
     ],
+    highlight: true,
   },
   business: {
     tier: "business",
@@ -56,7 +57,6 @@ export const PLAN_DEFINITIONS: Record<PlanTier, PlanDefinition> = {
       "Custom domain support",
       "Priority analytics",
     ],
-    highlight: true,
   },
 };
 

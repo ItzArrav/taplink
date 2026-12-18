@@ -246,8 +246,14 @@ export function LoginForm({
           </SubmitButton>
 
           <p className="text-center text-xs leading-relaxed text-ink/35">
-            No password to remember. First time here? We&apos;ll create your
-            account automatically.
+            {admin ? (
+              "Superadmin sign-in only. New accounts are not created from this page."
+            ) : (
+              <>
+                No password to remember. First time here? We&apos;ll create your
+                account automatically.
+              </>
+            )}
           </p>
         </form>
       )}

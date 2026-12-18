@@ -9,7 +9,11 @@ import { isEmailDeliveryConfigured } from "@/lib/notifications";
 import { isGoogleAuthConfigured } from "@/lib/google-auth";
 import { CheckIcon, ShieldIcon } from "@/components/icons";
 import { getAuthUser } from "@/lib/auth";
+import { buildShortUrl, getConfiguredBaseUrl } from "@/lib/app-url";
 import { sanitizeNextPath } from "@/lib/safe-next";
+
+const appBase = getConfiguredBaseUrl() ?? "https://taplink.app";
+const demoShortUrl = buildShortUrl(appBase, "lumen");
 
 export const metadata: Metadata = {
   title: "Sign in",
@@ -99,8 +103,8 @@ export default async function LoginPage({
             <div className="my-8 max-w-sm">
               <TapCardVisual
                 code="lumen"
-                qrValue="https://taplink.app/c/lumen"
-                label="Tap to leave a review"
+                qrValue={demoShortUrl}
+                label="Tap to open the live demo"
               />
             </div>
 

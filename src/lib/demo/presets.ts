@@ -185,3 +185,30 @@ export function createDemoConfig(id: DemoPresetId): DemoConfig {
     updatedAt: new Date().toISOString(),
   };
 }
+
+/**
+ * Public demo links used on the landing page and in the playground. They
+ * resolve to the live demo page even though no customer link exists in the
+ * database for them yet.
+ */
+export const DEMO_SLUG_PRESETS: Record<string, DemoPresetId> = {
+  "brew-bite-demo": "cafe",
+  "aura-clinic-demo": "clinic",
+  "urban-thread-demo": "retail",
+};
+
+export const DEMO_CARD_PRESETS: Record<string, DemoPresetId> = {
+  lumen: "cafe",
+};
+
+export function isDemoPresetId(value: unknown): value is DemoPresetId {
+  return value === "cafe" || value === "clinic" || value === "retail";
+}
+
+export function demoPresetForSlug(slug: string): DemoPresetId | null {
+  return DEMO_SLUG_PRESETS[slug.trim().toLowerCase()] ?? null;
+}
+
+export function demoPresetForCardCode(code: string): DemoPresetId | null {
+  return DEMO_CARD_PRESETS[code.trim().toLowerCase()] ?? null;
+}

@@ -1,5 +1,12 @@
 import type { Metadata } from "next";
 import { LegalShell } from "@/components/legal-shell";
+import {
+  LEGAL_ADDRESS,
+  LEGAL_ENTITY,
+  SUPPORT_EMAIL,
+  SUPPORT_WHATSAPP,
+  supportWhatsAppUrl,
+} from "@/lib/contact";
 
 export const metadata: Metadata = {
   title: "Terms — TapLink",
@@ -12,8 +19,37 @@ export default function TermsPage() {
       eyebrow="Legal"
       title="Terms of use."
       intro="These terms cover TapLink accounts, dynamic links, restaurant tools and hardware orders."
-      updated="13 December 2026"
+      updated="18 December 2026"
     >
+      <section>
+        <h2>Who we are</h2>
+        <p>
+          TapLink is operated in India{LEGAL_ENTITY !== "TapLink" ? ` by ${LEGAL_ENTITY}` : ""}.
+          {LEGAL_ADDRESS ? ` Registered address: ${LEGAL_ADDRESS}.` : ""} For
+          support, billing or legal notices, email{" "}
+          <a
+            href={`mailto:${SUPPORT_EMAIL}`}
+            className="font-semibold text-forest underline"
+          >
+            {SUPPORT_EMAIL}
+          </a>
+          {supportWhatsAppUrl() && SUPPORT_WHATSAPP ? (
+            <>
+              {" "}
+              or message us on{" "}
+              <a
+                href={supportWhatsAppUrl() ?? undefined}
+                className="font-semibold text-forest underline"
+                target="_blank"
+                rel="noreferrer"
+              >
+                WhatsApp {SUPPORT_WHATSAPP}
+              </a>
+            </>
+          ) : null}
+          .
+        </p>
+      </section>
       <section>
         <h2>Your account</h2>
         <p>

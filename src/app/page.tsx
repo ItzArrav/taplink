@@ -79,6 +79,22 @@ const destinationCards: Array<{
     accent: "normal",
   },
   {
+    type: "vcard",
+    title: "Virtual Card",
+    description:
+      "A tap-to-open digital visiting card with your name, phone, email and website.",
+    label: "Opens your vCard profile",
+    accent: "normal",
+  },
+  {
+    type: "hub",
+    title: "Link Hub",
+    description:
+      "One clean TapLink page for all your links, socials, menus and offers.",
+    label: "Opens your Link Hub",
+    accent: "normal",
+  },
+  {
     type: "custom",
     title: "Custom URL",
     description:
@@ -214,18 +230,20 @@ export default function LandingPage() {
                   <TapCardVisual
                     code="lumen"
                     qrValue={demoShortUrl}
-                    label="Tap to leave a review"
+                    label="Tap to open the live demo"
                   />
                 </div>
 
                 <div className="relative mt-4 hidden grid-cols-2 gap-3 sm:grid lg:mt-5">
                   <div className="rounded-lg border border-cream/10 bg-cream/[0.06] p-3">
                     <p className="text-[0.68rem] text-cream/45">
-                      Sends guests to
+                      One card, seven destinations
                     </p>
                     <div className="mt-2 flex items-center gap-2 text-cream">
                       <GoogleIcon className="h-5 w-5 shrink-0" />
-                      <span className="text-xs font-medium">Google Review</span>
+                      <span className="text-xs font-medium">
+                        Review, menu, WhatsApp, vCard
+                      </span>
                     </div>
                   </div>
                   <div className="rounded-lg bg-lime p-3 text-forest-deep">
@@ -262,17 +280,17 @@ export default function LandingPage() {
               <div className="max-w-2xl">
                 <p className="font-mono text-xs text-ink/40">01 / Destinations</p>
                 <h2 className="mt-3 text-balance text-3xl leading-tight text-ink sm:text-4xl">
-                  Five destinations for one card.
+                  Seven destinations for one card.
                 </h2>
               </div>
               <p className="max-w-sm text-sm leading-relaxed text-ink/55">
-                Start with a review flow, switch to tonight&apos;s menu, then
-                point it at your booking page. The same card follows your
-                business.
+                Start with a review flow, switch to tonight&apos;s menu, share
+                your virtual card or open a link hub. The same card follows
+                your business.
               </p>
             </div>
 
-            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {destinationCards.map((card, index) => {
                 const featured = card.accent === "google";
                 return (

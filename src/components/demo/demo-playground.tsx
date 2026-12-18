@@ -164,14 +164,16 @@ function DestinationIcon({ url, className }: { url: string; className?: string }
 
 export function DemoPlayground({
   emailEnabled = true,
+  initialPreset = "cafe",
 }: {
   emailEnabled?: boolean;
+  initialPreset?: DemoPresetId;
 } = {}) {
   const router = useRouter();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [presetId, setPresetId] = useState<DemoPresetId>("cafe");
+  const [presetId, setPresetId] = useState<DemoPresetId>(initialPreset);
   const [config, setConfig] = useState<DemoConfig>(() =>
-    createDemoConfig("cafe"),
+    createDemoConfig(initialPreset),
   );
   const [timePreview, setTimePreview] = useState<TimePreview>("auto");
   const [taps, setTaps] = useState(0);
