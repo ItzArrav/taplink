@@ -90,6 +90,8 @@ export type MenuItemRow = {
   description: string | null;
   price: number;
   image_url: string | null;
+  dietary: string | null;
+  tags: string[];
   available: boolean;
   sort_order: number;
   created_at: string;
@@ -249,6 +251,8 @@ export type GuestContext = {
     description: string | null;
     price: number;
     image_url: string | null;
+    dietary: string | null;
+    tags: string[];
     available: boolean;
     sort_order: number;
   }>;

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { menuItemSchema } from "../src/lib/dine-validation";
+import { inferDietaryFromName } from "../src/lib/menu-details";
 import {
   canStaffAccessPath,
   hasProfileVenuePermission,
@@ -149,4 +150,31 @@ test("menu image URLs reject script and arbitrary remote hosts", () => {
     }).success,
     true,
   );
+
+  const withDetails = menuItemSchema.safeParse({
+    ...base,
+    dietary: "Non-veg",
+    tags: ["Bestseller", "chef's special", "bogus", "<script>"],
+  });
+  assert.equal(withDetails.success, true);
+  if (withDetails.success) {
+    assert.equal(withDetails.data.dietary, "non_veg");
+    assert.deepEqual(withDetails.data.tags, ["bestseller", "chef_special"]);
+  }
+
+  const withMoreDetails = menuItemSchema.safeParse({
+    ...base,
+    dietary: "unknown-value",
+    tags: "spicy, new",
+  });
+  assert.equal(withMoreDetails.success, true);
+  if (withMoreDetails.success) {
+    assert.equal(withMoreDetails.data.dietary, null);
+    assert.deepEqual(withMoreDetails.data.tags, ["spicy", "new"]);
+  }
+
+  assert.equal(inferDietaryFromName("Paneer Tikka Masala"), "veg");
+  assert.equal(inferDietaryFromName("Butter Chicken"), "non_veg");
+  assert.equal(inferDietaryFromName("Egg Curry"), "egg");
+  assert.equal(inferDietaryFromName("Chef Special Surprise"), null);
 });

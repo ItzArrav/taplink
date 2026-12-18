@@ -1,5 +1,12 @@
 import "server-only";
 
+import {
+  normalizeDietary,
+  normalizeMenuTags,
+  type DietaryValue,
+  type MenuTag,
+} from "@/lib/menu-details";
+
 export const MENU_SCAN_MAX_IMAGES = 4;
 export const MENU_SCAN_MAX_BASE64_CHARS = 6_000_000;
 export const MENU_SCAN_ALLOWED_MIME = ["image/jpeg", "image/png", "image/webp"];
@@ -8,6 +15,8 @@ export type ScannedMenuItem = {
   name: string;
   category: string;
   price: number;
+  dietary: DietaryValue | null;
+  tags: MenuTag[];
 };
 
 export type MenuScanErrorCode =
@@ -92,7 +101,12 @@ export function parseScannedMenuItems(raw: string): ScannedMenuItem[] {
     if (!Number.isFinite(price) || price < 0) price = 0;
     price = Math.min(Math.round(price * 100) / 100, 100000);
 
-    items.push({ name, category, price });
+    const dietary = normalizeDietary(
+      record.dietary ?? record.food_type ?? record.foodType,
+    );
+    const tags = normalizeMenuTags(record.tags);
+
+    items.push({ name, category, price, dietary, tags });
     if (items.length >= 120) break;
   }
 
@@ -101,12 +115,14 @@ export function parseScannedMenuItems(raw: string): ScannedMenuItem[] {
 
 const MENU_SCAN_PROMPT = `You extract a restaurant menu from photos of printed or handwritten menus.
 Return JSON only, matching this exact shape:
-{"items":[{"name":"Dish name","category":"Short category","price":290}]}
+{"items":[{"name":"Dish name","category":"Short category","price":290,"dietary":"veg","tags":[]}]}
 
 Rules:
 - Use the exact dish name as printed.
 - Category is a short menu section name such as Starters, Mains, Breads, Desserts, Beverages. Use "Mains" if there is no clear section.
 - Price is a single number in Indian Rupees (INR) without any currency symbol. If a dish has two portions, use the lower price. If no price is visible, use 0.
+- dietary is "veg", "non_veg", "egg" or null. Use common Indian menu conventions: paneer, vegetables, dal, breads, rice dishes without meat, sweets and drinks are "veg"; chicken, mutton, lamb, fish, prawn, beef, pork are "non_veg"; dishes whose main ingredient is egg (omelette, egg curry, egg biryani) are "egg". If unsure, use null.
+- tags may contain only these values: "bestseller" (marked bestseller or popular), "chef_special" (marked chef's special, signature or recommended), "spicy" (marked spicy, or the name clearly indicates heat such as chilli, schezwan, peri peri or mirchi), "new" (marked new). Only add tags that are clearly indicated; otherwise use [].
 - Skip restaurant names, addresses, phone numbers, tax lines, discounts and section headers on their own.
 - Do not invent dishes that are not visible. Keep each distinct dish once.
 - If the photos contain no menu items, return {"items":[]}.

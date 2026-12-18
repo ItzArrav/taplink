@@ -6,6 +6,7 @@ import { z } from "zod";
 import { hashPassword } from "@/lib/auth";
 import { getCurrentProfile } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { normalizeDietary, normalizeMenuTags } from "@/lib/menu-details";
 
 const itemSchema = z.object({
   name: z.string().trim().min(1).max(100),
@@ -19,6 +20,14 @@ const itemSchema = z.object({
     .transform((value) =>
       value && /^\/dish-photo\/[a-z0-9-]{2,80}$/.test(value) ? value : undefined,
     ),
+  dietary: z
+    .unknown()
+    .optional()
+    .transform((value) => normalizeDietary(value)),
+  tags: z
+    .unknown()
+    .optional()
+    .transform((value) => normalizeMenuTags(value)),
 });
 
 const restaurantSchema = z.object({
@@ -339,6 +348,8 @@ export async function createRestaurantAction(
             name: item.name,
             price: item.price,
             imageUrl: item.imageUrl ?? null,
+            dietary: item.dietary,
+            tags: item.tags,
             sortOrder,
             available: true,
           },

@@ -10,12 +10,22 @@ import {
   SparklesIcon,
   TrashIcon,
 } from "@/components/icons";
+import { DietaryMark } from "@/components/menu/menu-badges";
 import { buttonClass, inputClass, labelClass } from "@/components/ui/styles";
 import { cn } from "@/lib/cn";
 import {
   requestDishPhotos,
   type DishPhotoLookup,
 } from "@/lib/dish-photos-client";
+import {
+  DIETARY_OPTIONS,
+  MENU_TAG_OPTIONS,
+  inferDietaryFromName,
+  normalizeDietary,
+  normalizeMenuTags,
+  type DietaryValue,
+  type MenuTag,
+} from "@/lib/menu-details";
 import { openRestaurantPanel } from "../actions";
 import {
   createRestaurantAction,
@@ -38,6 +48,8 @@ type DraftItem = {
   name: string;
   category: string;
   price: string;
+  dietary: DietaryValue | "";
+  tags: MenuTag[];
   imageUrl?: string;
   imageStatus?: "idle" | "loading" | "done" | "none";
 };
@@ -63,6 +75,8 @@ function newItem(): DraftItem {
     name: "",
     category: "Mains",
     price: "",
+    dietary: "",
+    tags: [],
     imageUrl: "",
     imageStatus: "idle",
   };
@@ -91,11 +105,20 @@ function parsePastedList(text: string): DraftItem[] {
         category = parts[1] || "Mains";
       }
     }
+    let dietary: DietaryValue | "" = "";
+    if (parts.length >= 4) {
+      dietary = normalizeDietary(parts[3]) ?? "";
+    }
+    if (!dietary) {
+      dietary = inferDietaryFromName(name) ?? "";
+    }
     items.push({
       id: nextDraftItemId(),
       name,
       category,
       price,
+      dietary,
+      tags: [],
       imageUrl: "",
       imageStatus: "idle",
     });
@@ -317,17 +340,20 @@ export function NewRestaurantWizard({
     if (names.length === 0) return;
 
     const toFetch: string[] = [];
+    const cachedNow: DishPhotoLookup = {};
     for (const name of names) {
-      if (photoCacheRef.current.has(dishLookupKey(name))) continue;
-      toFetch.push(name);
+      const key = dishLookupKey(name);
+      if (photoCacheRef.current.has(key)) {
+        cachedNow[name] = photoCacheRef.current.get(key) ?? null;
+      } else {
+        toFetch.push(name);
+      }
     }
+    // Re-apply known photos too: rows created later (like a pasted list) may
+    // reuse a dish name that was already looked up earlier in this session.
+    if (Object.keys(cachedNow).length > 0) applyPhotoResults(cachedNow);
 
     if (toFetch.length === 0) {
-      const cached: DishPhotoLookup = {};
-      for (const name of names) {
-        cached[name] = photoCacheRef.current.get(dishLookupKey(name)) ?? null;
-      }
-      applyPhotoResults(cached);
       if (allowDeep) void deepLookupFor(names);
       return;
     }
@@ -484,7 +510,13 @@ export function NewRestaurantWizard({
       });
       const payload = (await response.json().catch(() => null)) as {
         ok?: boolean;
-        items?: Array<{ name: string; category: string; price: number }>;
+        items?: Array<{
+          name: string;
+          category: string;
+          price: number;
+          dietary?: string | null;
+          tags?: string[];
+        }>;
         error?: string;
       } | null;
       if (!response.ok || !payload?.ok || !Array.isArray(payload.items)) {
@@ -499,6 +531,11 @@ export function NewRestaurantWizard({
         name: item.name,
         category: item.category || "Mains",
         price: String(item.price ?? 0),
+        dietary:
+          normalizeDietary(item.dietary) ??
+          inferDietaryFromName(item.name) ??
+          "",
+        tags: normalizeMenuTags(item.tags),
         imageUrl: "",
         imageStatus: "loading",
       }));
@@ -511,7 +548,7 @@ export function NewRestaurantWizard({
       setItems(detected);
       setMenuMode("manual");
       setAiNotice(
-        `Detected ${detected.length} ${detected.length === 1 ? "dish" : "dishes"} from ${aiPhotos.length} ${aiPhotos.length === 1 ? "photo" : "photos"}. Dish photos are being added below; review and adjust the rows before continuing.`,
+        `Detected ${detected.length} ${detected.length === 1 ? "dish" : "dishes"} from ${aiPhotos.length} ${aiPhotos.length === 1 ? "photo" : "photos"}. Dish photos are being added below; review food types, tags and prices before continuing.`,
       );
       void fetchPhotosFor(detected.map((item) => item.name));
     } catch {
@@ -521,12 +558,39 @@ export function NewRestaurantWizard({
     }
   }
 
+  function toggleItemTag(id: string, tag: MenuTag) {
+    setItems((previous) =>
+      previous.map((item) =>
+        item.id === id
+          ? {
+              ...item,
+              tags: item.tags.includes(tag)
+                ? item.tags.filter((entry) => entry !== tag)
+                : [...item.tags, tag],
+            }
+          : item,
+      ),
+    );
+  }
+
+  function autoInferDietary(id: string, rawName: string) {
+    const guessed = inferDietaryFromName(rawName);
+    if (!guessed) return;
+    setItems((previous) =>
+      previous.map((item) =>
+        item.id === id && !item.dietary ? { ...item, dietary: guessed } : item,
+      ),
+    );
+  }
+
   function validItems() {
     return items
       .map((item) => ({
         name: item.name.trim(),
         category: item.category.trim() || "Mains",
         price: Number(item.price),
+        dietary: item.dietary || undefined,
+        tags: item.tags,
         imageUrl: item.imageUrl?.startsWith("/dish-photo/")
           ? item.imageUrl
           : undefined,
@@ -727,10 +791,10 @@ export function NewRestaurantWizard({
               {items.map((item, index) => (
                 <div
                   key={item.id}
-                  className="flex items-end gap-2 rounded-lg border border-ink/10 bg-cream/30 p-3"
+                  className="flex items-start gap-2 rounded-lg border border-ink/10 bg-cream/30 p-3"
                 >
                   <div
-                    className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-lg border border-ink/10 bg-paper"
+                    className="mt-[1.65rem] grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-lg border border-ink/10 bg-paper"
                     title={
                       item.imageUrl
                         ? "Dish photo added automatically"
@@ -758,75 +822,130 @@ export function NewRestaurantWizard({
                       />
                     )}
                   </div>
-                  <div className="grid min-w-0 flex-1 gap-2 sm:grid-cols-[1.4fr_1fr_0.7fr_auto] sm:items-end">
-                    <div>
-                      <label htmlFor={`item-name-${item.id}`} className={labelClass}>
-                        Dish {index + 1}
-                      </label>
-                      <input
-                        id={`item-name-${item.id}`}
-                        value={item.name}
-                        onChange={(event) =>
-                          updateDishName(item.id, event.target.value)
-                        }
-                        onBlur={(event) => {
-                          if (
-                            normalizeDishName(event.target.value).length >= 2
-                          ) {
-                            void fetchPhotosFor([event.target.value]);
+                  <div className="min-w-0 flex-1">
+                    <div className="grid gap-2 sm:grid-cols-[1.4fr_1fr_0.7fr_auto] sm:items-end">
+                      <div>
+                        <div className="mb-1.5 flex items-center justify-between gap-2">
+                          <label
+                            htmlFor={`item-name-${item.id}`}
+                            className="text-[13px] font-medium text-ink/60"
+                          >
+                            Dish {index + 1}
+                          </label>
+                          <div className="flex items-center gap-1.5">
+                            <DietaryMark
+                              dietary={item.dietary || undefined}
+                              size="sm"
+                            />
+                            <select
+                              aria-label={`Food type for dish ${index + 1}`}
+                              value={item.dietary}
+                              onChange={(event) =>
+                                updateItem(item.id, {
+                                  dietary: event.target
+                                    .value as DraftItem["dietary"],
+                                })
+                              }
+                              className="h-6 rounded-md border border-ink/10 bg-paper px-1.5 text-[0.66rem] font-medium text-ink/60 outline-none transition focus:border-forest/40"
+                            >
+                              <option value="">Food type</option>
+                              {DIETARY_OPTIONS.map((option) => (
+                                <option key={option.value} value={option.value}>
+                                  {option.label}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        </div>
+                        <input
+                          id={`item-name-${item.id}`}
+                          value={item.name}
+                          onChange={(event) =>
+                            updateDishName(item.id, event.target.value)
                           }
-                        }}
-                        maxLength={100}
-                        placeholder="Dish name"
-                        className={inputClass}
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor={`item-cat-${item.id}`} className={labelClass}>
-                        Category
-                      </label>
-                      <input
-                        id={`item-cat-${item.id}`}
-                        value={item.category}
-                        onChange={(event) =>
-                          updateItem(item.id, { category: event.target.value })
+                          onBlur={(event) => {
+                            const value = event.target.value;
+                            autoInferDietary(item.id, value);
+                            if (normalizeDishName(value).length >= 2) {
+                              void fetchPhotosFor([value]);
+                            }
+                          }}
+                          maxLength={100}
+                          placeholder="Dish name"
+                          className={inputClass}
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor={`item-cat-${item.id}`} className={labelClass}>
+                          Category
+                        </label>
+                        <input
+                          id={`item-cat-${item.id}`}
+                          value={item.category}
+                          onChange={(event) =>
+                            updateItem(item.id, { category: event.target.value })
+                          }
+                          maxLength={60}
+                          placeholder="Mains"
+                          className={inputClass}
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor={`item-price-${item.id}`} className={labelClass}>
+                          Price
+                        </label>
+                        <input
+                          id={`item-price-${item.id}`}
+                          type="number"
+                          min={0}
+                          step="1"
+                          value={item.price}
+                          onChange={(event) =>
+                            updateItem(item.id, { price: event.target.value })
+                          }
+                          placeholder="280"
+                          className={inputClass}
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setItems((previous) =>
+                            previous.length > 1
+                              ? previous.filter((row) => row.id !== item.id)
+                              : previous,
+                          )
                         }
-                        maxLength={60}
-                        placeholder="Mains"
-                        className={inputClass}
-                      />
+                        aria-label={`Remove dish ${index + 1}`}
+                        className="grid h-10 w-10 place-items-center rounded-lg border border-ink/10 text-ink/40 transition hover:border-coral/30 hover:text-coral-deep"
+                      >
+                        <TrashIcon className="h-4 w-4" />
+                      </button>
                     </div>
-                    <div>
-                      <label htmlFor={`item-price-${item.id}`} className={labelClass}>
-                        Price
-                      </label>
-                      <input
-                        id={`item-price-${item.id}`}
-                        type="number"
-                        min={0}
-                        step="1"
-                        value={item.price}
-                        onChange={(event) =>
-                          updateItem(item.id, { price: event.target.value })
-                        }
-                        placeholder="280"
-                        className={inputClass}
-                      />
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                      <span className="mr-0.5 text-[0.66rem] font-medium text-ink/35">
+                        Tags
+                      </span>
+                      {MENU_TAG_OPTIONS.map((option) => {
+                        const active = item.tags.includes(option.value);
+                        return (
+                          <button
+                            key={option.value}
+                            type="button"
+                            onClick={() => toggleItemTag(item.id, option.value)}
+                            aria-pressed={active}
+                            className={cn(
+                              "min-h-7 rounded-full border px-2.5 text-[0.68rem] font-medium transition",
+                              active
+                                ? "border-forest bg-forest/[0.07] text-forest"
+                                : "border-ink/10 bg-paper text-ink/45 hover:border-forest/30",
+                            )}
+                          >
+                            {option.label}
+                          </button>
+                        );
+                      })}
                     </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setItems((previous) =>
-                          previous.length > 1
-                            ? previous.filter((row) => row.id !== item.id)
-                            : previous,
-                        )
-                      }
-                      aria-label={`Remove dish ${index + 1}`}
-                      className="grid h-10 w-10 place-items-center rounded-lg border border-ink/10 text-ink/40 transition hover:border-coral/30 hover:text-coral-deep"
-                    >
-                      <TrashIcon className="h-4 w-4" />
-                    </button>
                   </div>
                 </div>
               ))}
@@ -840,14 +959,15 @@ export function NewRestaurantWizard({
                   Add dish
                 </button>
                 <span className="text-xs text-ink/40">
-                  Dish photos are found and attached automatically by dish name.
+                  Dish photos and food types are filled automatically. Tags are
+                  optional.
                 </span>
               </div>
             </div>
           ) : menuMode === "paste" ? (
             <div className="mt-3">
               <label htmlFor="paste-menu" className={labelClass}>
-                One dish per line: Name, Category, Price
+                One dish per line: Name, Category, Price, Food type (optional)
               </label>
               <textarea
                 id="paste-menu"
@@ -857,12 +977,12 @@ export function NewRestaurantWizard({
                   setItems(parsePastedList(event.target.value));
                 }}
                 rows={6}
-                placeholder={"Paneer Tikka Masala, Mains, 290\nGarlic Butter Naan, Breads, 75\nCold Coffee Frappe, Beverages, 160"}
+                placeholder={"Paneer Tikka Masala, Mains, 290, Veg\nGarlic Butter Naan, Breads, 75, Veg\nChicken Biryani, Mains, 340, Non-veg"}
                 className={`${inputClass} font-mono text-xs`}
               />
               <p className="mt-1.5 text-xs text-ink/45">
                 {itemCount} {itemCount === 1 ? "dish" : "dishes"} parsed from
-                the list. Dish photos are found automatically.
+                the list. Dish photos and food types are filled automatically.
               </p>
             </div>
           ) : (
@@ -959,9 +1079,10 @@ export function NewRestaurantWizard({
                       </span>
                     </div>
                     <p className="mt-3 text-[0.7rem] leading-relaxed text-ink/40">
-                      Photos are sent to Google Gemini only to extract the dish
-                      names, categories and prices. Detected dishes are shown as
-                      editable rows so you can fix anything before saving.
+                      Photos are sent to Google Gemini only to extract dish
+                      names, categories, prices, food types and tags. Detected
+                      dishes are shown as editable rows so you can fix anything
+                      before saving.
                     </p>
                   </div>
                 </>

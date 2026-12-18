@@ -69,6 +69,8 @@ export default async function VenueMenuPage() {
         price: true,
         categoryId: true,
         imageUrl: true,
+        dietary: true,
+        tags: true,
         available: true,
         sortOrder: true,
       },
@@ -93,6 +95,8 @@ export default async function VenueMenuPage() {
           price: Number(item.price),
           category_id: item.categoryId,
           image_url: item.imageUrl,
+          dietary: item.dietary,
+          tags: item.tags,
           available: item.available,
           sort_order: item.sortOrder,
         }))}

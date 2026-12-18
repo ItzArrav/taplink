@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { SparklesIcon } from "@/components/icons";
+import { DietaryMark, MenuTagList } from "@/components/menu/menu-badges";
 import {
   buttonClass,
   inputClass,
@@ -14,6 +15,14 @@ import {
 import { cn } from "@/lib/cn";
 import { requestDishPhotos } from "@/lib/dish-photos-client";
 import { formatMoney } from "@/lib/format";
+import {
+  DIETARY_OPTIONS,
+  MENU_TAG_OPTIONS,
+  normalizeDietary,
+  normalizeMenuTags,
+  type DietaryValue,
+  type MenuTag,
+} from "@/lib/menu-details";
 import {
   deleteMenuCategory,
   deleteMenuItem,
@@ -35,6 +44,8 @@ export type ManagedItem = {
   price: number;
   category_id: string | null;
   image_url: string | null;
+  dietary: string | null;
+  tags: string[];
   available: boolean;
   sort_order: number;
 };
@@ -247,12 +258,14 @@ export function MenuManager({
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
+                    <DietaryMark dietary={item.dietary} size="sm" />
                     <p className="text-sm font-medium text-ink">{item.name}</p>
                     <span className="rounded-md border border-ink/10 px-1.5 py-0.5 text-[0.66rem] text-ink/45">
                       {item.category_id
                         ? (categoryNames.get(item.category_id) ?? "Uncategorised")
                         : "Uncategorised"}
                     </span>
+                    <MenuTagList tags={item.tags} />
                     {!item.available && (
                       <span className="stamp text-coral-deep">Sold out</span>
                     )}
@@ -464,6 +477,12 @@ function ItemModal({
   const [price, setPrice] = useState(String(item?.price ?? 0));
   const [categoryId, setCategoryId] = useState(item?.category_id ?? "");
   const [imageUrl, setImageUrl] = useState(item?.image_url ?? "");
+  const [dietary, setDietary] = useState<DietaryValue | "">(
+    normalizeDietary(item?.dietary ?? undefined) ?? "",
+  );
+  const [tags, setTags] = useState<MenuTag[]>(
+    normalizeMenuTags(item?.tags ?? []),
+  );
   const [available, setAvailable] = useState(item?.available ?? true);
   const [sortOrder, setSortOrder] = useState(String(item?.sort_order ?? 0));
   const [saving, setSaving] = useState(false);
@@ -473,6 +492,14 @@ function ItemModal({
   const photoLookedUpRef = useRef("");
   const imageUrlRef = useRef(imageUrl);
   imageUrlRef.current = imageUrl;
+
+  function toggleTag(tag: MenuTag) {
+    setTags((previous) =>
+      previous.includes(tag)
+        ? previous.filter((entry) => entry !== tag)
+        : [...previous, tag],
+    );
+  }
 
   async function findPhoto(rawName?: string) {
     const query = (rawName ?? name).replace(/\s+/g, " ").trim();
@@ -510,6 +537,8 @@ function ItemModal({
       price,
       categoryId: categoryId || null,
       imageUrl,
+      dietary: dietary || null,
+      tags,
       available,
       sortOrder,
     });
@@ -635,6 +664,71 @@ function ItemModal({
               onChange={(event) => setSortOrder(event.target.value)}
               className={inputClass}
             />
+          </div>
+
+          <div className="sm:col-span-2">
+            <span className={labelClass}>
+              Food type <span className="font-normal normal-case">(optional)</span>
+            </span>
+            <div className="mt-1 flex flex-wrap gap-2" role="group" aria-label="Food type">
+              <button
+                type="button"
+                onClick={() => setDietary("")}
+                aria-pressed={dietary === ""}
+                className={cn(
+                  "min-h-10 rounded-lg border px-3 text-xs font-medium transition",
+                  dietary === ""
+                    ? "border-forest bg-forest/[0.07] text-ink"
+                    : "border-ink/10 bg-paper text-ink/55 hover:border-forest/30",
+                )}
+              >
+                Not set
+              </button>
+              {DIETARY_OPTIONS.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => setDietary(option.value)}
+                  aria-pressed={dietary === option.value}
+                  className={cn(
+                    "inline-flex min-h-10 items-center gap-2 rounded-lg border px-3 text-xs font-medium transition",
+                    dietary === option.value
+                      ? "border-forest bg-forest/[0.07] text-ink"
+                      : "border-ink/10 bg-paper text-ink/55 hover:border-forest/30",
+                  )}
+                >
+                  <DietaryMark dietary={option.value} />
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="sm:col-span-2">
+            <span className={labelClass}>
+              Tags <span className="font-normal normal-case">(optional)</span>
+            </span>
+            <div className="mt-1 flex flex-wrap gap-2" role="group" aria-label="Item tags">
+              {MENU_TAG_OPTIONS.map((option) => {
+                const active = tags.includes(option.value);
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    onClick={() => toggleTag(option.value)}
+                    aria-pressed={active}
+                    className={cn(
+                      "min-h-9 rounded-full border px-3 text-xs font-medium transition",
+                      active
+                        ? "border-forest bg-forest/[0.07] text-forest"
+                        : "border-ink/10 bg-paper text-ink/50 hover:border-forest/30",
+                    )}
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div className="sm:col-span-2">

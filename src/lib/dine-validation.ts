@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { normalizeDietary, normalizeMenuTags } from "@/lib/menu-details";
 import { STAFF_PERMISSIONS, STAFF_ROLES } from "@/lib/staff";
 
 export const guestOrderItemSchema = z.object({
@@ -124,6 +125,14 @@ export const menuItemSchema = z.object({
         /^https:\/\/images\.unsplash\.com\//.test(value),
       "Use an images.unsplash.com URL or a local /image path.",
     ),
+  dietary: z
+    .unknown()
+    .optional()
+    .transform((value) => normalizeDietary(value)),
+  tags: z
+    .unknown()
+    .optional()
+    .transform((value) => normalizeMenuTags(value)),
   available: z.boolean().default(true),
   sortOrder: z.coerce.number().int().min(0).max(999).default(0),
 });

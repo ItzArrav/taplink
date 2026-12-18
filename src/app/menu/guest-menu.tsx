@@ -20,9 +20,11 @@ import {
 } from "@/components/icons";
 import { ReceiptModal } from "@/components/dine/receipt-modal";
 import { ChatModal } from "@/components/dine/chat-modal";
+import { DietaryMark, MenuTagList } from "@/components/menu/menu-badges";
 import { buttonClass, inputClass, labelClass } from "@/components/ui/styles";
 import { TableMark, tableMarkLabel } from "@/components/ui/table-mark";
 import { cn } from "@/lib/cn";
+import { normalizeDietary } from "@/lib/menu-details";
 import { useLivePoll } from "@/hooks/use-live-poll";
 import {
   fetchGuestMessages,
@@ -182,6 +184,7 @@ export function GuestMenu({ context }: { context: GuestContext }) {
   const [chatSending, setChatSending] = useState(false);
   const [category, setCategory] = useState("all");
   const [query, setQuery] = useState("");
+  const [vegOnly, setVegOnly] = useState(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [orderNotes, setOrderNotes] = useState("");
@@ -220,7 +223,9 @@ export function GuestMenu({ context }: { context: GuestContext }) {
           !normalizedQuery ||
           item.name.toLowerCase().includes(normalizedQuery) ||
           (item.description ?? "").toLowerCase().includes(normalizedQuery);
-        return matchesCategory && matchesQuery;
+        const matchesVeg =
+          !vegOnly || normalizeDietary(item.dietary ?? undefined) === "veg";
+        return matchesCategory && matchesQuery && matchesVeg;
       })
       .sort(
         (a, b) =>
@@ -230,13 +235,26 @@ export function GuestMenu({ context }: { context: GuestContext }) {
           a.name.localeCompare(b.name),
       );
 
-    return categories
+    const groups = categories
       .map((entry) => ({
         category: entry,
         items: matches.filter((item) => item.category_id === entry.id),
       }))
       .filter((group) => group.items.length > 0);
-  }, [items, categories, category, categoryOrder, query]);
+
+    // Items without a category should still be orderable rather than hidden.
+    const knownCategoryIds = new Set(categories.map((entry) => entry.id));
+    const uncategorised = matches.filter(
+      (item) => !item.category_id || !knownCategoryIds.has(item.category_id),
+    );
+    if (uncategorised.length > 0) {
+      groups.push({
+        category: { id: "__more__", name: "More", sort_order: 9999 },
+        items: uncategorised,
+      });
+    }
+    return groups;
+  }, [items, categories, category, categoryOrder, query, vegOnly]);
 
   const cartEntries = useMemo(
     () =>
@@ -698,6 +716,20 @@ export function GuestMenu({ context }: { context: GuestContext }) {
                   {entry.name}
                 </button>
               ))}
+              <button
+                type="button"
+                onClick={() => setVegOnly((previous) => !previous)}
+                aria-pressed={vegOnly}
+                className={cn(
+                  "inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg border px-4 py-2 text-xs font-medium transition",
+                  vegOnly
+                    ? "border-forest bg-forest/10 text-forest"
+                    : "border-ink/10 bg-paper/70 text-ink/55 hover:border-forest/30",
+                )}
+              >
+                <DietaryMark dietary="veg" size="sm" />
+                Veg only
+              </button>
             </div>
           </section>
 
@@ -706,10 +738,10 @@ export function GuestMenu({ context }: { context: GuestContext }) {
             {visibleGroups.length === 0 ? (
               <div className="rounded-xl border border-ink/10 bg-paper p-8 text-center">
                 <p className="text-xl font-medium text-ink/75">
-                  Nothing matches that search.
+                  Nothing matches those filters.
                 </p>
                 <p className="mt-1 text-xs text-ink/45">
-                  Try a different dish, or clear the search.
+                  Try a different dish, or clear the search and filters.
                 </p>
               </div>
             ) : (
@@ -737,6 +769,7 @@ export function GuestMenu({ context }: { context: GuestContext }) {
                         >
                           <div className="min-w-0 flex-1 py-0.5">
                             <div className="flex flex-wrap items-center gap-2">
+                              <DietaryMark dietary={item.dietary} />
                               <h3 className="text-[0.95rem] font-semibold text-ink">
                                 {item.name}
                               </h3>
@@ -746,6 +779,9 @@ export function GuestMenu({ context }: { context: GuestContext }) {
                                 </span>
                               )}
                             </div>
+                            {item.tags.length > 0 && (
+                              <MenuTagList tags={item.tags} className="mt-1.5" />
+                            )}
                             <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-ink/45">
                               {item.description}
                             </p>
@@ -924,8 +960,9 @@ export function GuestMenu({ context }: { context: GuestContext }) {
                           )}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-semibold text-ink">
-                            {item.name}
+                          <p className="flex items-center gap-1.5 text-sm font-semibold text-ink">
+                            <DietaryMark dietary={item.dietary} size="sm" />
+                            <span className="truncate">{item.name}</span>
                           </p>
                           <p className="mt-0.5 text-xs text-ink/45">
                             {money(item.price * quantity, currency)}
