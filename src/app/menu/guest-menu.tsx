@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import type {
   GuestContext,
   GuestMessage,
@@ -25,6 +25,7 @@ import { buttonClass, inputClass, labelClass } from "@/components/ui/styles";
 import { TableMark, tableMarkLabel } from "@/components/ui/table-mark";
 import { cn } from "@/lib/cn";
 import { normalizeDietary } from "@/lib/menu-details";
+import { menuThemeCssVars } from "@/lib/menu-themes";
 import { useLivePoll } from "@/hooks/use-live-poll";
 import {
   fetchGuestMessages,
@@ -470,8 +471,18 @@ export function GuestMenu({ context }: { context: GuestContext }) {
     void refreshGuestState();
   }
 
+  const themeStyle = menuThemeCssVars(
+    venue.menu_theme,
+    venue.accent_color,
+  ) as CSSProperties;
+
   return (
-    <div className=" min-h-screen bg-cream pb-32">
+    <div
+      className=" min-h-screen bg-cream pb-32"
+      style={themeStyle}
+      data-menu-theme={venue.menu_theme}
+      data-menu-accent={venue.accent_color}
+    >
       <div className="mx-auto w-full max-w-3xl">
         {/* Banner */}
         <div className="relative h-52 overflow-hidden bg-forest-deep sm:h-64">

@@ -12,10 +12,7 @@ import {
 } from "@/lib/qr-suite";
 import { buttonClass } from "@/components/ui/styles";
 import { cn } from "@/lib/cn";
-import { DownloadIcon } from "@/components/icons";
-import {
-  DynamicQrGenerator,
-} from "./qr-generator";
+import { DynamicQrGenerator } from "./qr-generator";
 import type { DynamicQrCard } from "./actions";
 
 export const metadata: Metadata = {
@@ -77,9 +74,7 @@ export default async function AdminQrPage({
     }
   }
   const nextNumbers = [highest + 1, highest + 2, highest + 3];
-  const nextCodes = nextNumbers.map(
-    (number) => `${category.prefix}${number}`,
-  );
+  const nextCodes = nextNumbers.map((number) => `${category.prefix}${number}`);
 
   const cards: DynamicQrCard[] = visibleCards.map((row) => {
     const rowCategory = getDynamicQrCategory(row.qrCategory);
@@ -99,62 +94,65 @@ export default async function AdminQrPage({
 
   return (
     <div className="py-2">
-      <p className="font-mono text-xs text-ink/40">Platform</p>
+      <p className="font-mono text-xs text-ink/40">QR &amp; Menu Suite</p>
       <div className="mt-2 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <h1 className="text-3xl leading-tight text-ink sm:text-4xl">
-            Dynamic QR Generator
+            Dynamic QR
           </h1>
           <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-ink/50">
-            Generate sequential QR codes in bulk, download individual or all
-            files, and let end users edit destinations with their PIN.
+            Pick a type, choose 5, 10 or 20 codes with an optional default
+            link, then download PNGs or CSV and share each 4-digit PIN.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <a
-            href={`/api/admin/qr/export?type=${showAll ? "all" : categoryKey}`}
-            className={buttonClass("secondary", "sm")}
-          >
-            <DownloadIcon className="h-3.5 w-3.5" />
-            Export CSV
-          </a>
-          <Link href="/admin/cards" className={buttonClass("secondary", "sm")}>
-            All cards
-          </Link>
-        </div>
+        <Link href="/admin/cards" className={buttonClass("secondary", "sm")}>
+          All cards
+        </Link>
       </div>
 
-      <div className="mt-5 flex gap-1 overflow-x-auto border-b border-ink/10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {DYNAMIC_QR_CATEGORIES.map((entry) => {
-          const active = entry.key === categoryKey;
-          return (
-            <Link
-              key={entry.key}
-              href={`/admin/qr?type=${entry.key}${showAll ? "&all=1" : ""}`}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "flex min-h-10 shrink-0 items-center gap-2 border-b-2 px-3 pb-2 pt-1 text-[13px] transition",
-                active
-                  ? "border-forest font-medium text-ink"
-                  : "border-transparent text-ink/50 hover:text-ink",
-              )}
-            >
-              {entry.label}
-              <span className="font-mono text-[0.68rem] text-ink/40">
-                {entry.prefix}1…
-              </span>
-              <span
+      <section className="mt-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-lg font-medium text-ink">
+            <span className="mr-2 font-mono text-xs font-normal text-ink/40">
+              Step 1
+            </span>
+            Pick a QR type
+          </h2>
+          <span className="text-xs text-ink/40">
+            {cards.length} {showAll ? "codes across all types" : `${category.label} codes`}
+          </span>
+        </div>
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+          {DYNAMIC_QR_CATEGORIES.map((entry) => {
+            const active = entry.key === categoryKey;
+            const count = counts.get(entry.key) ?? 0;
+            return (
+              <Link
+                key={entry.key}
+                href={`/admin/qr?type=${entry.key}${showAll ? "&all=1" : ""}`}
+                aria-current={active ? "page" : undefined}
                 className={cn(
-                  "font-mono text-[0.68rem] tabular-nums",
-                  active ? "text-forest" : "text-ink/35",
+                  "flex flex-col justify-between gap-3 rounded-xl border p-3.5 transition",
+                  active
+                    ? "border-forest bg-forest text-cream"
+                    : "border-ink/10 bg-paper text-ink hover:border-forest/30",
                 )}
               >
-                {counts.get(entry.key) ?? 0}
-              </span>
-            </Link>
-          );
-        })}
-      </div>
+                <span className="text-sm font-medium">{entry.label}</span>
+                <span
+                  className={cn(
+                    "flex items-center justify-between gap-2 font-mono text-[0.68rem]",
+                    active ? "text-cream/65" : "text-ink/40",
+                  )}
+                >
+                  <span>{entry.prefix}1…</span>
+                  <span>{count}</span>
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
 
       <DynamicQrGenerator
         key={`${categoryKey}-${showAll ? "all" : "current"}`}

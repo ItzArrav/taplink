@@ -5,8 +5,17 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { hashPassword } from "@/lib/auth";
 import { getCurrentProfile } from "@/lib/auth";
+import { getBaseUrl } from "@/lib/app-url";
 import { prisma } from "@/lib/db";
 import { normalizeDietary, normalizeMenuTags } from "@/lib/menu-details";
+import {
+  normalizeAccentColor,
+  normalizeCardStyle,
+  normalizeMenuTheme,
+  type AccentColorKey,
+  type CardStyleKey,
+  type MenuThemeKey,
+} from "@/lib/menu-themes";
 
 const itemSchema = z.object({
   name: z.string().trim().min(1).max(100),
@@ -38,8 +47,29 @@ const restaurantSchema = z.object({
   address: z.string().trim().min(3).max(200),
   ownerEmail: z.string().trim().email().max(254),
   ownerPassword: z.string().max(100),
+  menuTheme: z
+    .unknown()
+    .optional()
+    .transform((value) => normalizeMenuTheme(value)),
+  accentColor: z
+    .unknown()
+    .optional()
+    .transform((value) => normalizeAccentColor(value)),
+  cardStyle: z
+    .unknown()
+    .optional()
+    .transform((value) => normalizeCardStyle(value)),
   items: z.array(itemSchema).max(300),
 });
+
+export type CreatedTableQr = {
+  name: string;
+  code: string;
+  menuUrl: string;
+  qrSvgUrl: string;
+  qrPngUrl: string;
+  downloadName: string;
+};
 
 export type CreateRestaurantState =
   | { status: "idle" }
@@ -52,6 +82,10 @@ export type CreateRestaurantState =
       tableCount: number;
       itemCount: number;
       firstTableCode: string | null;
+      tables: CreatedTableQr[];
+      menuTheme: MenuThemeKey;
+      accentColor: AccentColorKey;
+      cardStyle: CardStyleKey;
     }
   | { status: "error"; message: string };
 
@@ -147,6 +181,9 @@ export async function createRestaurantAction(
     address: formData.get("address"),
     ownerEmail: String(formData.get("ownerEmail") ?? "").trim().toLowerCase(),
     ownerPassword: String(formData.get("ownerPassword") ?? ""),
+    menuTheme: formData.get("menuTheme"),
+    accentColor: formData.get("accentColor"),
+    cardStyle: formData.get("cardStyle"),
     items: parsedItems,
   });
 
@@ -275,6 +312,9 @@ export async function createRestaurantAction(
           slug: venueSlug,
           phone: data.phone,
           storeCategory: data.storeCategory,
+          menuTheme: data.menuTheme,
+          accentColor: data.accentColor,
+          cardStyle: data.cardStyle,
           currency: "INR",
         },
         select: { id: true },
@@ -357,20 +397,37 @@ export async function createRestaurantAction(
         sortOrder += 1;
       }
 
+      const createdTables: Array<{ name: string; code: string }> = [];
       for (let index = 0; index < tableCodes.length; index += 1) {
+        const tableName = `Table ${index + 1}`;
         await tx.venueTable.create({
           data: {
             venueId: venue.id,
-            name: `Table ${index + 1}`,
+            name: tableName,
             code: tableCodes[index],
           },
         });
+        createdTables.push({ name: tableName, code: tableCodes[index] });
       }
 
       return {
         venueId: venue.id,
         passwordToSet,
         firstTableCode: tableCodes[0] ?? null,
+        tables: createdTables,
+      };
+    });
+
+    const baseUrl = (await getBaseUrl()).replace(/\/+$/, "");
+    const tables: CreatedTableQr[] = result.tables.map((table) => {
+      const menuUrl = `${baseUrl}/t/${table.code}`;
+      return {
+        name: table.name,
+        code: table.code,
+        menuUrl,
+        qrSvgUrl: `/api/qr?value=${encodeURIComponent(menuUrl)}&format=svg&size=512`,
+        qrPngUrl: `/api/qr?value=${encodeURIComponent(menuUrl)}&format=png&download=1&size=1024`,
+        downloadName: `taplink-${data.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "restaurant"}-${table.name.toLowerCase().replace(/\s+/g, "-")}.png`,
       };
     });
 
@@ -386,6 +443,10 @@ export async function createRestaurantAction(
       tableCount: data.tableCount,
       itemCount: items.length,
       firstTableCode: result.firstTableCode,
+      tables,
+      menuTheme: data.menuTheme,
+      accentColor: data.accentColor,
+      cardStyle: data.cardStyle,
     };
   } catch (error) {
     console.error("Restaurant creation failed", error);

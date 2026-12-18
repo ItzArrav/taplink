@@ -49,12 +49,26 @@ export function DynamicQrGenerator({
     initialState,
   );
   const [quantity, setQuantity] = useState(10);
+  const [pinCopied, setPinCopied] = useState(false);
 
   useEffect(() => {
     if (state.status === "success") {
       router.refresh();
     }
   }, [state, router]);
+
+  function copyPinSheet() {
+    if (cards.length === 0) return;
+    const text = cards
+      .map(
+        (card) =>
+          `${card.displayCode}  PIN: ${card.pin ?? "-"}  ${card.shortUrl}`,
+      )
+      .join("\n");
+    navigator.clipboard?.writeText(text).catch(() => {});
+    setPinCopied(true);
+    window.setTimeout(() => setPinCopied(false), 1800);
+  }
 
   function downloadAll() {
     cards.forEach((card, index) => {
@@ -80,51 +94,58 @@ export function DynamicQrGenerator({
 
         <div className="flex flex-col justify-between gap-4 border-b border-ink/10 pb-4 lg:flex-row lg:items-start">
           <div>
-            <span className="stamp text-forest">
-              Next codes: {nextCodes.join(", ")}
-            </span>
-            <h2 className="mt-2 text-xl font-medium text-ink sm:text-2xl">
-              {categoryLabel} Bulk Dynamic QR Generator
+            <p className="font-mono text-xs text-ink/40">
+              Step 2 · {categoryLabel} batch
+            </p>
+            <h2 className="mt-1.5 text-xl font-medium text-ink sm:text-2xl">
+              Quantity &amp; default link
             </h2>
             <p className="mt-1 max-w-2xl text-xs leading-relaxed text-ink/50">
               {description}
             </p>
+            <span className="stamp mt-3 inline-block text-forest">
+              Next codes: {nextCodes.join(", ")}
+            </span>
           </div>
 
-          <div className="flex shrink-0 flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-xs text-ink/50">Quantity</span>
-            {QUANTITIES.map((value) => (
-              <button
-                key={value}
-                type="button"
-                onClick={() => setQuantity(value)}
-                aria-pressed={quantity === value}
-                className={cn(
-                  "h-9 min-w-10 rounded-lg border px-3 font-mono text-xs transition",
-                  quantity === value
-                    ? "border-forest-deep bg-forest-deep text-cream"
-                    : "border-ink/15 text-ink/60 hover:border-ink/30 hover:text-ink",
-                )}
-              >
-                {value}
-              </button>
-            ))}
-            <input
-              type="number"
-              min={1}
-              max={50}
-              value={quantity}
-              onChange={(event) => {
-                const next = Number(event.target.value);
-                setQuantity(
-                  Number.isFinite(next)
-                    ? Math.min(Math.max(Math.trunc(next), 1), 50)
-                    : 1,
-                );
-              }}
-              aria-label="Custom quantity"
-              className="h-9 w-16 rounded-lg border border-ink/15 bg-white px-2 text-center font-mono text-xs text-ink outline-none focus:border-forest/55"
-            />
+          <div className="flex shrink-0 flex-col gap-1.5 lg:items-end">
+            <span className="text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-ink/40">
+              Quantity
+            </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {QUANTITIES.map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => setQuantity(value)}
+                  aria-pressed={quantity === value}
+                  className={cn(
+                    "h-9 min-w-10 rounded-lg border px-3 font-mono text-xs transition",
+                    quantity === value
+                      ? "border-forest-deep bg-forest-deep text-cream"
+                      : "border-ink/15 bg-paper text-ink/60 hover:border-ink/30 hover:text-ink",
+                  )}
+                >
+                  {value}
+                </button>
+              ))}
+              <input
+                type="number"
+                min={1}
+                max={50}
+                value={quantity}
+                onChange={(event) => {
+                  const next = Number(event.target.value);
+                  setQuantity(
+                    Number.isFinite(next)
+                      ? Math.min(Math.max(Math.trunc(next), 1), 50)
+                      : 1,
+                  );
+                }}
+                aria-label="Custom quantity"
+                className="h-9 w-16 rounded-lg border border-ink/15 bg-white px-2 text-center font-mono text-xs text-ink outline-none focus:border-forest/55"
+              />
+            </div>
           </div>
         </div>
 
@@ -191,10 +212,18 @@ export function DynamicQrGenerator({
       </form>
 
       <div>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-medium text-ink">
-            Generated Dynamic QR Codes ({cards.length})
-          </h2>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="font-mono text-xs text-ink/40">Step 3</p>
+            <h2 className="mt-1 text-lg font-medium text-ink">
+              Download PNGs &amp; share the PIN
+            </h2>
+            <p className="mt-0.5 text-xs text-ink/45">
+              {cards.length} {showAll ? "codes across all types" : `${categoryLabel} codes`}{" "}
+              ready. Each end customer uses their 4-digit PIN to edit the
+              destination later.
+            </p>
+          </div>
           <div className="flex flex-wrap items-center gap-2">
             <Link
               href={
@@ -206,11 +235,26 @@ export function DynamicQrGenerator({
             >
               {showAll ? "Showing: All Types" : "Showing: Current Type"}
             </Link>
+            <a
+              href={`/api/admin/qr/export?type=${showAll ? "all" : categoryKey}`}
+              className={buttonClass("secondary", "sm")}
+            >
+              <DownloadIcon className="h-3.5 w-3.5" />
+              Export CSV
+            </a>
+            <button
+              type="button"
+              onClick={copyPinSheet}
+              disabled={cards.length === 0}
+              className={buttonClass("secondary", "sm")}
+            >
+              {pinCopied ? "PIN sheet copied" : "Copy PIN sheet"}
+            </button>
             <button
               type="button"
               onClick={downloadAll}
               disabled={cards.length === 0}
-              className={buttonClass("secondary", "sm")}
+              className={buttonClass("primary", "sm")}
             >
               <DownloadIcon className="h-3.5 w-3.5" />
               Download PNGs

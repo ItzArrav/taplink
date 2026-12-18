@@ -236,6 +236,8 @@ export type GuestContext = {
     upi_vpa: string | null;
     google_review_url: string | null;
     accepting_orders: boolean;
+    menu_theme: string;
+    accent_color: string;
   };
   table: {
     id: string;

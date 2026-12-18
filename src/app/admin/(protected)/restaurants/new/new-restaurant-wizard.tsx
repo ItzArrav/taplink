@@ -1,12 +1,21 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import {
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import Link from "next/link";
 import {
   AlertIcon,
   ArrowRightIcon,
   CheckCircleIcon,
+  CopyIcon,
+  DownloadIcon,
   PlusIcon,
+  QrCodeIcon,
   SparklesIcon,
   TrashIcon,
 } from "@/components/icons";
@@ -26,9 +35,22 @@ import {
   type DietaryValue,
   type MenuTag,
 } from "@/lib/menu-details";
-import { openRestaurantPanel } from "../actions";
+import {
+  ACCENT_COLOR_OPTIONS,
+  CARD_STYLE_OPTIONS,
+  MENU_THEME_OPTIONS,
+  accentColorOption,
+  cardStyleOption,
+  menuThemeCssVars,
+  menuThemeOption,
+  qrCardClasses,
+  type AccentColorKey,
+  type CardStyleKey,
+  type MenuThemeKey,
+} from "@/lib/menu-themes";
 import {
   createRestaurantAction,
+  type CreatedTableQr,
   type CreateRestaurantState,
 } from "./actions";
 
@@ -82,43 +104,138 @@ function newItem(): DraftItem {
   };
 }
 
+/** Stable first row so SSR and client hydration render identical ids. */
+function initialItems(): DraftItem[] {
+  return [
+    {
+      id: "dish-initial",
+      name: "",
+      category: "Mains",
+      price: "",
+      dietary: "",
+      tags: [],
+      imageUrl: "",
+      imageStatus: "idle",
+    },
+  ];
+}
+
+function splitDelimitedLine(line: string, delimiter: string): string[] {
+  const cells: string[] = [];
+  let current = "";
+  let inQuotes = false;
+  for (let index = 0; index < line.length; index += 1) {
+    const char = line[index];
+    if (char === '"') {
+      if (inQuotes && line[index + 1] === '"') {
+        current += '"';
+        index += 1;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (char === delimiter && !inQuotes) {
+      cells.push(current.trim());
+      current = "";
+    } else {
+      current += char;
+    }
+  }
+  cells.push(current.trim());
+  return cells;
+}
+
+function detectDelimiter(text: string): string {
+  const sample = text.split(/\r?\n/).find((line) => line.trim()) ?? "";
+  const counts: Array<[string, number]> = [
+    ["\t", (sample.match(/\t/g) ?? []).length],
+    ["|", (sample.match(/\|/g) ?? []).length],
+    [",", (sample.match(/,/g) ?? []).length],
+    [";", (sample.match(/;/g) ?? []).length],
+  ];
+  counts.sort((a, b) => b[1] - a[1]);
+  return counts[0][1] > 0 ? counts[0][0] : ",";
+}
+
+function findColumn(headers: string[], patterns: RegExp[]): number {
+  for (const pattern of patterns) {
+    const index = headers.findIndex((header) => pattern.test(header));
+    if (index >= 0) return index;
+  }
+  return -1;
+}
+
 function parsePastedList(text: string): DraftItem[] {
   const rows = text
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter(Boolean);
+  if (rows.length === 0) return [];
+
+  const delimiter = detectDelimiter(text);
+  const rawRows = rows.map((row) => splitDelimitedLine(row, delimiter));
+  const header = rawRows[0].map((cell) => cell.toLowerCase());
+  const hasHeader =
+    header.some((cell) => /^(?:(?:dish|item|menu)\s+)?name$|^dish$|^item$/.test(cell)) &&
+    header.some((cell) => /price|rate|amount|cost/.test(cell));
+
+  let nameIndex = 0;
+  let categoryIndex = 1;
+  let priceIndex = 2;
+  let dietaryIndex = 3;
+  let tagsIndex = -1;
+  let dataRows = rawRows;
+
+  if (hasHeader) {
+    nameIndex = findColumn(header, [/name/, /dish/, /item/]);
+    categoryIndex = findColumn(header, [/category/, /section/, /course/]);
+    priceIndex = findColumn(header, [/price/, /rate/, /amount/, /cost/]);
+    dietaryIndex = findColumn(header, [/food\s*type/, /diet/, /veg/, /food/]);
+    tagsIndex = findColumn(header, [/tags?/, /labels?/]);
+    if (nameIndex < 0) nameIndex = 0;
+    if (priceIndex < 0) priceIndex = header.length >= 3 ? 2 : 1;
+    dataRows = rawRows.slice(1);
+  }
+
   const items: DraftItem[] = [];
-  for (const row of rows) {
-    const parts = row.split(/[,\t|]/).map((part) => part.trim());
-    if (parts.length < 2 || !parts[0]) continue;
-    const name = parts[0];
+  for (const parts of dataRows) {
+    const name = (parts[nameIndex] ?? "").trim();
+    if (!name) continue;
     let category = "Mains";
     let price = "0";
-    if (parts.length >= 3) {
+    let dietary: DietaryValue | "" = "";
+    let tags: MenuTag[] = [];
+
+    if (hasHeader) {
+      category = (categoryIndex >= 0 ? parts[categoryIndex] : "")?.trim() || "Mains";
+      const priceDigits = (parts[priceIndex] ?? "").replace(/[^\d.]/g, "");
+      price = priceDigits || "0";
+      dietary = normalizeDietary(dietaryIndex >= 0 ? parts[dietaryIndex] : "") ?? "";
+      tags = normalizeMenuTags(tagsIndex >= 0 ? parts[tagsIndex] ?? "" : "");
+    } else if (parts.length >= 3) {
       category = parts[1] || "Mains";
-      price = parts[2].replace(/[^\d.]/g, "") || "0";
+      price = (parts[2] ?? "").replace(/[^\d.]/g, "") || "0";
+      dietary = normalizeDietary(parts[3] ?? "") ?? "";
+      if (parts.length >= 5) tags = normalizeMenuTags(parts[4] ?? "");
     } else {
-      const maybePrice = parts[1].replace(/[^\d.]/g, "");
-      if (maybePrice) {
-        price = maybePrice;
+      const maybePrice = (parts[1] ?? "").replace(/[^\d.]/g, "");
+      if (/\d/.test(parts[1] ?? "")) {
+        price = maybePrice || "0";
       } else {
         category = parts[1] || "Mains";
       }
+      dietary = normalizeDietary(parts[2] ?? "") ?? "";
     }
-    let dietary: DietaryValue | "" = "";
-    if (parts.length >= 4) {
-      dietary = normalizeDietary(parts[3]) ?? "";
-    }
+
     if (!dietary) {
       dietary = inferDietaryFromName(name) ?? "";
     }
     items.push({
       id: nextDraftItemId(),
-      name,
-      category,
+      name: name.slice(0, 100),
+      category: category.slice(0, 60),
       price,
       dietary,
-      tags: [],
+      tags,
       imageUrl: "",
       imageStatus: "idle",
     });
@@ -173,19 +290,83 @@ export function NewRestaurantWizard({
   const [ownerEmail, setOwnerEmail] = useState("");
   const [ownerPassword, setOwnerPassword] = useState("");
   const [storeCategory, setStoreCategory] = useState("Restaurant");
+  const [menuTheme, setMenuTheme] = useState<MenuThemeKey>("classic");
+  const [accentColor, setAccentColor] = useState<AccentColorKey>("forest");
+  const [cardStyle, setCardStyle] = useState<CardStyleKey>("classic");
   const [menuMode, setMenuMode] = useState<"manual" | "paste" | "ai">(
     "manual",
   );
-  const [items, setItems] = useState<DraftItem[]>([newItem()]);
+  const [items, setItems] = useState<DraftItem[]>(initialItems);
   const [pasteText, setPasteText] = useState("");
-  const [copied, setCopied] = useState(false);
+  const [csvFileName, setCsvFileName] = useState<string | null>(null);
+  const [csvError, setCsvError] = useState<string | null>(null);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [aiPhotos, setAiPhotos] = useState<AiPhoto[]>([]);
   const [aiBusy, setAiBusy] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
   const [aiNotice, setAiNotice] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const csvFileRef = useRef<HTMLInputElement | null>(null);
   const photoCacheRef = useRef<Map<string, string | null>>(new Map());
   const deepRequestedRef = useRef<Set<string>>(new Set());
+
+  function copyValue(key: string, value: string) {
+    if (!value) return;
+    navigator.clipboard?.writeText(value).catch(() => {});
+    setCopiedKey(key);
+    window.setTimeout(
+      () => setCopiedKey((current) => (current === key ? null : current)),
+      1800,
+    );
+  }
+
+  async function handleMenuFile(fileList: FileList | null) {
+    const file = fileList?.[0];
+    if (!file) return;
+    setCsvError(null);
+    if (file.size > 2 * 1024 * 1024) {
+      setCsvError("That file is over 2 MB. Export a smaller CSV and try again.");
+      return;
+    }
+    if (!/\.(csv|tsv|txt)$/i.test(file.name)) {
+      setCsvError("Upload a CSV or TSV file (export from Google Sheets or Excel as CSV).");
+      return;
+    }
+    try {
+      const text = await file.text();
+      const parsed = parsePastedList(text);
+      if (parsed.length === 0) {
+        setCsvError(
+          "No dishes were found in that file. Use columns like Dish name, Category, Price, Food type, Tags.",
+        );
+        return;
+      }
+      setCsvFileName(file.name);
+      setPasteText(text);
+      setItems(parsed);
+    } catch {
+      setCsvError("That file could not be read. Save it as CSV and try again.");
+    } finally {
+      if (csvFileRef.current) csvFileRef.current.value = "";
+    }
+  }
+
+  function downloadCsvTemplate() {
+    const csv =
+      "Dish name,Category,Price,Food type,Tags\n" +
+      "Paneer Tikka Masala,Starters,290,Veg,Bestseller\n" +
+      "Chicken Biryani,Mains,340,Non-veg,Spicy\n" +
+      "Masala Chai,Beverages,60,Veg,\n";
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "taplink-menu-template.csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
 
   useEffect(() => {
     if (menuMode !== "paste") return;
@@ -209,82 +390,229 @@ export function NewRestaurantWizard({
     const loginText = state.initialPassword
       ? `${state.ownerEmail} / ${state.initialPassword}`
       : state.ownerEmail;
+    const cardTheme = qrCardClasses(state.cardStyle);
+    const tables: CreatedTableQr[] = state.tables ?? [];
+    const firstTable = tables[0] ?? null;
+
+    function downloadAllTables() {
+      tables.forEach((table, index) => {
+        window.setTimeout(() => {
+          const link = document.createElement("a");
+          link.href = table.qrPngUrl;
+          link.download = table.downloadName;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+        }, index * 200);
+      });
+    }
+
     return (
-      <div className="ticket rounded-2xl p-6 sm:p-8">
-        <span className="grid h-11 w-11 place-items-center rounded-lg bg-forest text-cream">
-          <CheckCircleIcon className="h-5 w-5" />
-        </span>
-        <h2 className="mt-4 text-2xl font-medium text-ink">
-          {state.venueName} is ready
-        </h2>
-        <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink/55">
-          {state.tableCount} table QR codes and {state.itemCount} menu items
-          created. The owner account is provisioned on the Restaurant plan.
-        </p>
+      <div className="space-y-4">
+        <ol className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+          <li className="font-mono text-ink/35">1. Details &amp; Menu</li>
+          <li className="font-mono text-ink/20">→</li>
+          <li className="font-mono text-ink/35">2. Category &amp; Theme</li>
+          <li className="font-mono text-ink/20">→</li>
+          <li className="font-mono text-ink">3. Output</li>
+        </ol>
 
-        <dl className="mt-5 grid gap-3 rounded-xl border border-ink/10 bg-cream/40 p-4 text-sm sm:grid-cols-2">
-          <div>
-            <dt className="text-xs text-ink/45">Owner login</dt>
-            <dd className="mt-0.5 break-all font-medium text-ink">
-              {state.ownerEmail}
-            </dd>
+        <div className="ticket rounded-2xl p-5 sm:p-7">
+          <div className="flex items-start gap-3">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-forest text-cream">
+              <CheckCircleIcon className="h-5 w-5" />
+            </span>
+            <div>
+              <h2 className="text-2xl font-medium text-ink">
+                {state.venueName} is ready
+              </h2>
+              <p className="mt-1 max-w-2xl text-sm leading-relaxed text-ink/55">
+                {state.tableCount} table QR codes and {state.itemCount} menu
+                items are live. Save the owner login below, then test the
+                customer menu and the owner order panel.
+              </p>
+            </div>
           </div>
-          <div>
-            <dt className="text-xs text-ink/45">Initial password</dt>
-            <dd className="mt-0.5 font-mono text-ink">
-              {state.initialPassword ?? "Existing password unchanged"}
-            </dd>
-          </div>
-        </dl>
-        {state.initialPassword && (
-          <p className="mt-2 text-xs text-coral-deep">
-            Copy this password now. It is shown once and cannot be recovered.
-          </p>
-        )}
 
-        <div className="mt-5 flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              navigator.clipboard?.writeText(loginText).catch(() => {});
-              setCopied(true);
-              window.setTimeout(() => setCopied(false), 1600);
-            }}
-            className={buttonClass("secondary", "sm")}
-          >
-            {copied ? "Login details copied" : "Copy login details"}
-          </button>
-          {state.firstTableCode && (
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            <div className="rounded-xl border border-ink/10 bg-cream/40 p-4">
+              <p className="font-mono text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-ink/40">
+                Owner login ID
+              </p>
+              <div className="mt-1.5 flex items-center justify-between gap-2">
+                <span className="break-all text-sm font-medium text-ink">
+                  {state.ownerEmail}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => copyValue("email", state.ownerEmail)}
+                  className={buttonClass("secondary", "sm", "shrink-0 px-2.5")}
+                  aria-label="Copy owner email"
+                >
+                  <CopyIcon className="h-3.5 w-3.5" />
+                  {copiedKey === "email" ? "Copied" : "Copy"}
+                </button>
+              </div>
+              <p className="mt-1 text-[0.7rem] text-ink/40">
+                Sign in at /login with this email.
+              </p>
+            </div>
+            <div className="rounded-xl border border-ink/10 bg-cream/40 p-4">
+              <p className="font-mono text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-ink/40">
+                Owner password
+              </p>
+              <div className="mt-1.5 flex items-center justify-between gap-2">
+                <span className="break-all font-mono text-sm text-ink">
+                  {state.initialPassword ?? "Existing password unchanged"}
+                </span>
+                {state.initialPassword && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      copyValue("password", state.initialPassword ?? "")
+                    }
+                    className={buttonClass("secondary", "sm", "shrink-0 px-2.5")}
+                    aria-label="Copy owner password"
+                  >
+                    <CopyIcon className="h-3.5 w-3.5" />
+                    {copiedKey === "password" ? "Copied" : "Copy"}
+                  </button>
+                )}
+              </div>
+              <p className="mt-1 text-[0.7rem] text-ink/40">
+                Shown once. Copy it now; it cannot be recovered later.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => copyValue("login", loginText)}
+              className={buttonClass("primary", "sm")}
+            >
+              <CopyIcon className="h-3.5 w-3.5" />
+              {copiedKey === "login"
+                ? "Login details copied"
+                : "Copy login details"}
+            </button>
+            <Link
+              href={`/admin/restaurants/${state.venueId}/qrs`}
+              className={buttonClass("secondary", "sm")}
+            >
+              Open full QR page
+            </Link>
+          </div>
+
+          <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-ink/10 pt-4">
+            {firstTable && (
+              <a
+                href={`/t/${firstTable.code}`}
+                target="_blank"
+                rel="noreferrer"
+                className={buttonClass("primary", "sm")}
+              >
+                Test Customer Menu
+                <ArrowRightIcon className="arrow-step h-4 w-4" />
+              </a>
+            )}
             <a
-              href={`/t/${state.firstTableCode}`}
+              href={`/admin/restaurants/${state.venueId}/panel`}
               target="_blank"
               rel="noreferrer"
               className={buttonClass("secondary", "sm")}
             >
-              Open customer menu
+              Test Owner Order Panel
             </a>
-          )}
-          <Link
-            href={`/admin/restaurants/${state.venueId}/qrs`}
-            className={buttonClass("secondary", "sm")}
-          >
-            Download table QRs
-          </Link>
-          <form action={openRestaurantPanel}>
-            <input type="hidden" name="venueId" value={state.venueId} />
-            <button className={buttonClass("primary", "sm")}>
-              Open owner panel
-            </button>
-          </form>
+            <span className="max-w-md text-xs leading-relaxed text-ink/40">
+              Place a test order from the customer menu, then move it through
+              New → Preparing → Served on the owner panel.
+            </span>
+          </div>
         </div>
 
-        <div className="mt-6 flex flex-wrap gap-3 text-[13px] font-medium">
-          <Link href="/admin/restaurants" className="text-forest hover:underline">
-            Back to restaurants
-          </Link>
-          <Link href="/admin/restaurants/new" className="text-ink/50 hover:text-ink">
-            Add another restaurant
-          </Link>
+        <div className="ticket rounded-2xl p-5 sm:p-7">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="font-mono text-xs text-ink/40">
+                Table QR codes · {cardStyleOption(state.cardStyle).label}
+              </p>
+              <h2 className="mt-1 text-xl font-medium text-ink">
+                {state.tables?.length ?? 0} table QRs ready to download
+              </h2>
+              <p className="mt-1 max-w-xl text-xs leading-relaxed text-ink/45">
+                Every QR opens the customer menu for that table. Download PNGs
+                for print, or come back to the full QR page anytime.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={downloadAllTables}
+              disabled={!state.tables?.length}
+              className={buttonClass("secondary", "sm")}
+            >
+              <DownloadIcon className="h-3.5 w-3.5" />
+              Download all PNGs
+            </button>
+          </div>
+
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {(state.tables ?? []).map((table) => (
+              <article key={table.code} className={cardTheme.card}>
+                <div className="flex items-center justify-between gap-2">
+                  <span className={cardTheme.badge}>{table.name}</span>
+                  <span className={cn("font-mono text-[0.68rem]", cardTheme.meta)}>
+                    /{table.code}
+                  </span>
+                </div>
+                <div className="mx-auto mt-3 w-full max-w-[10rem] rounded-lg border border-ink/10 bg-white p-3">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={table.qrSvgUrl}
+                    alt={`QR code for ${table.name}`}
+                    className="aspect-square w-full"
+                  />
+                </div>
+                <p
+                  className={cn(
+                    "mt-3 truncate text-center font-mono text-[0.68rem]",
+                    cardTheme.sub,
+                  )}
+                >
+                  /t/{table.code}
+                </p>
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  <a
+                    href={table.qrPngUrl}
+                    className={buttonClass("secondary", "sm", "px-3")}
+                  >
+                    <DownloadIcon className="h-3.5 w-3.5" />
+                    PNG
+                  </a>
+                  <a
+                    href={`/t/${table.code}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={buttonClass("secondary", "sm", "px-3")}
+                  >
+                    Menu
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div className="mt-5 flex flex-wrap gap-3 border-t border-ink/10 pt-4 text-[13px] font-medium">
+            <Link href="/admin/restaurants" className="text-forest hover:underline">
+              Back to Menu Card
+            </Link>
+            <Link
+              href="/admin/restaurants/new"
+              className="text-ink/50 hover:text-ink"
+            >
+              Add another restaurant
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -620,17 +948,21 @@ export function NewRestaurantWizard({
         return setError("Add at least one menu item with a name and price.");
       }
       setStep(2);
-    } else if (step === 2) {
-      setStep(3);
     }
   }
 
   const itemCount = validItems().length;
-  const stepLabels = ["1. Details & Menu", "2. Store Category", "3. Login & QRs"];
+  const stepLabels = ["1. Details & Menu", "2. Category & Theme", "3. Output"];
+  const themePreviewVars = menuThemeCssVars(menuTheme, accentColor) as CSSProperties;
+  const previewTheme = menuThemeOption(menuTheme);
+  const previewAccent = accentColorOption(accentColor);
 
   return (
     <form action={formAction} className="ticket rounded-2xl p-5 sm:p-7">
       <input type="hidden" name="itemsJson" value={JSON.stringify(validItems())} readOnly />
+      <input type="hidden" name="menuTheme" value={menuTheme} />
+      <input type="hidden" name="accentColor" value={accentColor} />
+      <input type="hidden" name="cardStyle" value={cardStyle} />
 
       <ol className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
         {stepLabels.map((label, index) => {
@@ -769,7 +1101,7 @@ export function NewRestaurantWizard({
                   {mode === "manual"
                     ? "Manual"
                     : mode === "paste"
-                      ? "Paste list"
+                      ? "Sheet / CSV"
                       : "AI Photo Scan"}
                 </button>
               ))}
@@ -965,24 +1297,79 @@ export function NewRestaurantWizard({
               </div>
             </div>
           ) : menuMode === "paste" ? (
-            <div className="mt-3">
-              <label htmlFor="paste-menu" className={labelClass}>
-                One dish per line: Name, Category, Price, Food type (optional)
-              </label>
-              <textarea
-                id="paste-menu"
-                value={pasteText}
-                onChange={(event) => {
-                  setPasteText(event.target.value);
-                  setItems(parsePastedList(event.target.value));
-                }}
-                rows={6}
-                placeholder={"Paneer Tikka Masala, Mains, 290, Veg\nGarlic Butter Naan, Breads, 75, Veg\nChicken Biryani, Mains, 340, Non-veg"}
-                className={`${inputClass} font-mono text-xs`}
-              />
-              <p className="mt-1.5 text-xs text-ink/45">
-                {itemCount} {itemCount === 1 ? "dish" : "dishes"} parsed from
-                the list. Dish photos and food types are filled automatically.
+            <div className="mt-3 space-y-3">
+              <div className="rounded-xl border border-dashed border-ink/15 bg-cream/30 p-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    ref={csvFileRef}
+                    id="menu-csv"
+                    type="file"
+                    accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain"
+                    onChange={(event) => void handleMenuFile(event.target.files)}
+                    className="sr-only"
+                  />
+                  <label
+                    htmlFor="menu-csv"
+                    className={buttonClass("secondary", "sm", "cursor-pointer")}
+                  >
+                    <PlusIcon className="h-3.5 w-3.5" />
+                    Upload CSV / TSV
+                  </label>
+                  <button
+                    type="button"
+                    onClick={downloadCsvTemplate}
+                    className={buttonClass("secondary", "sm")}
+                  >
+                    <DownloadIcon className="h-3.5 w-3.5" />
+                    Download template
+                  </button>
+                  {csvFileName && (
+                    <span className="rounded-full border border-forest/20 bg-forest/[0.05] px-2.5 py-1 text-[0.68rem] font-medium text-forest">
+                      {csvFileName}
+                    </span>
+                  )}
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-ink/45">
+                  Export your Google Sheet or Excel menu as CSV. Columns: Dish
+                  name, Category, Price, Food type, Tags. No file handy? Paste
+                  the rows below instead.
+                </p>
+                {csvError && (
+                  <p
+                    role="alert"
+                    className="mt-3 flex items-start gap-2 rounded-lg border border-coral/20 bg-coral/[0.06] px-3 py-2 text-xs leading-relaxed text-coral-deep"
+                  >
+                    <AlertIcon className="mt-0.5 h-4 w-4 shrink-0" />
+                    {csvError}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label htmlFor="paste-menu" className={labelClass}>
+                  Or paste rows: Name, Category, Price, Food type, Tags (optional)
+                </label>
+                <textarea
+                  id="paste-menu"
+                  value={pasteText}
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    setPasteText(value);
+                    setCsvFileName(null);
+                    setCsvError(null);
+                    setItems(
+                      value.trim() ? parsePastedList(value) : [newItem()],
+                    );
+                  }}
+                  rows={6}
+                  placeholder={"Dish name,Category,Price,Food type,Tags\nPaneer Tikka Masala,Starters,290,Veg,Bestseller\nChicken Biryani,Mains,340,Non-veg,Spicy\nMasala Chai,Beverages,60,Veg,"}
+                  className={`${inputClass} font-mono text-xs`}
+                />
+              </div>
+              <p className="text-xs text-ink/45">
+                {itemCount} {itemCount === 1 ? "dish" : "dishes"} parsed. Dish
+                photos and food types are filled automatically, and you can
+                edit every row in the Manual tab.
               </p>
             </div>
           ) : (
@@ -992,7 +1379,7 @@ export function NewRestaurantWizard({
                   AI photo scan is not configured on this deployment yet. Add a{" "}
                   <span className="font-mono text-ink/70">GEMINI_API_KEY</span>{" "}
                   environment variable to enable one-click menu import from
-                  photos. You can keep adding dishes manually or paste a list.
+                  photos. You can keep adding dishes manually or import a CSV.
                 </p>
               ) : (
                 <>
@@ -1092,95 +1479,296 @@ export function NewRestaurantWizard({
         </div>
       </div>
 
-      <div className={cn("mt-5 space-y-4", step !== 2 && "hidden")}>
-        <h2 className="text-xl font-medium text-ink">Store category</h2>
-        <p className="max-w-xl text-sm leading-relaxed text-ink/55">
-          Pick the type of place for this menu. It is shown to you in the
-          restaurant list and used as the venue badge.
-        </p>
-        <div className="grid gap-2 sm:grid-cols-3">
-          {STORE_CATEGORIES.map((option) => (
-            <label
-              key={option}
-              className={cn(
-                "flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm transition",
-                storeCategory === option
-                  ? "border-forest bg-forest/[0.05] font-medium text-ink"
-                  : "border-ink/10 text-ink/60 hover:border-ink/25",
-              )}
-            >
-              <input
-                type="radio"
-                name="storeCategory"
-                value={option}
-                checked={storeCategory === option}
-                onChange={() => setStoreCategory(option)}
-                className="accent-[#16382b]"
-              />
-              {option}
-            </label>
-          ))}
-        </div>
-        <div className="rounded-xl border border-ink/10 bg-cream/40 p-4 text-sm">
-          <p className="font-medium text-ink">{name || "New restaurant"}</p>
-          <p className="mt-1 text-xs leading-relaxed text-ink/55">
-            {storeCategory} · {Number(tableCount) || 0} tables · {itemCount}{" "}
-            menu items · {phone || "No phone"} · {address || "No address"}
+      <div className={cn("mt-5 space-y-6", step !== 2 && "hidden")}>
+        <div>
+          <h2 className="text-xl font-medium text-ink">
+            Category &amp; theme
+          </h2>
+          <p className="mt-1 max-w-2xl text-sm leading-relaxed text-ink/55">
+            Pick the venue type, how the customer menu looks, and the style of
+            the table cards you will print. You can change these later.
           </p>
         </div>
-      </div>
 
-      <div className={cn("mt-5 space-y-4", step !== 3 && "hidden")}>
-        <h2 className="text-xl font-medium text-ink">
-          Owner login and table QRs
-        </h2>
-        <p className="max-w-xl text-sm leading-relaxed text-ink/55">
-          The owner signs in at <span className="font-mono text-xs">/login</span>{" "}
-          with this email (password, magic link or Google). Leave the password
-          blank and we will generate one for you and show it once.
-        </p>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <p className={labelClass}>Owner email</p>
-            <p className="flex min-h-10 items-center rounded-lg border border-ink/10 bg-cream/40 px-3.5 text-sm text-ink">
-              {ownerEmail}
-            </p>
-          </div>
-          <div>
-            <label htmlFor="r-password" className={labelClass}>
-              Owner password (optional)
-            </label>
-            <input
-              id="r-password"
-              name="ownerPassword"
-              type="text"
-              value={ownerPassword}
-              onChange={(event) => setOwnerPassword(event.target.value)}
-              maxLength={100}
-              autoComplete="new-password"
-              placeholder="Leave blank to generate"
-              className={inputClass}
-            />
+        <div>
+          <p className="font-mono text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-ink/40">
+            Venue type
+          </p>
+          <div className="mt-2 grid gap-2 sm:grid-cols-3">
+            {STORE_CATEGORIES.map((option) => (
+              <label
+                key={option}
+                className={cn(
+                  "flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm transition",
+                  storeCategory === option
+                    ? "border-forest bg-forest/[0.05] font-medium text-ink"
+                    : "border-ink/10 text-ink/60 hover:border-ink/25",
+                )}
+              >
+                <input
+                  type="radio"
+                  name="storeCategory"
+                  value={option}
+                  checked={storeCategory === option}
+                  onChange={() => setStoreCategory(option)}
+                  className="accent-[#16382b]"
+                />
+                {option}
+              </label>
+            ))}
           </div>
         </div>
-        <div className="rounded-xl border border-ink/10 bg-cream/40 p-4 text-xs leading-relaxed text-ink/55">
-          <p className="text-sm font-medium text-ink">
-            {name || "New restaurant"}
+
+        <div className="grid gap-5 lg:grid-cols-2">
+          <div>
+            <p className="font-mono text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-ink/40">
+              Menu theme
+            </p>
+            <div
+              className="mt-2 space-y-2"
+              role="radiogroup"
+              aria-label="Menu theme"
+            >
+              {MENU_THEME_OPTIONS.map((option) => {
+                const active = menuTheme === option.key;
+                return (
+                  <button
+                    key={option.key}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => setMenuTheme(option.key)}
+                    className={cn(
+                      "flex w-full items-center gap-3 rounded-xl border p-3 text-left transition",
+                      active
+                        ? "border-forest bg-forest/[0.05]"
+                        : "border-ink/10 bg-paper hover:border-forest/30",
+                    )}
+                  >
+                    <span
+                      className="flex h-12 w-14 shrink-0 flex-col justify-between rounded-lg border border-ink/10 p-1.5"
+                      style={{ backgroundColor: option.background }}
+                      aria-hidden="true"
+                    >
+                      <span
+                        className="h-1.5 w-6 rounded-full"
+                        style={{ backgroundColor: previewAccent.swatch }}
+                      />
+                      <span
+                        className="h-5 w-full rounded-[4px]"
+                        style={{ backgroundColor: option.surface }}
+                      />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-sm font-medium text-ink">
+                        {option.label}
+                      </span>
+                      <span className="mt-0.5 block text-xs leading-relaxed text-ink/45">
+                        {option.description}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div>
+            <p className="font-mono text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-ink/40">
+              Accent colour
+            </p>
+            <div
+              className="mt-2 grid grid-cols-2 gap-2"
+              role="radiogroup"
+              aria-label="Accent colour"
+            >
+              {ACCENT_COLOR_OPTIONS.map((option) => {
+                const active = accentColor === option.key;
+                return (
+                  <button
+                    key={option.key}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => setAccentColor(option.key)}
+                    className={cn(
+                      "flex items-center gap-2.5 rounded-xl border p-3 text-left transition",
+                      active
+                        ? "border-forest bg-forest/[0.05]"
+                        : "border-ink/10 bg-paper hover:border-forest/30",
+                    )}
+                  >
+                    <span
+                      className="h-5 w-5 shrink-0 rounded-full border border-ink/10"
+                      style={{ backgroundColor: option.swatch }}
+                      aria-hidden="true"
+                    />
+                    <span className="min-w-0">
+                      <span className="block text-sm font-medium text-ink">
+                        {option.label}
+                      </span>
+                      <span className="block text-[0.68rem] leading-relaxed text-ink/45">
+                        {option.description}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="mt-4 rounded-xl border border-ink/10 bg-cream/30 p-4">
+              <p className="font-mono text-[0.66rem] font-semibold uppercase tracking-[0.12em] text-ink/40">
+                Customer menu preview
+              </p>
+              <div
+                className="mt-3 rounded-xl border border-ink/10 p-4"
+                style={{
+                  backgroundColor: previewTheme.background,
+                  ...themePreviewVars,
+                }}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-semibold text-ink">
+                    {name || "Your restaurant"}
+                  </span>
+                  <span
+                    className="rounded-md px-2 py-1 text-[0.65rem] font-semibold text-cream"
+                    style={{
+                      backgroundColor:
+                        previewAccent.vars["--color-forest"],
+                    }}
+                  >
+                    Menu
+                  </span>
+                </div>
+                <div
+                  className="mt-3 rounded-lg border border-ink/10 p-3"
+                  style={{ backgroundColor: previewTheme.surface }}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-medium text-ink">
+                      Paneer Tikka Masala
+                    </span>
+                    <span className="font-mono text-[0.68rem] text-ink/60">
+                      ₹290
+                    </span>
+                  </div>
+                  <div className="mt-2 flex items-center gap-2">
+                    <span
+                      className="rounded-full px-2 py-0.5 text-[0.62rem] font-medium text-cream"
+                      style={{
+                        backgroundColor:
+                          previewAccent.vars["--color-forest"],
+                      }}
+                    >
+                      Bestseller
+                    </span>
+                    <span className="rounded-full border border-ink/10 px-2 py-0.5 text-[0.62rem] text-ink/50">
+                      Veg
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <p className="font-mono text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-ink/40">
+            Card / standee style
           </p>
-          <p className="mt-1">
-            {storeCategory} · {Number(tableCount) || 0} tables · {itemCount}{" "}
-            menu items · {address || "No address"}
+          <div
+            className="mt-2 grid gap-2 sm:grid-cols-3"
+            role="radiogroup"
+            aria-label="Card or standee style"
+          >
+            {CARD_STYLE_OPTIONS.map((option) => {
+              const active = cardStyle === option.key;
+              const preview = qrCardClasses(option.key);
+              return (
+                <button
+                  key={option.key}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => setCardStyle(option.key)}
+                  className={cn(
+                    "rounded-xl border p-3 text-left transition",
+                    active
+                      ? "border-forest bg-forest/[0.05]"
+                      : "border-ink/10 bg-paper hover:border-forest/30",
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "flex items-center justify-between gap-2 p-2.5",
+                      preview.card,
+                    )}
+                  >
+                    <span className={preview.badge}>Table 1</span>
+                    <QrCodeIcon
+                      className={cn("h-4 w-4", preview.title)}
+                    />
+                  </span>
+                  <span className="mt-2 block text-sm font-medium text-ink">
+                    {option.label}
+                  </span>
+                  <span className="mt-0.5 block text-[0.7rem] leading-relaxed text-ink/45">
+                    {option.description}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-ink/10 bg-cream/40 p-4">
+          <p className="font-mono text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-ink/40">
+            Owner login
           </p>
-          <p className="mt-1">
-            Creates the venue, {Number(tableCount) || 0} table QR codes, the
-            menu and an active Restaurant plan workspace for the owner.
+          <p className="mt-1 max-w-2xl text-xs leading-relaxed text-ink/50">
+            The owner signs in at /login with this email and password. Leave
+            the password blank and we will generate one and show it once in the
+            output.
+          </p>
+          <div className="mt-3 grid gap-4 sm:grid-cols-2">
+            <div>
+              <p className={labelClass}>Owner email</p>
+              <p className="flex min-h-10 items-center rounded-lg border border-ink/10 bg-cream/40 px-3.5 text-sm text-ink">
+                {ownerEmail}
+              </p>
+            </div>
+            <div>
+              <label htmlFor="r-password" className={labelClass}>
+                Owner password (optional)
+              </label>
+              <input
+                id="r-password"
+                name="ownerPassword"
+                type="text"
+                value={ownerPassword}
+                onChange={(event) => setOwnerPassword(event.target.value)}
+                maxLength={100}
+                autoComplete="new-password"
+                placeholder="Leave blank to generate"
+                className={inputClass}
+              />
+            </div>
+          </div>
+          <p className="mt-3 text-xs leading-relaxed text-ink/45">
+            {name || "New restaurant"} · {storeCategory} ·{" "}
+            {Number(tableCount) || 0} tables · {itemCount} menu items ·{" "}
+            {address || "No address"}
           </p>
         </div>
       </div>
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-ink/10 pt-5">
         {step === 1 ? (
-          <Link href="/admin/restaurants" className={buttonClass("secondary", "md")}>
+          <Link
+            href="/admin/restaurants"
+            className={buttonClass("secondary", "md")}
+          >
             Cancel
           </Link>
         ) : (
@@ -1188,7 +1776,7 @@ export function NewRestaurantWizard({
             type="button"
             onClick={() => {
               setError(null);
-              setStep((current) => (current === 3 ? 2 : 1));
+              setStep(1);
             }}
             className={buttonClass("secondary", "md")}
           >
@@ -1196,17 +1784,17 @@ export function NewRestaurantWizard({
           </button>
         )}
 
-        <div className={step === 3 ? "hidden" : undefined}>
+        <div className={step !== 1 ? "hidden" : undefined}>
           <button
             type="button"
             onClick={goNext}
             className={buttonClass("primary", "md")}
           >
-            {step === 1 ? "Proceed to store category" : "Proceed to login & QRs"}
+            Next: Category &amp; theme
             <ArrowRightIcon className="arrow-step h-4 w-4" />
           </button>
         </div>
-        <div className={step === 3 ? undefined : "hidden"}>
+        <div className={step !== 2 ? "hidden" : undefined}>
           <button
             type="submit"
             disabled={pending}
@@ -1214,7 +1802,8 @@ export function NewRestaurantWizard({
           >
             {pending
               ? "Creating restaurant…"
-              : "Create restaurant & generate QRs"}
+              : "Create restaurant & show output"}
+            <ArrowRightIcon className="arrow-step h-4 w-4" />
           </button>
         </div>
       </div>

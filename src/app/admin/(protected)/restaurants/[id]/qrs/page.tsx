@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import { requireAdminProfile } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { getBaseUrl } from "@/lib/app-url";
+import { cardStyleOption, qrCardClasses } from "@/lib/menu-themes";
 import { buttonClass } from "@/components/ui/styles";
+import { cn } from "@/lib/cn";
 import { DownloadIcon } from "@/components/icons";
 import { openRestaurantPanel } from "../../actions";
 
@@ -32,6 +34,7 @@ export default async function RestaurantTableQrPage({
         slug: true,
         phone: true,
         storeCategory: true,
+        cardStyle: true,
         branch: { select: { address: true } },
         tables: {
           orderBy: { name: "asc" },
@@ -45,6 +48,8 @@ export default async function RestaurantTableQrPage({
 
   if (!venue) notFound();
   const base = baseUrl.replace(/\/+$/, "");
+  const cardTheme = qrCardClasses(venue.cardStyle);
+  const cardStyleLabel = cardStyleOption(venue.cardStyle).label;
 
   return (
     <div className="py-2">
@@ -64,6 +69,7 @@ export default async function RestaurantTableQrPage({
           </h1>
           <p className="mt-2 text-sm text-ink/50">
             {venue.tables.length} tables · {venue._count.menuItems} menu items
+            · {cardStyleLabel}
             {venue.branch?.address ? ` · ${venue.branch.address}` : ""}
           </p>
         </div>
@@ -96,13 +102,13 @@ export default async function RestaurantTableQrPage({
           {venue.tables.map((table) => {
             const menuUrl = `${base}/t/${table.code}`;
             return (
-              <article key={table.id} className="ticket rounded-xl p-4">
+              <article key={table.id} className={cardTheme.card}>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-md bg-forest-deep px-2 py-1 font-mono text-[0.72rem] text-cream">
-                    {table.name}
-                  </span>
+                  <span className={cardTheme.badge}>{table.name}</span>
                   {table.zone && (
-                    <span className="truncate text-[0.7rem] text-ink/40">
+                    <span
+                      className={cn("truncate text-[0.7rem]", cardTheme.meta)}
+                    >
                       {table.zone}
                     </span>
                   )}
@@ -115,7 +121,12 @@ export default async function RestaurantTableQrPage({
                     className="aspect-square w-full"
                   />
                 </div>
-                <p className="mt-3 truncate text-center font-mono text-[0.68rem] text-ink/45">
+                <p
+                  className={cn(
+                    "mt-3 truncate text-center font-mono text-[0.68rem]",
+                    cardTheme.sub,
+                  )}
+                >
                   /t/{table.code}
                 </p>
                 <div className="mt-3 grid grid-cols-2 gap-2">

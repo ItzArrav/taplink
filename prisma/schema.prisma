@@ -286,6 +286,9 @@ model Venue {
   bannerUrl       String?  @map("banner_url")
   phone           String?
   storeCategory   String?  @map("store_category")
+  menuTheme       String   @default("classic") @map("menu_theme")
+  accentColor     String   @default("forest") @map("accent_color")
+  cardStyle       String   @default("classic") @map("card_style")
   currency        String   @default("INR")
   upiVpa          String?  @map("upi_vpa")
   googleReviewUrl String?  @map("google_review_url")

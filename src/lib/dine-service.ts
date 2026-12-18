@@ -342,6 +342,8 @@ export async function getGuestContext(
       upi_vpa: session.venue.upiVpa,
       google_review_url: session.venue.googleReviewUrl,
       accepting_orders: session.venue.acceptingOrders,
+      menu_theme: session.venue.menuTheme,
+      accent_color: session.venue.accentColor,
     },
     table: {
       id: session.table.id,
