@@ -537,38 +537,63 @@ async function saveMissingPhoto(key: string, query: string): Promise<void> {
     });
 }
 
-async function resolveDishPhoto(
+function deepAiTimeoutMs() {
+  const raw = Number(process.env.DISH_PHOTO_AI_TIMEOUT_MS ?? "");
+  if (Number.isFinite(raw) && raw >= 1000) return Math.min(raw, 30000);
+  // Background pass only: leaves room for the free GLM model's reasoning
+  // before falling back to other providers.
+  return 25000;
+}
+
+/** Fast pass: search using the dish name as typed. Never waits on an LLM. */
+async function resolveDirectDishPhoto(
   name: string,
   key: string,
-  glmPromise: Promise<Map<string, string>> | null,
 ): Promise<string | null> {
   const timeout = searchTimeoutMs();
   const cleaned = cleanDishName(name) || name.trim();
-
-  let outcome = await findBestPhoto(name, cleaned, timeout);
-
-  if (!outcome.photo && glmPromise) {
-    const suggestions = await glmPromise;
-    const suggestion = suggestions.get(name);
-    if (suggestion && suggestion.toLowerCase() !== cleaned.toLowerCase()) {
-      debug("retrying with AI query", name, "->", suggestion);
-      const second = await findBestPhoto(name, suggestion, timeout, true);
-      outcome = {
-        photo: second.photo,
-        hadResponse: outcome.hadResponse || second.hadResponse,
-      };
-    }
-  }
+  const outcome = await findBestPhoto(name, cleaned, timeout);
 
   if (outcome.photo) {
-    debug("found", name, outcome.photo.source, outcome.photo.title, outcome.photo.data.length);
+    debug("found (direct)", name, outcome.photo.source, outcome.photo.title, outcome.photo.data.length);
     await saveFoundPhoto(key, cleaned, outcome.photo);
     return dishPhotoUrl(key);
   }
 
   // Only remember a miss when at least one source answered. If everything
   // timed out or was unreachable, the next request can try again.
-  debug("miss", name, { hadResponse: outcome.hadResponse });
+  debug("miss (direct)", name, { hadResponse: outcome.hadResponse });
+  if (outcome.hadResponse) {
+    await saveMissingPhoto(key, cleaned);
+  }
+  return null;
+}
+
+/**
+ * Deep pass: asks the free LLM chain (OpenRouter GLM first) for a cleaner
+ * search phrase, then searches with that phrase. Runs in the background after
+ * the fast pass so the menu never waits for it.
+ */
+async function resolveDeepDishPhoto(
+  name: string,
+  key: string,
+  aiPromise: Promise<Map<string, string>>,
+): Promise<string | null> {
+  const timeout = searchTimeoutMs();
+  const cleaned = cleanDishName(name) || name.trim();
+  const suggestions = await aiPromise;
+  const suggestion = suggestions.get(name);
+  if (!suggestion) return null;
+
+  debug("deep query", name, "->", suggestion);
+  const outcome = await findBestPhoto(name, suggestion, timeout, true);
+
+  if (outcome.photo) {
+    debug("found (deep)", name, outcome.photo.source, outcome.photo.title, outcome.photo.data.length);
+    await saveFoundPhoto(key, cleaned, outcome.photo);
+    return dishPhotoUrl(key);
+  }
+  debug("miss (deep)", name, { hadResponse: outcome.hadResponse });
   if (outcome.hadResponse) {
     await saveMissingPhoto(key, cleaned);
   }
@@ -594,10 +619,18 @@ async function mapWithConcurrency<T>(
 /**
  * Find (or reuse cached) dish photos for a batch of dish names. Returns a
  * map keyed by the exact input name to a local image URL or null.
+ *
+ * - default (fast): searches using the typed dish name; cached misses are
+ *   reused for a week.
+ * - deep: ignores cached misses, asks the free LLM chain for a cleaner search
+ *   phrase and searches again. Called in the background for dishes the fast
+ *   pass could not find.
  */
 export async function lookupDishPhotos(
   names: string[],
+  options: { deep?: boolean } = {},
 ): Promise<Record<string, string | null>> {
+  const deep = options.deep === true;
   const unique = [...new Set(names.map((name) => name.trim()).filter(Boolean))].slice(
     0,
     DISH_PHOTO_BATCH_LIMIT,
@@ -620,29 +653,44 @@ export async function lookupDishPhotos(
       results[entry.name] = dishPhotoUrl(entry.key);
       continue;
     }
-    if (row && now - row.updatedAt.getTime() < NEGATIVE_TTL_MS) {
+    if (!deep && row && now - row.updatedAt.getTime() < NEGATIVE_TTL_MS) {
       results[entry.name] = null;
       continue;
     }
     pending.push(entry);
   }
-  debug("lookup", { requested: unique.length, pending: pending.length });
+  debug("lookup", { deep, requested: unique.length, pending: pending.length });
   if (pending.length === 0) return results;
 
-  // Start the optional GLM/Gemini query call early; it is only awaited when the direct
-  // search misses, so common dishes never wait on it.
-  let glmPromise: Promise<Map<string, string>> | null = null;
-  if (isDishQueryAiConfigured()) {
-    glmPromise = suggestDishQueries(
+  if (deep) {
+    if (!isDishQueryAiConfigured()) {
+      for (const entry of pending) results[entry.name] = null;
+      return results;
+    }
+    const aiPromise = suggestDishQueries(
       pending.map((entry) => entry.name),
-      2200,
+      deepAiTimeoutMs(),
     ).catch(() => new Map());
+    const resolved = new Map<string, string | null>();
+    await mapWithConcurrency(pending, 4, async (entry) => {
+      try {
+        const url = await resolveDeepDishPhoto(entry.name, entry.key, aiPromise);
+        resolved.set(entry.name, url);
+      } catch (error) {
+        console.error("Deep dish photo lookup failed", entry.name, error);
+        resolved.set(entry.name, null);
+      }
+    });
+    for (const entry of pending) {
+      results[entry.name] = resolved.get(entry.name) ?? null;
+    }
+    return results;
   }
 
   const resolved = new Map<string, string | null>();
   await mapWithConcurrency(pending, 6, async (entry) => {
     try {
-      const url = await resolveDishPhoto(entry.name, entry.key, glmPromise);
+      const url = await resolveDirectDishPhoto(entry.name, entry.key);
       resolved.set(entry.name, url);
     } catch (error) {
       console.error("Dish photo lookup failed", entry.name, error);

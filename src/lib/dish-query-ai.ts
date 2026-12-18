@@ -5,17 +5,29 @@ import "server-only";
  * sizes, brand-style names, regional names) into a short photo search phrase.
  *
  * Priority:
- *  1. Z.ai / Zhipu GLM free Flash model when ZAI_API_KEY (or ZHIPU_API_KEY /
- *     GLM_API_KEY) is configured.
- *  2. Google Gemini (already used for menu photo import) as a fallback so the
- *     lookup works before a GLM key is added.
+ *  1. OpenRouter free models, starting with the best free GLM model
+ *     (z-ai/glm-5.3:free, 1M context). If the free pool is rate limited or
+ *     slow, other free OpenRouter models are tried within the time budget.
+ *  2. Direct Z.ai / Zhipu GLM when ZAI_API_KEY is configured.
+ *  3. Google Gemini (already used for menu photo import) as a fast fallback.
  *
- * It always resolves quickly and never throws: if no provider is configured
- * or the call fails, photo lookup simply uses the dish name as typed.
+ * This runs only for dishes the direct lookup could not find, in a background
+ * pass, so it never slows down the first set of photos. It always resolves and
+ * never throws: on failure the caller simply keeps no photo.
  */
 
+const DEFAULT_OPENROUTER_MODELS = [
+  "z-ai/glm-5.3:free",
+  "nvidia/nemotron-3.5-lightning:free",
+  "google/gemma-4-31b-it:free",
+];
 const DEFAULT_GLM_MODELS = ["glm-4.7-flash", "glm-4.5-flash"];
+let workingOpenRouterModel: string | null = null;
 let workingGlmModel: string | null = null;
+
+function openRouterApiKey() {
+  return process.env.OPENROUTER_API_KEY?.trim() || "";
+}
 
 function glmApiKey() {
   return (
@@ -31,11 +43,35 @@ function geminiApiKey() {
 }
 
 export function isGlmConfigured() {
-  return Boolean(glmApiKey());
+  return Boolean(glmApiKey() || openRouterApiKey());
 }
 
 export function isDishQueryAiConfigured() {
-  return Boolean(glmApiKey() || geminiApiKey());
+  return Boolean(openRouterApiKey() || glmApiKey() || geminiApiKey());
+}
+
+function openRouterApiBase() {
+  return (
+    process.env.OPENROUTER_API_BASE_URL?.trim() ||
+    "https://openrouter.ai/api/v1"
+  ).replace(/\/+$/, "");
+}
+
+function openRouterModelCandidates() {
+  const configured = process.env.OPENROUTER_MODEL?.trim();
+  const base = configured
+    ? [
+        configured,
+        ...DEFAULT_OPENROUTER_MODELS.filter((model) => model !== configured),
+      ]
+    : [...DEFAULT_OPENROUTER_MODELS];
+  if (workingOpenRouterModel && base.includes(workingOpenRouterModel)) {
+    return [
+      workingOpenRouterModel,
+      ...base.filter((model) => model !== workingOpenRouterModel),
+    ];
+  }
+  return base;
 }
 
 function glmApiBase() {
@@ -123,14 +159,86 @@ export function parseDishQuerySuggestions(
   return map;
 }
 
+function errorDetail(error: unknown) {
+  return error instanceof Error ? error.message : String(error);
+}
+
+async function suggestWithOpenRouter(
+  names: string[],
+  budgetMs: number,
+): Promise<Map<string, string>> {
+  const key = openRouterApiKey();
+  if (!key) return new Map();
+  const deadline = Date.now() + budgetMs;
+  const referer =
+    process.env.NEXT_PUBLIC_APP_URL?.trim() || "https://taplink-live.netlify.app";
+
+  for (const model of openRouterModelCandidates()) {
+    const remaining = deadline - Date.now();
+    if (remaining < 700) break;
+    try {
+      const response = await fetch(`${openRouterApiBase()}/chat/completions`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${key}`,
+          "HTTP-Referer": referer,
+          "X-Title": "TapLink",
+        },
+        body: JSON.stringify({
+          model,
+          temperature: 0.1,
+          max_tokens: 1500,
+          messages: [
+            { role: "system", content: SYSTEM_PROMPT },
+            { role: "user", content: JSON.stringify({ dishes: names }) },
+          ],
+        }),
+        signal: AbortSignal.timeout(remaining),
+        cache: "no-store",
+      });
+      if (!response.ok) {
+        const detail = await response.text().catch(() => "");
+        console.warn(
+          "OpenRouter dish query failed",
+          model,
+          response.status,
+          detail.slice(0, 200),
+        );
+        // A rejected key will fail on every model; stop early.
+        if (response.status === 401 || response.status === 403) return new Map();
+        continue;
+      }
+      const data = (await response.json().catch(() => null)) as {
+        choices?: Array<{ message?: { content?: string | null } }>;
+      } | null;
+      const content = data?.choices?.[0]?.message?.content ?? "";
+      const map = parseDishQuerySuggestions(content, names);
+      if (map.size > 0) {
+        workingOpenRouterModel = model;
+        return map;
+      }
+      // Empty or unusable content (for example, a free model that spent its
+      // tokens thinking): try the next free model if there is time.
+    } catch (error) {
+      console.warn("OpenRouter dish query request failed", model, errorDetail(error));
+      // Timed out: the budget is likely gone, but loop checks remaining time.
+    }
+  }
+  return new Map();
+}
+
 async function suggestWithGlm(
   names: string[],
-  timeoutMs: number,
+  budgetMs: number,
 ): Promise<Map<string, string>> {
   const key = glmApiKey();
   if (!key) return new Map();
+  const deadline = Date.now() + budgetMs;
 
   for (const model of glmModelCandidates()) {
+    const remaining = deadline - Date.now();
+    if (remaining < 700) break;
     try {
       const response = await fetch(`${glmApiBase()}/chat/completions`, {
         method: "POST",
@@ -141,24 +249,19 @@ async function suggestWithGlm(
         body: JSON.stringify({
           model,
           temperature: 0.1,
-          max_tokens: 1200,
+          max_tokens: 1500,
           stream: false,
           messages: [
             { role: "system", content: SYSTEM_PROMPT },
             { role: "user", content: JSON.stringify({ dishes: names }) },
           ],
         }),
-        signal: AbortSignal.timeout(timeoutMs),
+        signal: AbortSignal.timeout(remaining),
         cache: "no-store",
       });
       if (!response.ok) {
         const detail = await response.text().catch(() => "");
-        console.warn(
-          "GLM dish query failed",
-          model,
-          response.status,
-          detail.slice(0, 200),
-        );
+        console.warn("GLM dish query failed", model, response.status, detail.slice(0, 200));
         if (
           (response.status === 400 || response.status === 404) &&
           !process.env.GLM_MODEL?.trim()
@@ -178,10 +281,7 @@ async function suggestWithGlm(
       }
       return new Map();
     } catch (error) {
-      console.warn(
-        "GLM dish query request failed",
-        error instanceof Error ? error.message : error,
-      );
+      console.warn("GLM dish query request failed", errorDetail(error));
       return new Map();
     }
   }
@@ -190,7 +290,7 @@ async function suggestWithGlm(
 
 async function suggestWithGemini(
   names: string[],
-  timeoutMs: number,
+  budgetMs: number,
 ): Promise<Map<string, string>> {
   const key = geminiApiKey();
   if (!key) return new Map();
@@ -220,17 +320,13 @@ async function suggestWithGemini(
             responseMimeType: "application/json",
           },
         }),
-        signal: AbortSignal.timeout(timeoutMs),
+        signal: AbortSignal.timeout(budgetMs),
         cache: "no-store",
       },
     );
     if (!response.ok) {
       const detail = await response.text().catch(() => "");
-      console.warn(
-        "Gemini dish query failed",
-        response.status,
-        detail.slice(0, 200),
-      );
+      console.warn("Gemini dish query failed", response.status, detail.slice(0, 200));
       return new Map();
     }
     const data = (await response.json().catch(() => null)) as {
@@ -242,28 +338,42 @@ async function suggestWithGemini(
         .join("") ?? "";
     return parseDishQuerySuggestions(content, names);
   } catch (error) {
-    console.warn(
-      "Gemini dish query request failed",
-      error instanceof Error ? error.message : error,
-    );
+    console.warn("Gemini dish query request failed", errorDetail(error));
     return new Map();
   }
 }
 
 /**
- * Ask GLM (preferred) or Gemini for clean photo search phrases. Always
- * resolves (never throws) and respects a tight timeout.
+ * Ask the free LLM chain for clean photo search phrases. This is the "deep"
+ * pass, so it can spend a longer budget; it still resolves within timeoutMs.
  */
 export async function suggestDishQueries(
   names: string[],
-  timeoutMs = 2000,
+  timeoutMs = 25000,
 ): Promise<Map<string, string>> {
   const unique = [...new Set(names.map((name) => name.trim()).filter(Boolean))].slice(
     0,
     24,
   );
   if (unique.length === 0) return new Map();
-  if (glmApiKey()) return suggestWithGlm(unique, timeoutMs);
-  if (geminiApiKey()) return suggestWithGemini(unique, timeoutMs);
+  const deadline = Date.now() + timeoutMs;
+  const remaining = () => Math.max(0, deadline - Date.now());
+
+  if (openRouterApiKey()) {
+    // Leave a few seconds for the fallback providers if the free OpenRouter
+    // pool is slow or rate limited. The GLM reasoning model can take a while,
+    // so give it up to 20 seconds in this background pass.
+    const openRouterBudget = Math.min(Math.max(timeoutMs - 5000, 5000), 20000);
+    const map = await suggestWithOpenRouter(unique, openRouterBudget);
+    if (map.size > 0) return map;
+  }
+  if (glmApiKey() && remaining() > 800) {
+    const map = await suggestWithGlm(unique, remaining());
+    if (map.size > 0) return map;
+  }
+  if (geminiApiKey() && remaining() > 800) {
+    const map = await suggestWithGemini(unique, remaining());
+    if (map.size > 0) return map;
+  }
   return new Map();
 }

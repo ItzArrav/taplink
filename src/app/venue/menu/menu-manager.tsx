@@ -471,18 +471,29 @@ function ItemModal({
   const [photoBusy, setPhotoBusy] = useState(false);
   const [photoNotice, setPhotoNotice] = useState<string | null>(null);
   const photoLookedUpRef = useRef("");
+  const imageUrlRef = useRef(imageUrl);
+  imageUrlRef.current = imageUrl;
 
   async function findPhoto(rawName?: string) {
     const query = (rawName ?? name).replace(/\s+/g, " ").trim();
     if (query.length < 2 || photoBusy) return;
     setPhotoBusy(true);
     setPhotoNotice(null);
-    const results = await requestDishPhotos([query]);
-    const url = results[query] ?? null;
+    const fast = await requestDishPhotos([query]);
+    let url = fast[query] ?? null;
+    if (!url) {
+      setPhotoNotice("Searching with AI for a better match…");
+      const deep = await requestDishPhotos([query], undefined, { deep: true });
+      url = deep[query] ?? null;
+    }
     setPhotoBusy(false);
     if (url) {
-      setImageUrl(url);
-      setPhotoNotice("Photo added automatically. You can replace it with your own link.");
+      if (!imageUrlRef.current.trim()) {
+        setImageUrl(url);
+        setPhotoNotice("Photo added automatically. You can replace it with your own link.");
+      } else {
+        setPhotoNotice(null);
+      }
     } else {
       setPhotoNotice("No photo found for that name. Add your own URL or leave it blank.");
     }

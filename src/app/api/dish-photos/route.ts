@@ -18,18 +18,6 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const limit = await checkRateLimit(`dish-photos:${profile.id}`, {
-    limit: 60,
-    windowSeconds: 600,
-    prefix: "dish-photos",
-  });
-  if (!limit.success) {
-    return NextResponse.json(
-      { ok: false, error: "Too many photo lookups. Try again in a few minutes." },
-      { status: 429 },
-    );
-  }
-
   let body: unknown;
   try {
     body = await request.json();
@@ -37,6 +25,21 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       { ok: false, error: "Those dish names could not be read." },
       { status: 400 },
+    );
+  }
+
+  const deep = (body as { deep?: unknown } | null)?.deep === true;
+
+  const limit = await checkRateLimit(
+    `${deep ? "dish-photos-deep" : "dish-photos"}:${profile.id}`,
+    deep
+      ? { limit: 24, windowSeconds: 600, prefix: "dish-photos-deep" }
+      : { limit: 60, windowSeconds: 600, prefix: "dish-photos" },
+  );
+  if (!limit.success) {
+    return NextResponse.json(
+      { ok: false, error: "Too many photo lookups. Try again in a few minutes." },
+      { status: 429 },
     );
   }
 
@@ -71,7 +74,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const results = await lookupDishPhotos(names);
+    const results = await lookupDishPhotos(names, { deep });
     return NextResponse.json({ ok: true, results });
   } catch (error) {
     console.error("Dish photo lookup failed", error);

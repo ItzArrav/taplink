@@ -1,13 +1,19 @@
 export type DishPhotoLookup = Record<string, string | null>;
 
-const CHUNK_SIZE = 8;
+export type DishPhotoRequestOptions = {
+  /** Background pass that asks the free LLM for better search phrases. */
+  deep?: boolean;
+};
 
-async function requestChunk(names: string[]): Promise<DishPhotoLookup> {
+async function requestChunk(
+  names: string[],
+  deep: boolean,
+): Promise<DishPhotoLookup> {
   try {
     const response = await fetch("/api/dish-photos", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ names }),
+      body: JSON.stringify(deep ? { names, deep: true } : { names }),
     });
     const payload = (await response.json().catch(() => null)) as {
       ok?: boolean;
@@ -22,12 +28,15 @@ async function requestChunk(names: string[]): Promise<DishPhotoLookup> {
 
 /**
  * Look up dish photos in small chunks, calling onChunk as each chunk lands so
- * the UI can show found photos progressively.
+ * the UI can show found photos progressively. Deep lookups (LLM assisted) use
+ * smaller chunks because each one can take several seconds.
  */
 export async function requestDishPhotos(
   names: string[],
   onChunk?: (results: DishPhotoLookup) => void,
+  options: DishPhotoRequestOptions = {},
 ): Promise<DishPhotoLookup> {
+  const deep = options.deep === true;
   const unique = [
     ...new Set(
       names
@@ -35,9 +44,10 @@ export async function requestDishPhotos(
         .filter(Boolean),
     ),
   ];
+  const chunkSize = deep ? 4 : 8;
   const chunks: string[][] = [];
-  for (let index = 0; index < unique.length; index += CHUNK_SIZE) {
-    chunks.push(unique.slice(index, index + CHUNK_SIZE));
+  for (let index = 0; index < unique.length; index += chunkSize) {
+    chunks.push(unique.slice(index, index + chunkSize));
   }
   const all: DishPhotoLookup = {};
   let cursor = 0;
@@ -46,7 +56,7 @@ export async function requestDishPhotos(
     while (cursor < chunks.length) {
       const chunk = chunks[cursor];
       cursor += 1;
-      const part = await requestChunk(chunk);
+      const part = await requestChunk(chunk, deep);
       Object.assign(all, part);
       onChunk?.(part);
     }

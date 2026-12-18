@@ -162,16 +162,23 @@ export function NewRestaurantWizard({
   const [aiNotice, setAiNotice] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const photoCacheRef = useRef<Map<string, string | null>>(new Map());
+  const deepRequestedRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     if (menuMode !== "paste") return;
     const names = parsePastedList(pasteText).map((item) => item.name);
     if (names.length === 0) return;
-    const timer = window.setTimeout(() => {
-      void fetchPhotosFor(names);
+    const fastTimer = window.setTimeout(() => {
+      void fetchPhotosFor(names, { deep: false });
     }, 700);
-    return () => window.clearTimeout(timer);
-    // fetchPhotosFor only reads refs and state setters, so it is stable.
+    const deepTimer = window.setTimeout(() => {
+      void deepLookupFor(names);
+    }, 2600);
+    return () => {
+      window.clearTimeout(fastTimer);
+      window.clearTimeout(deepTimer);
+    };
+    // fetchPhotosFor and deepLookupFor only read refs and state setters.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pasteText, menuMode]);
 
@@ -291,9 +298,15 @@ export function NewRestaurantWizard({
 
   /**
    * Attach dish photos by name. Cached results apply instantly; new names are
-   * looked up in small chunks and rows fill in as each chunk returns.
+   * looked up in small chunks and rows fill in as each chunk returns. The fast
+   * pass never waits on an LLM. A background deep pass then asks the free LLM
+   * chain for better search phrases and pops photos in when it finds them.
    */
-  async function fetchPhotosFor(rawNames: string[]) {
+  async function fetchPhotosFor(
+    rawNames: string[],
+    options: { deep?: boolean } = {},
+  ) {
+    const allowDeep = options.deep !== false;
     const names = [
       ...new Set(
         rawNames
@@ -315,6 +328,7 @@ export function NewRestaurantWizard({
         cached[name] = photoCacheRef.current.get(dishLookupKey(name)) ?? null;
       }
       applyPhotoResults(cached);
+      if (allowDeep) void deepLookupFor(names);
       return;
     }
 
@@ -345,6 +359,41 @@ export function NewRestaurantWizard({
           imageStatus: url ? "done" : "none",
         };
       }),
+    );
+
+    if (allowDeep) void deepLookupFor(toFetch);
+  }
+
+  /** Background LLM-assisted pass for dishes the fast pass could not find. */
+  async function deepLookupFor(rawNames: string[]) {
+    const names = [
+      ...new Set(
+        rawNames
+          .map(normalizeDishName)
+          .filter((name) => name.length >= 2),
+      ),
+    ];
+    const pending = names.filter((name) => {
+      const key = dishLookupKey(name);
+      if (photoCacheRef.current.get(key)) return false;
+      if (deepRequestedRef.current.has(key)) return false;
+      return true;
+    });
+    if (pending.length === 0) return;
+    for (const name of pending) {
+      deepRequestedRef.current.add(dishLookupKey(name));
+    }
+
+    await requestDishPhotos(
+      pending,
+      (chunk) => {
+        const found: DishPhotoLookup = {};
+        for (const [name, url] of Object.entries(chunk)) {
+          if (url) found[name] = url;
+        }
+        if (Object.keys(found).length > 0) applyPhotoResults(found);
+      },
+      { deep: true },
     );
   }
 
