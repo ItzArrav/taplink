@@ -108,22 +108,44 @@ const FILLER_WORDS = new Set([
   "double",
 ]);
 
-const MEAT_WORDS = new Set([
-  "chicken",
-  "mutton",
-  "lamb",
-  "goat",
-  "beef",
-  "pork",
-  "fish",
-  "prawn",
-  "prawns",
-  "shrimp",
-  "crab",
-  "egg",
-  "eggs",
-  "anda",
-]);
+/**
+ * Meat / egg words grouped so regional names resolve to the same family
+ * (murgh and chicken both mean chicken, gosht and mutton both mean mutton).
+ */
+const MEAT_GROUPS: Record<string, string> = {
+  chicken: "chicken",
+  murgh: "chicken",
+  murg: "chicken",
+  kukda: "chicken",
+  kukkad: "chicken",
+  mutton: "mutton",
+  lamb: "mutton",
+  goat: "mutton",
+  gosht: "mutton",
+  maans: "mutton",
+  mans: "mutton",
+  beef: "beef",
+  pork: "pork",
+  fish: "fish",
+  machli: "fish",
+  machhli: "fish",
+  prawn: "seafood",
+  prawns: "seafood",
+  shrimp: "seafood",
+  crab: "seafood",
+  lobster: "seafood",
+  squid: "seafood",
+  jhinga: "seafood",
+  egg: "egg",
+  eggs: "egg",
+  anda: "egg",
+};
+
+function meatGroups(value: string): string[] {
+  return tokens(value)
+    .map((token) => MEAT_GROUPS[token])
+    .filter((group): group is string => Boolean(group));
+}
 
 type Candidate = {
   title: string;
@@ -209,14 +231,14 @@ function scoreCandidate(
   const titleTokens = new Set(tokens(candidate.title));
   if (searchTokens.length === 0 || titleTokens.size === 0) return -1;
 
-  const originalMeats = originalTokens.filter((token) => MEAT_WORDS.has(token));
-  const searchMeats = searchTokens.filter((token) => MEAT_WORDS.has(token));
+  const originalMeats = meatGroups(originalTokens.join(" "));
+  const searchMeats = meatGroups(searchTokens.join(" "));
   const allowedMeats = new Set([...originalMeats, ...searchMeats]);
-  const titleMeats = tokens(candidate.title).filter((token) => MEAT_WORDS.has(token));
+  const titleMeats = meatGroups(candidate.title);
   if (titleMeats.some((meat) => !allowedMeats.has(meat))) return -1;
-  if (originalMeats.length > 0 && !titleMeats.some((meat) => originalMeats.includes(meat))) {
-    return -1;
-  }
+  // A meat dish (chicken biryani, murgh makhani) must match a meat photo,
+  // never a paneer or vegetable dish that happens to share a word.
+  if (originalMeats.length > 0 && titleMeats.length === 0) return -1;
 
   const overlap = searchTokens.filter((token) => titleTokens.has(token));
   if (overlap.length === 0) return -1;
